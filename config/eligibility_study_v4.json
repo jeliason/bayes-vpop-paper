@@ -1,0 +1,21 @@
+{
+  "name": "small_eligibility_128x128_expanded_v4",
+  "output_directory": "artifacts/small_model/eligibility_study_v4",
+  "initial_fits_directory": "initial_fits",
+  "moves": "stretch",
+  "replicate_ids": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+  "seed": 20260908,
+  "truth": "reference",
+  "n": 30,
+  "patients": 2000,
+  "bootstraps": 500,
+  "ensembles": 4,
+  "walkers": 40,
+  "warmup": 4000,
+  "samples": 100000,
+  "prediction_draws": 800,
+  "prediction_patients": 4000,
+  "truth_patients": 10000,
+  "maximum_rhat_for_flag": 1.01,
+  "note": "Longer v3 rerun with identical data, seeds, high-density v1 initialization and stretch moves. All 20 datasets retained. More prediction draws for interval precision. Review convergence and scientific stability before replacing manuscript results."
+}

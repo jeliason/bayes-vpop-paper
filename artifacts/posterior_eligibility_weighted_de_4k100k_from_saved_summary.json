@@ -1,0 +1,26 @@
+{
+  "tag": "eligibility_weighted_de_4k100k_from_saved",
+  "independent_ensembles": 4,
+  "walkers_per_ensemble": 64,
+  "draws_per_walker": 100000,
+  "mean_acceptance": 0.09883108735084534,
+  "maximum_ensemble_summary_rhat": 1.0267789349820975,
+  "minimum_total_effective_ensemble_iterations": 122.41012558100927,
+  "maximum_run_mean_range_sd": 0.04094810139826361,
+  "maximum_mean_mcse_pooled_sd": 0.012112406936909417,
+  "autocorrelation_reliable": false,
+  "per_ensemble_maximum_tau": [
+    4412.1314101474345,
+    2248.9640244666284,
+    3080.3907863363215,
+    4559.4750233871155
+  ],
+  "source_analysis": "pdac_long_analysis/summary.json",
+  "source_analysis_sha256": "4b68b3fa30712d858ec112a68603bfa25e7efc2c80cff886924728e6b3e3330f",
+  "source_ensembles": {
+    "ensemble_0.npz": "c63c5123cb69bbc7e20e8d449d35ff6347ef5f3cde9a68a90c957cd01a20c624",
+    "ensemble_1.npz": "b75c1302eaf41fb262d6d26bf51c7227e779e07e20ebbf8df05a8aa0efab7518",
+    "ensemble_2.npz": "e8d18148b288218c660eab30a21a685414254cb56d33185a0546fae104e96484",
+    "ensemble_3.npz": "8ef6618ea9a57bbfde5102aed252c62e499aa815b7b9c9f75b7a7d30e363e9f4"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "functionals": {
+    "untreated_tumor_day20_median": {
+      "mean_difference_primary_sd": 0.049978781061388707,
+      "lower_difference_primary_sd": -0.22733802600815814,
+      "upper_difference_primary_sd": 0.17353021026099166,
+      "intervals_overlap": true
+    },
+    "untreated_tumor_day20_iqr": {
+      "mean_difference_primary_sd": 0.16800608912982415,
+      "lower_difference_primary_sd": 0.17040419472075288,
+      "upper_difference_primary_sd": 0.6682037581096574,
+      "intervals_overlap": true
+    },
+    "adoptive_il2_tumor_day20_q90": {
+      "mean_difference_primary_sd": 0.1782515063615612,
+      "lower_difference_primary_sd": 0.2618716458138299,
+      "upper_difference_primary_sd": 0.45539416940558863,
+      "intervals_overlap": true
+    },
+    "adoptive_il2_incremental_response_day20": {
+      "mean_difference_primary_sd": 0.0631674466453109,
+      "lower_difference_primary_sd": 0.19903039054723629,
+      "upper_difference_primary_sd": 0.25337556810800677,
+      "intervals_overlap": true
+    }
+  },
+  "maximum_absolute_mean_difference_primary_sd": 0.1782515063615612,
+  "maximum_absolute_half_mean_difference_posterior_sd": 0.172914519906044,
+  "population_coordinates": {
+    "maximum_absolute_mean_difference_pooled_sd": 0.1315169334411621,
+    "minimum_sd_ratio": 0.9024477005004883,
+    "maximum_sd_ratio": 1.0406012535095215
+  },
+  "aies_diagnostics": {
+    "draws": 2000,
+    "walkers": 32,
+    "mean_acceptance": 0.321288526058197,
+    "wall_seconds": 511.83079016697593
+  }
+}

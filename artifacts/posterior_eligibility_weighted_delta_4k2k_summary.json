@@ -1,0 +1,81 @@
+{
+  "tag": "eligibility_weighted_delta_4k2k",
+  "independent_ensembles": 4,
+  "walkers_per_ensemble": 64,
+  "draws_per_walker": 2000,
+  "mean_acceptance": 0.24077431857585907,
+  "maximum_ensemble_summary_rhat": 1.3001031962944327,
+  "summary_coordinates_rhat_above_1.01": 96,
+  "worst_ensemble_summary_rhat": [
+    {
+      "summary": "mean",
+      "coordinate": "c_w[2]",
+      "rhat": 1.3001031962944327
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[2]",
+      "rhat": 1.2985568201367592
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[9]",
+      "rhat": 1.2702544725151772
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[14]",
+      "rhat": 1.257360702923557
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_w[7]",
+      "rhat": 1.2222260984986324
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_w[10]",
+      "rhat": 1.2179595710006026
+    },
+    {
+      "summary": "median",
+      "coordinate": "c_mu[2]",
+      "rhat": 1.2161649752270363
+    },
+    {
+      "summary": "sd",
+      "coordinate": "c_w[9]",
+      "rhat": 1.2145664296728902
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[8]",
+      "rhat": 1.2139428297078971
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[15]",
+      "rhat": 1.2123213745510335
+    }
+  ],
+  "maximum_independent_walker_rhat": 1.0111630696041767,
+  "median_independent_walker_rhat": 1.0034941501330699,
+  "p95_independent_walker_rhat": 1.007040681187182,
+  "fraction_independent_walker_rhat_above_1.01": 0.0009765625,
+  "per_ensemble_maximum_tau": [
+    1.5841987133026123,
+    2.513540029525757,
+    1.5774681568145752,
+    1.7247347831726074
+  ],
+  "per_ensemble_median_tau": [
+    1.2979142665863037,
+    1.2913739681243896,
+    1.2609055042266846,
+    1.2845425605773926
+  ],
+  "minimum_chain_length_over_tau": 795.6905517578125,
+  "autocorrelation_estimate_reliable": true,
+  "maximum_run_mean_range_sd": 0.23553237318992615,
+  "median_run_mean_range_sd": 0.13307543098926544
+}

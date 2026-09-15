@@ -1,0 +1,25 @@
+{
+  "warmup": 4000,
+  "description": "September 14, 2026 longer fit: fresh seeds from saved ensemble positions; full retained-coordinate diagnostics and 800 reconstructed outputs per ensemble. PPC from matched comparison.",
+  "sources": [
+    "notes/pdac_long_run_2026-09-14.md",
+    "tools/analyze_pdac_long.py",
+    "tools/pdac_numerical_outputs.py",
+    "tools/pdac_numpy.py",
+    "data/calibration_targets.csv",
+    "artifacts/reduced_random_numbers.npz",
+    "artifacts/emulator_shared.npz",
+    "artifacts/emulator_diagnosis_screen.npz",
+    "artifacts/prior.npz",
+    "artifacts/pdac_long_analysis/ensemble_0.json",
+    "artifacts/pdac_long_analysis/ensemble_1.json",
+    "artifacts/pdac_long_analysis/ensemble_2.json",
+    "artifacts/pdac_long_analysis/ensemble_3.json",
+    "artifacts/pdac_long_analysis/run_manifest.json"
+  ],
+  "analysis": "artifacts/pdac_long_analysis/summary.json",
+  "fit_tag": "eligibility_weighted_de_4k100k_from_saved",
+  "ensembles": 4,
+  "walkers": 64,
+  "run_manifest": "artifacts/pdac_long_analysis/run_manifest.json"
+}

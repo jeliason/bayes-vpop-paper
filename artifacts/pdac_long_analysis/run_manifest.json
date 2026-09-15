@@ -1,0 +1,31 @@
+{
+  "source_commit": "7b57bc2e9816852ccc8cd85fc8defbb252c9f696",
+  "numpyro_commit": "2fc2fa2924d319eeb5b9f2ffff35686441547a12",
+  "ensembles": 4,
+  "walkers": 64,
+  "warmup": 4000,
+  "retained_iterations": 100000,
+  "seed_base": 20260914,
+  "initialization": "last saved positions; new sampler state and fresh random seeds",
+  "tag": "eligibility_weighted_de_4k100k_from_saved",
+  "files": {
+    "model_reduced.py": "240c9d8972ec7e87f39aa2334dabb414abf0acc05edb0ede6f1f04275548beab",
+    "fit_initialization.py": "63db71bb9f482dbf5446b78534ce14f11e0e59feae238739aa8ceac7b7da93e9",
+    "eligibility.py": "b971a9f1b8483a3a51716deb106e9e8ec6fd3b74e82b01a609145cc59b5166bd",
+    "calibration_data.py": "6f998a156c969bb5a098e6781043c3455a2a0d02deb0b0b125a068e667e0e8bb",
+    "emulator.py": "05700bfc25f048e4de67e69740dd572e8652686db56e2a9585cd144334cdc2b7",
+    "prior_data.py": "831e760f9bc0faaca289b102a3e18d84dee2ff89e375e450d0cc76627ea697b1",
+    "data/calibration_targets.csv": "e78456235cbc7636b29ce1766c441007fd06ac50ea9b26e80a1360fdce25d079",
+    "artifacts/emulator_shared.npz": "a33e65c78acac6f16e4de6552318385715329f2375a118b7d56da49cc5ee1153",
+    "artifacts/emulator_diagnosis_screen.npz": "53da2e580735e62f2911716985fa9e301c693e3f3224084b83d0df15a16df1bb",
+    "artifacts/prior.npz": "baea3797ff5773f3b0a33ce8e6a0085014babb598bc125f409f42b6f04d3a3f5",
+    "artifacts/reduction_basis.npz": "58a762fb225ec48c3617158220748c54af3874361079b11506ba59e60bc3360f",
+    "tests/test_numpyro_aies.py": "263e4e4de3f1c0d40c64dadb05e549b55f3f6ac5f5eeee5069bfd2fa5fd25662",
+    "tests/test_fit_initialization.py": "068875271d048e9afdecf2d88bdbc8b4ebc2e14556c58cd83913d4b67871d85c",
+    "hpc/pdac_long_delta.sbatch": "c2b12316f001a3f196613a822638c871546deca244e8da751c26efe93836f59a",
+    "artifacts/posterior_eligibility_weighted_delta_corrected_de_4k20k_slim_chain0.npz": "b19ac56fe59c755510a07ff37728c96280a5b1a2ec3e774b6f888e411ead09be",
+    "artifacts/posterior_eligibility_weighted_delta_corrected_de_4k20k_slim_chain1.npz": "a9fd406703c841175af6a00a3e6cf5b76e56709a019493cb1b92999dc8cd2c03",
+    "artifacts/posterior_eligibility_weighted_delta_corrected_de_4k20k_slim_chain2.npz": "871a0dff60d46111925699a5654218f239b25e333b70740054263e0825c2468b",
+    "artifacts/posterior_eligibility_weighted_delta_corrected_de_4k20k_slim_chain3.npz": "6719add6bb2eb1c55831e2522abab6b6442494439102c8d84cee44d30cb9b849"
+  }
+}

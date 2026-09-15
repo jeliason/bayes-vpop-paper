@@ -1,0 +1,86 @@
+{
+  "reduced_coordinates": {
+    "dimensions": 32,
+    "mean_shift_pooled_sd": {
+      "median": 0.06047526001930237,
+      "p95": 0.20079705119132996,
+      "maximum": 0.20487460494041443
+    },
+    "median_shift_pooled_sd": {
+      "median": 0.05198302878982687,
+      "p95": 0.15722458562796698,
+      "maximum": 0.16880481839835787
+    },
+    "wasserstein_pooled_sd": {
+      "median": 0.06621850118582198,
+      "p95": 0.20081645318347624,
+      "maximum": 0.20487674029620018
+    },
+    "interval_90_overlap": {
+      "median": 0.9432693639110054,
+      "p05": 0.8072776731870891,
+      "minimum": 0.7927503074194995
+    },
+    "platform_mean_shift_run_sd": {
+      "median": 0.7433820962905884,
+      "p95": 1.510718584060669,
+      "maximum": 1.6222301721572876
+    }
+  },
+  "population_centers": {
+    "dimensions": 219,
+    "mean_shift_pooled_sd": {
+      "median": 0.05008254200220108,
+      "p95": 0.1460058093070984,
+      "maximum": 0.20696063339710236
+    },
+    "median_shift_pooled_sd": {
+      "median": 0.03798681914875118,
+      "p95": 0.1117810939985595,
+      "maximum": 0.14318209978479382
+    },
+    "wasserstein_pooled_sd": {
+      "median": 0.058779765288950625,
+      "p95": 0.14606805243692375,
+      "maximum": 0.20696027049992377
+    },
+    "interval_90_overlap": {
+      "median": 0.9297970092765102,
+      "p05": 0.8422623696564531,
+      "minimum": 0.7739696312364425
+    },
+    "platform_mean_shift_run_sd": {
+      "median": 0.9042738676071167,
+      "p95": 1.5446267127990723,
+      "maximum": 1.7402222156524658
+    }
+  },
+  "log_population_widths": {
+    "dimensions": 219,
+    "mean_shift_pooled_sd": {
+      "median": 0.15787431597709656,
+      "p95": 0.17476069927215576,
+      "maximum": 0.2396860122680664
+    },
+    "median_shift_pooled_sd": {
+      "median": 0.1446515597392638,
+      "p95": 0.16640552127923844,
+      "maximum": 0.23469406460134676
+    },
+    "wasserstein_pooled_sd": {
+      "median": 0.15793397009917173,
+      "p95": 0.1749439799510122,
+      "maximum": 0.24015564240189205
+    },
+    "interval_90_overlap": {
+      "median": 0.8807317465422966,
+      "p05": 0.8681476309367441,
+      "minimum": 0.8378026968421144
+    },
+    "platform_mean_shift_run_sd": {
+      "median": 0.925815999507904,
+      "p95": 1.0437384843826294,
+      "maximum": 1.720863938331604
+    }
+  }
+}

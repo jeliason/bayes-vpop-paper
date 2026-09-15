@@ -1,0 +1,677 @@
+\documentclass[12pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,bm,booktabs,graphicx,microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{setspace}
+\usepackage{lineno}
+\usepackage{xcolor}
+\newcommand{\joel}[1]{\textcolor{red}{[Note: #1]}}
+\usepackage[hidelinks]{hyperref}
+\input{generated/results_macros.tex}
+
+\graphicspath{{../output/}}
+\onehalfspacing
+\linenumbers
+
+\title{Supporting material\\[0.5em] Bayes-VPop: Bayesian inference over virtual-patient populations from finite-cohort summary data}
+\author{Joel Eliason\textsuperscript{1} \quad
+Aleksander Popel\textsuperscript{1,*}\\[0.5em]
+\parbox{0.85\textwidth}{\centering\small
+\textsuperscript{1}Department of Biomedical Engineering, Johns Hopkins University,
+Baltimore, Maryland, United States of America\\
+\textsuperscript{*}Corresponding author}}
+\date{}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\numberwithin{equation}{section}
+\begin{document}
+\singlespacing
+\maketitle
+\onehalfspacing
+
+This document provides model and emulator specifications, the derivation of
+reduced-coordinate inference, and detailed analysis protocols for the accompanying
+manuscript.  The main Methods describe the inferential framework and the
+questions addressed by each experiment.
+
+\section{Tumor--immune benchmark implementation}\label{supp:benchmark}
+
+We used the three-state tumor--immune model of Kirschner and
+Panetta~\cite{kirschner1998} as a tractable mechanistic benchmark for generating
+synthetic cohort data and checking population predictions against known values.
+Activated effector cells $E$, tumor cells $T$, and interleukin-2 $I$ evolve according to
+\begin{align}
+ \frac{dE}{dt} &= cT-\mu_2E+\frac{p_1EI}{g_1+I}+s_1,\\
+ \frac{dT}{dt} &= r_2T(1-bT)-\frac{aET}{g_2+T},\\
+ \frac{dI}{dt} &= \frac{p_2ET}{g_3+T}-\mu_3I+s_2.
+ \label{eq:kp}
+\end{align}
+The equations describe tumor growth, immune-mediated tumor killing, and
+stimulation of immune activity by interleukin-2.  The coefficient $c$ controls
+tumor-driven effector recruitment and $a$ controls effector-mediated killing.
+Tumor growth is logistic, with growth rate $r_2$ and inverse carrying capacity $b$.
+The parameters $\mu_2$ and $\mu_3$ govern effector loss and interleukin-2 decay.
+The parameters $p_1$ and $p_2$ scale stimulated effector growth and interleukin-2 production.
+The parameters $g_1$, $g_2$, and $g_3$ set the scales of the saturating interactions.
+We varied $c,a,r_2,\mu_2,p_1,p_2,g_2,$ and $g_3$ and fixed
+$g_1=\ResultFixedG$, $b=\ResultFixedB$, and $\mu_3=\ResultFixedMu$.  Reference values for the
+varied parameters were $\ResultRefC$, $\ResultRefA$, $\ResultRefGrowth$, $\ResultRefMu$, $\ResultRefPOne$, $\ResultRefPTwo$,
+$\ResultRefGTwo$, and $\ResultRefGThree$, respectively.  All varied parameters were modeled on the
+log scale.  Writing $\mu_j$ and $\omega_j$ for the mean and standard deviation
+of log parameter $j$, the benchmark population priors were
+\begin{equation}
+ \mu_j\sim\mathcal N(\log\theta_j^{\mathrm{ref}},\ResultPriorCenterSD^2),
+ \qquad
+ \log\omega_j\sim\mathcal N(\log\ResultPriorWidth,\ResultPriorWidthSD^2),
+ \qquad R=I_{\ResultParameters}.
+ \label{eq:small_prior}
+\end{equation}
+Here $\theta_j^{\mathrm{ref}}$ denotes the reference value listed above, and
+$R$ is the correlation matrix of patient log parameters.  Setting it to the
+identity assumes that these parameters vary independently within a population.
+The prior on $\mu_j$ describes uncertainty about the population mean, whereas
+$\omega_j$ describes variation between patients within that population.
+
+In the benchmark without eligibility restrictions, all patients shared a fixed initial
+state representing diagnosis:
+$(E,T,I)=(\ResultInitialEffector,\ResultInitialTumor,\ResultInitialIL)$.  We evaluated untreated, adoptive-cell, and
+adoptive-cell plus IL-2 scenarios, where $s_1$ supplies effector cells and $s_2$
+supplies IL-2, using
+$(s_1,s_2)=(\ResultNoCellTreatment,\ResultNoILTreatment)$, $(\ResultCellTreatment,\ResultNoILTreatment)$, and $(\ResultCellTreatment,\ResultILTreatment)$, respectively.
+The system was integrated with LSODA to days \ResultEarlyDay{} and \ResultLateDay{} using relative and
+absolute tolerances of $\ResultRelativeTolerance$ and $\ResultAbsoluteTolerance$.  Patient-level states were
+transformed as $\log_{10}(1+x)$ before cohort summaries were calculated.
+We refer to this transformed scale as the analysis scale.  Throughout the
+benchmark, combination treatment means adoptive-cell therapy plus IL-2.
+
+\section{Benchmark emulator}\label{supp:emulator}
+
+A feed-forward neural network for the Kirschner--Panetta benchmark mapped the \ResultParametersText{} log parameters to all \ResultOutputs{}
+outputs across treatment scenarios, readout times, and model states.  It had \ResultHiddenLayersText{} hidden layers of \ResultHiddenUnits{} units with sigmoid linear unit (SiLU)
+activations.  Training data comprised \ResultEmulatorData{} exact simulations drawn as \ResultTrainingPerPopulation{}
+patients from each prior-predictive population, obtained by first drawing
+population parameters from their prior and then drawing patients conditionally.
+Data were split \ResultTrainingFraction\%/\ResultValidationFraction\%/\ResultTestFraction\%
+for training, validation, and testing.  Optimization used Adam with learning
+rate \ResultLearningRate{}, batch size \ResultBatchSize{}, and early stopping.  Fitting used the emulator, but
+all population quantities (functionals) in the recovery study and selection-method comparison
+were evaluated by numerical integration of the original ordinary differential
+equation (ODE) model.  We call these evaluations exact-ODE predictions to
+distinguish them from emulator predictions.  They remain subject to solver tolerances.
+
+\section{Eligibility resampling and sampling diagnostics}
+\label{supp:sampling}
+
+\subsection{Eligibility-weighted cohort resampling}
+
+The main Methods define the distribution of eligible patients by weighting the
+population density by the fixed eligibility probability.  We approximate draws
+from this distribution using a finite bank of candidate patients.
+
+For each proposed population, we generate $N$ candidate patients and sample
+from them with replacement, in proportion to their eligibility weights
+$w_j(\phi)=a\{\vartheta_j(\phi)\}$.  The candidate-bank size $N$ balances
+simulation cost against numerical accuracy.  It is distinct from the observed
+cohort size.  With a uniform random draw $u$, the selected patient's index is
+\begin{equation}
+ I(\phi,u)=\min\left\{j:
+ \frac{\sum_{\ell\leq j}w_\ell(\phi)}
+ {\sum_{\ell=1}^{N}w_\ell(\phi)}\geq u\right\}.
+ \label{eq:weighted_inverse_cdf}
+\end{equation}
+This cumulative-weight rule makes patients with larger weights more likely to
+be selected.  We update candidate parameters and weights at each proposed
+population, while reusing the underlying random draws throughout inference (common random numbers).
+
+\subsection{Posterior sampling and diagnostics}
+
+We sample population parameters from their posterior distribution using Markov
+chain Monte Carlo (MCMC), implemented in NumPyro~\cite{phan2019}.  Smooth
+likelihoods use the No-U-Turn Sampler (NUTS), which uses posterior gradients to
+guide sampling~\cite{hoffman2014}.  Eligibility-weighted fits use the
+gradient-free affine-invariant ensemble sampler (AIES) because the resampling
+step is discontinuous.  AIES maintains a group of candidate populations,
+called walkers, whose positions inform proposals for one another.  We use at
+least twice as many walkers as sampled parameters and update them in randomized
+complementary groups.  The benchmark sampler comparison uses Goodman--Weare stretch
+moves~\cite{goodman2010}.
+
+For NUTS, we check numerical integration errors (divergences), effective sample
+size accounting for dependence between draws, agreement between sampling
+segments using split $\widehat R$, and whether
+sampling reaches the maximum trajectory length (tree depth).  The synthetic
+recovery study uses one chain per fit, so its split $\widehat R$ compares the
+halves of that chain and cannot assess agreement between independent runs.
+
+For AIES, we compare independently run ensembles.  At each iteration, we
+calculate the mean, median, and standard deviation (SD) across walkers for each
+sampled parameter.  These give time series that are unaffected by walker
+ordering.  We compare them across ensembles using rank-normalized split
+$\widehat R$ and estimate their integrated autocorrelation times to assess how
+strongly successive iterations remain related.  We also report the fraction of
+proposed moves accepted.  Individual walker traces are not treated as
+independent chains because walkers interact and their storage order is
+randomized.
+
+\section{Dimension reduction and posterior reconstruction}
+\label{app:reduction}
+
+As in the main Methods, population parameters are the centers $\mu$ and
+between-patient widths $\omega$ of transformed patient parameters.  The
+coordinates $z_\mu$ and $z_\omega$ express their deviations from the prior
+reference, and $\phi=(\mu,\omega)$ indexes a candidate patient population.
+
+For large mechanistic models, aggregate summaries often inform only a small
+number of combinations of population parameters.  We construct a local basis
+in the standardized prior coordinates
+\begin{equation}
+ q=\begin{pmatrix}z_\mu\\z_\omega\end{pmatrix},
+ \qquad q\sim\mathcal N(0,I),
+\end{equation}
+so that Euclidean distance in $q$ has a direct prior interpretation.  Let
+$m(q)$ denote the concatenated synthetic-likelihood mean over all cohorts.  A
+first-order expansion at the prior reference $q_0=0$ is
+\begin{equation}
+ m(q)\approx m(0)+Jq,
+ \qquad
+ J=\left.\frac{\partial m(q)}{\partial q^\mathsf T}\right|_{q=0}
+   =\begin{bmatrix}J_\mu & J_\omega\end{bmatrix}.
+ \label{eq:local_mean}
+\end{equation}
+For a smooth likelihood, $m(q)$ is the finite-cohort mean used in inference.
+When eligibility-conditioned inverse-CDF sampling makes this map nonsmooth, we
+construct the local basis from a smooth reference approximation using fixed
+draws from the eligible population at $q=0$.  The reference approximation is
+used only to construct the basis and the omitted-direction covariance below.
+The final likelihood retains the eligibility weighting in
+the eligibility-weighted sampling rule in Eq.~\eqref{eq:weighted_inverse_cdf}.
+Let $V_0$ be the block-diagonal finite-cohort covariance at $q=0$, and let
+$L_0L_0^\mathsf T=V_0$.  We scale changes in the mean by their sampling
+uncertainty and form
+\begin{equation}
+ W_\mu=L_0^{-1}J_\mu,
+ \qquad
+ W_\omega=L_0^{-1}J_\omega.
+ \label{eq:whitened_jacobian}
+\end{equation}
+The separate singular-value decompositions
+\begin{equation}
+ W_g=U_gD_gQ_g^\mathsf T,
+ \qquad g\in\{\mu,\omega\},
+ \label{eq:reduction_svd}
+\end{equation}
+identify orthonormal directions in the center and width coordinates.  If
+$d_{g1}\geq d_{g2}\geq\cdots$ are the diagonal elements of $D_g$, then, under
+the standardized prior,
+\begin{equation}
+ \mathbb E\!\left[\lVert W_gz_g\rVert_2^2\right]
+ =\operatorname{tr}(W_g^\mathsf TW_g)
+ =\sum_j d_{gj}^2.
+ \label{eq:singular_energy}
+\end{equation}
+Thus $d_{gj}^2$ is the contribution of direction $j$ to the local,
+prior-expected squared change in the summary mean, measured relative to
+finite-cohort uncertainty.  For a target fraction $\rho$, we choose the
+smallest $k_g$ satisfying
+\begin{equation}
+ \frac{\sum_{j=1}^{k_g}d_{gj}^2}{\sum_jd_{gj}^2}\geq\rho,
+ \qquad
+ B_g=\begin{bmatrix}\bm q_{g1}&\cdots&\bm q_{gk_g}\end{bmatrix},
+ \label{eq:rank_selection}
+\end{equation}
+where $\bm q_{gj}$ is column $j$ of $Q_g$.
+Using squared rather than unsquared singular values follows directly from the
+quadratic quantity in Eq.~\eqref{eq:singular_energy}.  Retaining the fraction
+separately for centers and widths also prevents the more sensitive block from
+eliminating the other block entirely.
+
+To derive the omitted-direction contribution, decompose each standardized
+coordinate vector as
+\begin{equation}
+ z_g=B_gc_g+r_g,
+ \qquad c_g=B_g^\mathsf Tz_g,
+ \qquad r_g=P_gz_g,
+ \qquad P_g=I-B_gB_g^\mathsf T.
+ \label{eq:coordinate_decomposition}
+\end{equation}
+Because $B_g$ has orthonormal columns and $z_g\sim\mathcal N(0,I)$,
+$c_g\sim\mathcal N(0,I_{k_g})$, while
+\begin{equation}
+ \operatorname{Cov}(r_g)
+ =P_gIP_g^\mathsf T
+ =P_g.
+\end{equation}
+The retained and omitted components are independent under the prior.  From the
+linearization in Eq.~\eqref{eq:local_mean}, the change in the summary mean due
+to the omitted components is
+\begin{equation}
+ \delta m_{\mathrm{omit}}=J_\mu r_\mu+J_\omega r_\omega.
+\end{equation}
+The center and width priors are independent, so the two covariance
+contributions add:
+\begin{align}
+ V_{\mathrm{omit}}
+ &=\operatorname{Cov}(\delta m_{\mathrm{omit}})\\
+ &=J_\mu P_\mu J_\mu^\mathsf T
+   +J_\omega P_\omega J_\omega^\mathsf T\\
+ &=J_\mu(I-B_\mu B_\mu^\mathsf T)J_\mu^\mathsf T
+   +J_\omega(I-B_\omega B_\omega^\mathsf T)J_\omega^\mathsf T.
+ \label{eq:omitted_covariance}
+\end{align}
+Inference evaluates the nonlinear emulator at
+\begin{equation}
+ q_{\mathrm{ret}}
+ =\begin{pmatrix}B_\mu c_\mu\\B_\omega c_\omega\end{pmatrix}
+\end{equation}
+and uses
+\begin{equation}
+ s^{\mathrm{obs}}\mid c_\mu,c_\omega
+ \ \dot\sim\
+ \mathcal N\!\left\{m(q_{\mathrm{ret}}),
+ V(q_{\mathrm{ret}})+V_{\mathrm{omit}}\right\}.
+ \label{eq:reduced_likelihood}
+\end{equation}
+Omitted coordinates are therefore fixed at their prior centers in the
+nonlinear mean evaluation, but their local prior uncertainty is propagated
+through $V_{\mathrm{omit}}$.  The choice of $\rho$ controls a computational
+approximation rather than changing the population model defined in the main Methods.
+Its adequacy is checked against full-coordinate
+inference.
+
+For eligibility-conditioned ensemble sampling, a local maximum a posteriori
+(MAP) estimate, a point of locally highest posterior density, and covariance from
+the same smooth reference approximation are used only to center and spread the
+initial walkers.  AIES does not use this covariance as a proposal metric, and
+all accepted or rejected transitions are determined by the final weighted
+posterior density.
+
+\subsection{Recovering full posterior draws}
+
+Reduced inference samples only $(c_\mu,c_\omega)$, but full population
+parameters can be reconstructed afterward without including the omitted
+coordinates in the posterior sampler.  Let $B_g^\perp$ be an orthonormal basis for the complement
+of $B_g$, so that
+\begin{equation}
+ B_g^\perp(B_g^\perp)^\mathsf T=P_g,
+ \qquad g\in\{\mu,\omega\}.
+\end{equation}
+For a retained posterior draw, write
+\begin{equation}
+ q=q_{\mathrm{ret}}+B_\perp r,
+ \qquad
+ B_\perp=\operatorname{blockdiag}(B_\mu^\perp,B_\omega^\perp),
+ \qquad r\sim\mathcal N(0,I).
+ \label{eq:full_coordinate_recovery}
+\end{equation}
+Under the same local approximation used to obtain
+$V_{\mathrm{omit}}$, the residual from the nonlinear retained-coordinate mean
+is
+\begin{equation}
+ d=s^{\mathrm{obs}}-m(q_{\mathrm{ret}})=Ar+\varepsilon,
+ \qquad
+ A=JB_\perp,
+ \qquad
+ \varepsilon\sim\mathcal N\{0,V(q_{\mathrm{ret}})\}.
+ \label{eq:recovery_observation}
+\end{equation}
+Because $r$ and $d$ are jointly Gaussian, the omitted coordinates conditional
+on the data and the retained draw are
+\begin{align}
+ r\mid c_\mu,c_\omega,s^{\mathrm{obs}}
+ &\sim\mathcal N(\bar r,\Sigma_r),\\
+ \bar r
+ &=A^\mathsf T S^{-1}d,\\
+ \Sigma_r
+ &=I-A^\mathsf T S^{-1}A,\\
+ S
+ &=V(q_{\mathrm{ret}})+AA^\mathsf T
+  =V(q_{\mathrm{ret}})+V_{\mathrm{omit}}.
+ \label{eq:conditional_recovery}
+\end{align}
+We draw one $r$ from Eq.~\eqref{eq:conditional_recovery} for each retained
+posterior draw and reconstruct
+\begin{align}
+ z_\mu&=B_\mu c_\mu+B_\mu^\perp r_\mu,\\
+ z_\omega&=B_\omega c_\omega+B_\omega^\perp r_\omega,\\
+ \mu&=\mu_0+L_\mu z_\mu,\\
+ \log\omega&=\log\omega_0+L_\omega z_\omega.
+ \label{eq:recovered_population}
+\end{align}
+Reconstruction locally updates omitted directions, reverting to their prior
+when $A$ is negligible.  The resulting full-dimensional draws approximate the
+posterior under the local Jacobian and Gaussian likelihood.  Predictions are
+evaluated with the nonlinear forward model.
+
+
+\section{Diagnosis eligibility emulator}
+\label{supp:eligibility}
+
+The pancreatic cancer application requires an eligibility probability for each
+candidate patient's parameters.  We train this predictor before population
+inference, using simulator runs that determine whether the patient can reach
+diagnosis within the specified time window.
+
+For each simulated patient, the training data contain lower and upper bounds
+on the initial tumor diameter compatible with diagnosis in that window.  We
+calculate the distance from the patient's log initial diameter to each bound
+on the log scale and retain the smaller signed distance.  This quantity,
+called the eligibility margin, is positive inside the permitted interval and
+negative outside it.  It provides a continuous training target that indicates
+how close the patient is to the eligibility boundary.
+
+A neural network predicts the inverse hyperbolic sine of this margin from
+patient parameters.  A separate logistic regression then converts the network
+prediction into a probability of eligibility.  This second step is fitted using
+network predictions and eligible/ineligible labels from the validation set.
+Both the network and logistic regression are fixed during population inference.
+Uncertainty in these fitted components is not inferred jointly with population
+parameters.
+
+\section{Synthetic recovery study}
+\label{supp:recovery}
+
+We tested whether inference from synthetic cohort summaries could recover
+known population quantities, and whether recovery improved with cohort size.
+Patients were sampled without eligibility restrictions.  The reference
+population used the central values of the priors in
+Eq.~\eqref{eq:small_prior}.  We generated \ResultReferenceSmallCount{}
+independent datasets at each cohort size
+$n=\ResultReferenceSmallCohort,\ResultReferenceMiddleCohort,$ and \ResultReferenceLargeCohort{}.
+Each dataset contained the independent cohorts in the calibration table in the main Methods,
+all with the same size $n$.
+
+To test recovery when the generating population differed from the prior
+reference, we also constructed a perturbed population.  We increased the
+population mean of log tumor growth rate and the log of its between-patient
+standard deviation, each by one prior standard deviation.  We decreased the
+population mean of the log immune-killing coefficient by one prior standard
+deviation.  This population generated \ResultPerturbedCountText{} datasets at
+$n=\ResultPerturbedCohort$.  The mechanistic model, population distribution
+family, and fitting prior were unchanged, so this experiment tested a shift
+within the assumed population model.
+
+Each fit used one NUTS chain, $N=\ResultPatients$ candidate patients, and
+$B=\ResultBootstraps$ replicate cohorts per likelihood evaluation.  We discarded
+\ResultWarmup{} warm-up iterations and retained \ResultDraws{} posterior draws,
+with target acceptance probability \ResultTargetAcceptance{}.
+For prediction, we used \ResultPredictionDraws{} posterior draws and simulated
+\ResultPredictionPatients{} patients per draw with the original ODE model to
+calculate the \ResultFunctionalsText{} withheld population quantities.  The same
+underlying normal random draws were reused across populations.  We did not test
+sensitivity to the number of prediction patients or their random seed.
+
+For each withheld quantity, we compared its posterior mean with its known
+generating value across datasets, reporting bias (mean signed error) and root
+mean squared error (RMSE).  To assess uncertainty estimates, we reported the
+mean \ResultInterval\% credible-interval width and interval score~\cite{gneiting2007},
+\begin{equation}
+ (U-L)+\ResultIntervalPenalty(L-y)\mathbf 1(y<L)+\ResultIntervalPenalty(y-U)\mathbf 1(y>U),
+\end{equation}
+where $y$ is the known value and $L$ and $U$ are the interval endpoints.  The
+score rewards narrow intervals but penalizes intervals that miss $y$.  Lower
+scores are better.
+
+We also reported coverage: the fraction of datasets whose credible interval
+contained the known value.  A \ResultWilsonConfidence\% binomial confidence
+interval, calculated using the Wilson method, describes uncertainty in this
+fraction due to the finite number of datasets.  Coverage is a secondary
+check, since Bayesian credible intervals need not achieve their nominal
+coverage at every fixed generating population.
+
+Finally, we measured how much the data reduced uncertainty in each population
+parameter.  For each standardized center or log-width coordinate, this reduction
+is summarized by $1-\operatorname{Var}(z_j\mid D)/\operatorname{Var}(z_j)$.
+Here $D$ denotes the cohort data and $z_j$ is a component of $z_\mu$ or
+$z_\omega$ in the standardized prior defined in the main Methods, with prior mean zero and variance
+one.  A value near zero indicates little reduction in variance, whereas a value near
+one indicates strong reduction.
+
+
+\subsection{Numerical recovery results}
+\label{supp:recovery-results}
+
+RMSE and mean posterior interval width decreased with cohort size for all four
+held-out quantities (shown in the main recovery figure).  From $n=\ResultReferenceSmallCohort$ to $n=\ResultReferenceLargeCohort$, RMSE
+decreased from \ResultReferenceSmallMedianRMSE{} to \ResultReferenceLargeMedianRMSE{} for untreated median tumor burden, from \ResultReferenceSmallIQRRMSE{} to
+\ResultReferenceLargeIQRRMSE{} for untreated IQR, from \ResultReferenceSmallUpperRMSE{} to \ResultReferenceLargeUpperRMSE{} for the combination-treatment
+\ResultUpperQuantile{} quantile, and from \ResultReferenceSmallBenefitRMSE{} to \ResultReferenceLargeBenefitRMSE{} for incremental benefit.
+The corresponding mean interval widths decreased from \ResultReferenceSmallMedianWidth{} to \ResultReferenceLargeMedianWidth{}, \ResultReferenceSmallIQRWidth{} to
+\ResultReferenceLargeIQRWidth{}, \ResultReferenceSmallUpperWidth{} to \ResultReferenceLargeUpperWidth{}, and \ResultReferenceSmallBenefitWidth{} to \ResultReferenceLargeBenefitWidth{}.  Interval scores also improved,
+apart from similar incremental benefit scores of \ResultReferenceMiddleBenefitScore{} and \ResultReferenceLargeBenefitScore{} at $n=\ResultReferenceMiddleCohort$ and
+$n=\ResultReferenceLargeCohort$.
+
+\section{Comparison with summary-matching virtual populations}
+\label{supp:selection}
+
+We compared estimates of the withheld population quantities from Bayesian
+inference and from fitted sets of virtual patients.  The latter followed the
+established approach of generating a patient pool and selecting or weighting
+patients to match observed summaries~\cite{allen2016,rieger2018}.
+Our implementations used the fitting procedure below and were not exact
+replications of either published algorithm.  This comparison used cohorts
+without eligibility restrictions: selection here refers to choosing virtual
+patients during fitting, not determining which patients enter a study.
+
+
+\subsection{Equal-weight selection}
+
+A fixed pool contained \ResultPoolPatients{} candidate patients from the
+simulations used to train and test the benchmark emulator, spanning the
+population prior.  For each of the \ResultReferenceSmallCount{}
+reference-population datasets with $n=\ResultReferenceSmallCohort$ patients per
+observed cohort, we selected
+\ResultSelectedPatients{} distinct patients with equal weight.  We minimized
+the sum of squared differences between their summaries and the
+\ResultSummaries{} calibration targets, without scaling the differences by
+sampling variance.  These summaries were calculated directly from the selected
+population.  Unlike the Bayesian likelihood, this objective did not simulate
+finite cohorts to account for sampling variation.  The selected set represents
+a population distribution, so its size is an optimization setting rather than
+the number of patients observed in a study.
+Each proposed change replaced one selected patient with another from the pool.
+We used \ResultAnnealing{} simulated-annealing steps, which can accept worse
+fits to avoid getting stuck, followed by \ResultGreedy{} steps that accepted
+only improvements.  We kept the best fit from \ResultOptimizerStartsText{}
+random starting populations.
+
+\subsection{Weighted selection}
+
+A weighted version used the same pool, fitting objective, and search procedure,
+but allowed patients to be selected more than once among the
+\ResultSelectedPatients{} entries.  Each patient's weight was its fraction of
+entries, in increments of \ResultWeightIncrement{}.  Its effective
+population size was $1/\sum_iw_i^2$.  Here $w_i$ is the fraction of selected
+entries occupied by patient $i$.  This measure decreases when fewer patients
+carry most of the weight.
+
+\subsection{Evaluation and scope}
+
+Selection used emulator predictions, and we evaluated the fitted populations with
+the original ODE model.  We also repeated equal-weight selection using ODE
+predictions during fitting to check the effect of emulator error in that method.
+For each withheld quantity, we compared the RMSE of estimates from the selected
+populations with that of Bayesian posterior means across the same datasets.
+Each selected population supplied a single estimate, without a posterior
+interval.  The comparison evaluates these fitting procedures as a whole:
+they differ in how populations are represented and fitted, so differences in
+accuracy cannot be attributed to Bayesian inference alone.  The generating
+population belonged to the Bayesian model's assumed family and was at its
+prior center, a favorable setting for that method.  Selection methods were not
+tested on the perturbed population.
+
+
+\section{Computational checks}
+\label{supp:checks}
+
+We tested whether centering the likelihood at the expected finite-cohort
+summary affects inference.  For nonlinear statistics such as standard
+deviations and quantiles, this expectation can differ from the corresponding
+population quantity.  We therefore compared the primary likelihood with one
+that replaces $\widehat m_k(\phi)$ by the corresponding statistic of the
+$N$-patient bank while retaining $\widehat V_k(\phi)$.  This comparison isolates
+the effect of likelihood centering.  It is separate from the comparison with
+summary-matching virtual-population methods.
+
+
+These checks separate the effects of dimension reduction, finite Monte Carlo
+approximation, eligibility resampling, and sampler choice.
+For one prespecified reference dataset at $n=\ResultReferenceMiddleCohort$, we compared the \ResultCoordinates{}-coordinate
+fit, which samples all population centers and log widths, with a \ResultReductionFraction\% reduced basis and with a full-coordinate fit using an
+independent frozen-random-number set and doubled Monte Carlo sizes
+($N=\ResultMCPatients$, $B=\ResultMCBootstraps$).  The latter changes both the
+random-number realization and the Monte Carlo sample sizes, so it assesses
+their combined effect.  Functional differences were scaled by the posterior
+SD under the original full-coordinate fit.  Computational work was measured
+using wall time and leapfrog steps, the numerical integration steps used by
+Hamiltonian Monte Carlo.  The retained leapfrog count excludes
+warm-up and was not interpreted as an exact total number of gradient
+evaluations.  Reduced-fit predictions used one conditional omitted-coordinate
+draw per retained draw, with the same exact-ODE prediction settings as the full fit.
+
+To verify that the eligibility resampling rule reproduces a known conditioned
+distribution, we checked weighted inverse-CDF sampling in a univariate example with candidate
+density $\mathcal N(0,1)$ and eligibility probability
+$\operatorname{logit}^{-1}\{\ResultResamplingSlope(x-\ResultResamplingOffset)\}$.  Reference moments and quantiles of
+the conditioned density were calculated by numerical integration.  We compared
+them with \ResultResamplingBanks{} independently generated banks of $N=\ResultResamplingCandidates$ candidates, drawing
+\ResultResamplingDraws{} weighted samples from each bank.  Finally, to check the gradient-free
+sampler on a target for which NUTS was available, we refit the prespecified
+$n=\ResultReferenceMiddleCohort$ benchmark dataset with \ResultAIESWalkers{} AIES walkers, \ResultAIESWarmup{} discarded iterations, and
+\ResultAIESDraws{} retained iterations per walker.  Posterior functional summaries were
+compared with the matched primary NUTS fit, and AIES stability was assessed by
+comparing the two halves of the retained draws.  Walkers were initialized in a
+small neighborhood of the reference population.
+
+
+\subsection{Numerical results and sampling diagnostics}
+\label{supp:computational-results}
+
+On the same smooth posterior, mean estimates from AIES differed from NUTS by at
+most \ResultAIESMaxShift{} primary posterior SD, and all corresponding \ResultInterval\% intervals overlapped.
+Population-coordinate means differed by at most \ResultAIESParameterShift{} pooled posterior SD, with
+AIES-to-NUTS marginal SD ratios from \ResultAIESSDRatioMin{} to \ResultAIESSDRatioMax{}.  The mean acceptance fraction
+was \ResultAIESAcceptance{}, and the largest difference between retained-half means over the \ResultCoordinates{}
+population coordinates was \ResultAIESHalfShift{} AIES posterior SD.  This check assessed posterior
+agreement rather than relative efficiency: the AIES run retained \ResultAIESDraws{}
+iterations for each of \ResultAIESWalkers{} interacting walkers, whereas the NUTS run retained
+\ResultDraws{} draws from one chain.
+
+The inverse-CDF check also agreed with the known eligibility-conditioned
+density.  Across the mean, SD, and \ResultResamplingLowerQuantile{}, \ResultResamplingMedianQuantile{}, and \ResultResamplingUpperQuantile{} quantiles, mean absolute
+errors over \ResultResamplingBanks{} candidate banks ranged from \ResultResamplingErrorMin{} to \ResultResamplingErrorMax{} standardized units.
+The largest absolute error was \ResultResamplingWorstError{}.  Thus a bank of \ResultResamplingCandidates{} candidates
+accurately represented this smooth one-dimensional conditioning example,
+although application-specific Monte Carlo sensitivity remains necessary in
+higher dimensions.
+
+The full fit required \ResultPrimaryMinutes{} minutes and \ResultPrimaryLeapfrogs{} retained-sampling leapfrog steps.
+The reduced fit required \ResultReducedMinutes{} minutes and \ResultReducedLeapfrogs{} steps.  The basis therefore
+reduced sampling wall time by \ResultWallReduction\% and approximately halved leapfrog steps during retained sampling.  These timings exclude posterior reconstruction and prediction.  The
+doubled-Monte-Carlo fit required \ResultMCMinutes{} minutes and \ResultMCLeapfrogs{} steps.  The fits
+had \ResultComputationalDivergences{} divergences in total, minimum effective sample sizes of \ResultComputationalMinESS{} or greater, and
+maximum split $\widehat R$ of \ResultComputationalMaxRhat{} or less.
+
+Across the \ResultReferenceSmallCount{} reference fits at $n=\ResultReferenceSmallCohort$, \ResultReferenceMiddleCohort{}, and \ResultReferenceLargeCohort{}, total divergences were \ResultReferenceSmallDivergences{},
+\ResultReferenceMiddleDivergences{}, and \ResultReferenceLargeDivergences{}.  The $n=\ResultReferenceLargeCohort$ divergences occurred in \ResultReferenceLargeDivergentFits{} fits.  Minimum
+effective sample sizes were \ResultReferenceSmallMinESS{}, \ResultReferenceMiddleMinESS{}, and \ResultReferenceLargeMinESS{}, maximum split $\widehat R$ values
+were \ResultReferenceSmallMaxRhat{}, \ResultReferenceMiddleMaxRhat{}, and \ResultReferenceLargeMaxRhat{}, and no fit reached maximum tree depth.  Median
+wall times were \ResultReferenceSmallMedianMinutes{}, \ResultReferenceMiddleMedianMinutes{}, and \ResultReferenceLargeMedianMinutes{} minutes.  \ResultReferenceLargePriorInitializationsTextCap{} $n=\ResultReferenceLargeCohort$ fits whose random
+initializations caused pathological adaptation completed without divergences
+when repeated from the prior center.
+
+\section{Replicated eligibility-conditioned validation}
+\label{supp:eligibility-study}
+
+A separate study asked whether a fit to eligible patients also recovers the
+population from which those patients were selected.  It used the Kirschner--Panetta
+model, reference population, and calibration summaries defined above, with
+\ResultEligDatasets{} independently generated synthetic datasets and
+$n=\ResultEligCohort$ patients per observed cohort.  An initial exploratory
+dataset used to develop the analysis was excluded from these replicates.
+A known eligibility
+rule, $a(\theta)=\operatorname{logit}^{-1}[\ResultEligSlope\{\log(r_2/\ResultEligReference)/\ResultEligScale-\ResultEligOffset\}]$,
+selects patients preferentially at higher tumor growth rates.  This isolates
+the effect of conditioning without introducing error from a learned
+eligibility model.  Both fits used the same selected-cohort evidence and
+Bayesian population model.  The eligibility-weighted fit applied the known rule
+when simulating cohorts.  The unweighted fit treated the observed patients as
+an unrestricted sample from its population.  This comparison therefore tests
+whether accounting for selection changes inference, rather than comparing
+Bayesian inference with virtual-patient selection algorithms.
+Each full-coordinate fit used \ResultEligEnsemblesText{} independent AIES ensembles of
+\ResultEligWalkers{} walkers, with \ResultEligWarmup{} warm-up and \ResultEligDraws{} retained iterations per walker,
+$N=\ResultEligPatients$ candidate patients, and $B=\ResultEligBootstraps$ resampled cohorts.
+Sampling used stretch moves.  Ensembles started
+from saved states with high posterior density in preliminary fits to the same
+datasets under the corresponding weighted or unweighted model.  Those states
+were used only for initialization, not as retained draws.  A separate
+emulator with two hidden layers of \ResultEligHidden{} units each, trained on
+\ResultEligTraining{} patients, was used for this study.
+Emulator-based predictions used \ResultEligPredictionDraws{} draws per ensemble and
+\ResultEligPredictionPatients{} patients per draw.  Reference values used
+\ResultEligTruthPatients{} exact-ODE patients.  The recovery study and
+selection-method comparison used the benchmark emulator described in Section~\ref{supp:emulator}.
+
+We evaluated the same withheld functionals for two target populations.  For
+eligible-patient recovery, the weighted fit generated eligibility-conditioned
+patients, while the unweighted fit used its fitted Gaussian distribution
+directly.  Both were compared with the true eligible-patient quantities.
+For inference about the population before selection (called transfer below),
+we generated patients from each fitted Gaussian distribution without applying
+eligibility and compared their functionals with the true pre-selection values.
+The unweighted fit therefore used the same patient distribution for both
+targets, whereas the weighted fit distinguished them.
+
+We also assessed recovery of the generating population centers and widths.
+To assess numerical stability, we compared predictions from the first and
+second halves of retained sampling and from subsets omitting each independent
+ensemble in turn.  All datasets were retained, including fits with diagnostic
+warnings.  We did not test sensitivity to the number of candidate patients
+used for eligibility-weighted resampling.
+
+
+\section{PDAC fitting and diagnostics}
+\label{supp:pdac-analysis}
+
+We applied the framework to a pancreatic ductal adenocarcinoma (PDAC) QSP model
+with \ResultPDACParameters{} mechanistic parameters.  The model structure and
+biological interpretation are described in a companion manuscript
+\cite{pdaccompanion}.  Here we assess fitting and numerical stability.  A fixed
+neural eligibility model represents diagnosis-window selection, conditioning
+on patients whose simulated disease reaches diagnosis within the modeled time
+window.  The eligibility model is trained on simulator-generated eligibility
+outcomes before population fitting.  Its neural-network and probability-
+calibration steps are described in Section~\ref{supp:eligibility}.  Calibration uses \ResultPDACStatistics{} published summary statistics
+describing baseline tumor and immune features, tumor growth, and immune features
+under treatment.  The calibration data supplied with the code record each
+summary's cohort size, treatment scenario, observable, statistic definition,
+and analysis transformation.  Inference
+uses neural output emulation, eligibility-weighted cohort resampling, and a
+local basis retaining \ResultPDACCenters{} center and \ResultPDACWidths{} width
+directions.  Differential-evolution AIES used \ResultPDACEnsembles{} independent
+ensembles of \ResultPDACWalkers{} walkers, with \ResultPDACWarmup{} warm-up and
+\ResultPDACDraws{} retained iterations per walker.  Each ensemble started from
+its corresponding preliminary run's final saved walker positions, with fresh random
+seeds and a new warm-up.  Earlier draws were not appended.
+
+We assessed whether independent sampling runs agreed both on population
+parameters and on predicted patient outcomes.  Parameter diagnostics used
+ensemble mean, median, and SD time series of the sampled coordinates.
+For output diagnostics, \ResultPDACOutputDraws{} time-ordered population draws
+per ensemble were reconstructed and evaluated with the emulator, summarizing
+patient quantiles of baseline and treatment outputs.  We compared rank-normalized
+split $\widehat R$, ensemble means, estimated Monte Carlo standard errors (MCSE),
+and pairwise interval overlap.  MCSE estimates the numerical uncertainty caused
+by finite posterior sampling, distinct from posterior uncertainty about the
+population.  Agreement of evaluated outputs does not establish agreement over
+all population parameters.
+Fitted-summary checks compared each calibration statistic with its marginal
+Gaussian synthetic posterior predictive interval, including omitted-direction
+covariance.  These are checks against the data used for fitting, not an
+assessment of predictions against an independent clinical dataset.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

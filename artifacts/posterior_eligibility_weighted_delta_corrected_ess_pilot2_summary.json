@@ -1,0 +1,76 @@
+{
+  "tag": "eligibility_weighted_delta_corrected_ess_pilot2",
+  "independent_ensembles": 2,
+  "walkers_per_ensemble": 64,
+  "draws_per_walker": 1000,
+  "mean_acceptance": null,
+  "maximum_ensemble_summary_rhat": 1.549963109816278,
+  "summary_coordinates_rhat_above_1.01": 96,
+  "worst_ensemble_summary_rhat": [
+    {
+      "summary": "sd",
+      "coordinate": "c_mu[11]",
+      "rhat": 1.549963109816278
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[9]",
+      "rhat": 1.542826596283804
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[11]",
+      "rhat": 1.5170608823453802
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[8]",
+      "rhat": 1.5137563530634006
+    },
+    {
+      "summary": "sd",
+      "coordinate": "c_mu[12]",
+      "rhat": 1.4981611798791756
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_w[9]",
+      "rhat": 1.445506038223726
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_w[5]",
+      "rhat": 1.4243210115078024
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[6]",
+      "rhat": 1.4027127759137081
+    },
+    {
+      "summary": "median",
+      "coordinate": "c_mu[11]",
+      "rhat": 1.38888774803672
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[16]",
+      "rhat": 1.3756562754535584
+    }
+  ],
+  "per_ensemble_maximum_tau": [
+    132.0948028564453,
+    137.6399688720703
+  ],
+  "per_ensemble_median_tau": [
+    71.25520324707031,
+    77.62312316894531
+  ],
+  "minimum_chain_length_over_tau": 7.265331268310547,
+  "minimum_total_effective_ensemble_iterations": 16.883224487304688,
+  "maximum_mean_mcse_pooled_sd": 0.03371879830956459,
+  "median_mean_mcse_pooled_sd": 0.023879289627075195,
+  "autocorrelation_estimate_reliable": false,
+  "maximum_run_mean_range_sd": 0.17680136859416962,
+  "median_run_mean_range_sd": 0.050052858889102936
+}

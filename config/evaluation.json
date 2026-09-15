@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "population": {
+    "target": "diagnosis-conditioned",
+    "between_parameter_correlation": "fixed",
+    "conditioning": "eligibility-proportional inverse-CDF resampling",
+    "posterior_draw_reweighting": "none"
+  },
+  "diagnosis": {
+    "event": "tumour diameter reaches initial_tumour_diameter",
+    "minimum_days": 120.0,
+    "maximum_days": 7300.0,
+    "eligibility_model": {
+      "training_target": "asinh signed log-diameter margin",
+      "network": "feed-forward regression",
+      "probability_calibration": "logistic regression",
+      "use": "candidate-patient weight at every likelihood and predictive evaluation"
+    }
+  },
+  "small_model": {
+    "name": "Kirschner-Panetta",
+    "initial_state": {
+      "effector_cells": 10000.0,
+      "tumor_cells": 1000000.0,
+      "il2": 0.0
+    },
+    "solver": {
+      "method": "LSODA",
+      "relative_tolerance": 1e-8,
+      "absolute_tolerance": 1e-10
+    },
+    "readout_days": [15.0, 20.0],
+    "scenarios": {
+      "untreated": {"s1": 0.0, "s2": 0.0},
+      "adoptive": {"s1": 5000.0, "s2": 0.0},
+      "adoptive_il2": {"s1": 5000.0, "s2": 100000000.0}
+    },
+    "calibration_corpus": {
+      "cohort_size": "n",
+      "cohorts": [
+        {
+          "id": "untreated_day15",
+          "scenario": "untreated",
+          "day": 15.0,
+          "summaries": [
+            {"state": "tumor_cells", "scale": "log10_1p", "statistic": "mean"},
+            {"state": "tumor_cells", "scale": "log10_1p", "statistic": "sd"},
+            {"state": "effector_cells", "scale": "log10_1p", "statistic": "median"}
+          ]
+        },
+        {
+          "id": "adoptive_day20",
+          "scenario": "adoptive",
+          "day": 20.0,
+          "summaries": [
+            {"state": "tumor_cells", "scale": "log10_1p", "statistic": "quantile", "q": 0.25},
+            {"state": "tumor_cells", "scale": "log10_1p", "statistic": "quantile", "q": 0.50},
+            {"state": "tumor_cells", "scale": "log10_1p", "statistic": "quantile", "q": 0.75},
+            {"state": "effector_cells", "scale": "log10_1p", "statistic": "median"}
+          ]
+        },
+        {
+          "id": "adoptive_il2_day20",
+          "scenario": "adoptive_il2",
+          "day": 20.0,
+          "summaries": [
+            {"state": "tumor_cells", "scale": "log10_1p", "statistic": "median"},
+            {"state": "tumor_cells", "scale": "log10_1p", "statistic": "iqr"},
+            {"state": "il2", "scale": "log10_1p", "statistic": "median"},
+            {"state": "il2", "scale": "log10_1p", "statistic": "iqr"}
+          ]
+        }
+      ]
+    },
+    "primary_population_functionals": [
+      {
+        "id": "untreated_tumor_day20_median",
+        "scenario": "untreated",
+        "day": 20.0,
+        "state": "tumor_cells",
+        "scale": "log10_1p",
+        "functional": "median"
+      },
+      {
+        "id": "untreated_tumor_day20_iqr",
+        "scenario": "untreated",
+        "day": 20.0,
+        "state": "tumor_cells",
+        "scale": "log10_1p",
+        "functional": "iqr"
+      },
+      {
+        "id": "adoptive_il2_tumor_day20_q90",
+        "scenario": "adoptive_il2",
+        "day": 20.0,
+        "state": "tumor_cells",
+        "scale": "log10_1p",
+        "functional": "quantile",
+        "q": 0.90
+      },
+      {
+        "id": "adoptive_il2_incremental_response_day20",
+        "day": 20.0,
+        "state": "tumor_cells",
+        "scale": "log10_1p",
+        "functional": "paired_probability",
+        "contrast": "adoptive_minus_adoptive_il2",
+        "scenario_a": "adoptive",
+        "scenario_b": "adoptive_il2",
+        "threshold": 0.10,
+        "operator": "greater_than_or_equal",
+        "pairing": "same_patient_parameters"
+      }
+    ],
+    "population_truths": {
+      "coordinate_system": "prior_standardized",
+      "unlisted_coordinates": 0.0,
+      "reference": {
+        "center_z": {},
+        "log_width_z": {}
+      },
+      "perturbed": {
+        "center_z": {"r2": 1.0, "a": -1.0},
+        "log_width_z": {"r2": 1.0},
+        "purpose": "check recovery away from the prior center",
+        "predictive_check": {
+          "seed": 20260831,
+          "patients": 2000,
+          "simulator_success_fraction": 1.0,
+          "maximum_extinction_fraction_day20": 0.01,
+          "maximum_capacity_fraction_day20": 0.0305,
+          "incremental_response_probability": 0.1495,
+          "passed": true
+        }
+      }
+    },
+    "synthetic_study": {
+      "corpus_seed": 20260901,
+      "truth_seed": 20260902,
+      "truth_patients": 10000,
+      "groups": [
+        {"truth": "reference", "n": 10, "replicates": 30},
+        {"truth": "reference", "n": 30, "replicates": 30},
+        {"truth": "reference", "n": 100, "replicates": 30},
+        {"truth": "perturbed", "n": 30, "replicates": 20}
+      ]
+    },
+    "fitting": {
+      "simulator": "neural_emulator",
+      "population_patients": 1000,
+      "bootstrap_cohorts": 500,
+      "warmup": 750,
+      "posterior_samples": 750,
+      "target_accept_probability": 0.90,
+      "dense_mass": false,
+      "patient_seed": 20260905,
+      "bootstrap_seed": 20260906,
+      "mcmc_seed": 20260907
+    },
+    "posterior_evaluation": {
+      "simulator": "exact_ode",
+      "posterior_draws": 200,
+      "patients_per_draw": 500,
+      "patient_seed": 20260908
+    },
+    "selection_vpop": {
+      "candidate_source": "emulator_training_pool",
+      "candidate_count": 20000,
+      "selected_patients": 1000,
+      "optimizer_seeds": [20260920, 20260921, 20260922],
+      "selection_rule": "lowest_loss_across_optimizer_seeds",
+      "annealing_steps": 20000,
+      "greedy_steps": 5000,
+      "exact_output_sensitivity": true,
+      "prevalence_weight_units": 1000
+    },
+    "emulator": {
+      "seed": 20260903,
+      "training_patients": 20000,
+      "patients_per_population": 50,
+      "hidden_layers": [128, 128],
+      "epochs": 300,
+      "batch_size": 512,
+      "patience": 25,
+      "learning_rate": 0.002,
+      "summary_validation_patients": 2000,
+      "summary_validation_seed": 20260904
+    },
+    "prior_predictive_check": {
+      "seed": 20260830,
+      "populations": 20,
+      "patients_per_population": 50,
+      "simulator_success_fraction": 1.0,
+      "maximum_extinction_fraction_day20": 0.266,
+      "maximum_capacity_fraction_day20": 0.012,
+      "passed": true
+    }
+  },
+  "calibration": {
+    "table": "data/calibration_targets.csv",
+    "expected_cohorts": 21,
+    "expected_statistics": 93
+  },
+  "reporting": {
+    "interval_probability": 0.90,
+    "scientific_outputs_status": "pending_author_approval"
+  },
+  "seeds": {
+    "training_pool": 2025,
+    "emulator_training": 0,
+    "inference_patient_cloud": 10,
+    "inference_cohort_bootstrap": 11,
+    "posterior_predictive": 20260828
+  }
+}

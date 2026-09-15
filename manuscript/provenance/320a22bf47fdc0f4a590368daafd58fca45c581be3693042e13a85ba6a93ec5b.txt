@@ -1,0 +1,226 @@
+"""Synthetic likelihood for the Kirschner--Panetta benchmark."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import jax
+import jax.numpy as jnp
+import jax.random as jrandom
+import numpy as np
+import numpyro
+import numpyro.distributions as dist
+from jax.scipy.linalg import block_diag
+
+from small_benchmark import OUTPUT_LABELS
+from small_emulator import predict
+from small_model import PARAMETER_NAMES, REFERENCE_PARAMETERS
+
+
+ORDER_STATISTICS = {"median", "quantile", "iqr"}
+
+
+def load_corpus(path, index):
+    return json.loads(Path(path).read_text())["corpora"][index]
+
+
+def prepare_corpus(corpus):
+    columns = {label: i for i, label in enumerate(OUTPUT_LABELS)}
+    prepared = []
+    for cohort in corpus["cohorts"]:
+        statistics = []
+        for item in cohort["statistics"]:
+            statistics.append({
+                "column": columns[(cohort["scenario"], cohort["day"], item["state"])],
+                "kind": item["statistic"],
+                "q": item.get("q"),
+            })
+        prepared.append({
+            "n": cohort["n"],
+            "statistics": statistics,
+            "observed": jnp.asarray([x["value"] for x in cohort["statistics"]]),
+        })
+    return prepared
+
+
+def quantile(sorted_values, q):
+    rank = q * (sorted_values.shape[-1] - 1)
+    lo = int(rank)
+    hi = min(lo + 1, sorted_values.shape[-1] - 1)
+    return (1 - rank + lo) * sorted_values[..., lo] + (rank - lo) * sorted_values[..., hi]
+
+
+def sample_statistics(y, index, specifications):
+    values, sorted_values, results = {}, {}, []
+    for item in specifications:
+        column = item["column"]
+        if column not in values:
+            values[column] = y[index, column]
+        x = values[column]
+        if item["kind"] in ORDER_STATISTICS and column not in sorted_values:
+            sorted_values[column] = jnp.sort(x, axis=1)
+        if item["kind"] == "mean":
+            result = jnp.mean(x, axis=1)
+        elif item["kind"] == "sd":
+            result = jnp.std(x, axis=1, ddof=1)
+        elif item["kind"] == "median":
+            result = quantile(sorted_values[column], .5)
+        elif item["kind"] == "quantile":
+            result = quantile(sorted_values[column], item["q"])
+        elif item["kind"] == "iqr":
+            result = quantile(sorted_values[column], .75) - quantile(
+                sorted_values[column], .25
+            )
+        else:
+            raise ValueError(f"unknown statistic: {item['kind']}")
+        results.append(result)
+    return jnp.stack(results, axis=1)
+
+
+def population_statistics(y, specifications):
+    results = []
+    for item in specifications:
+        x = y[:, item["column"]]
+        if item["kind"] == "mean":
+            result = jnp.mean(x)
+        elif item["kind"] == "sd":
+            result = jnp.std(x)
+        elif item["kind"] == "median":
+            result = jnp.quantile(x, .5)
+        elif item["kind"] == "quantile":
+            result = jnp.quantile(x, item["q"])
+        elif item["kind"] == "iqr":
+            result = jnp.quantile(x, .75) - jnp.quantile(x, .25)
+        else:
+            raise ValueError(f"unknown statistic: {item['kind']}")
+        results.append(result)
+    return jnp.stack(results)
+
+
+def log_likelihood(y, cohorts, resample_indices, center):
+    total = 0.0
+    for cohort, index in zip(cohorts, resample_indices):
+        simulated = sample_statistics(y, index, cohort["statistics"])
+        mean = (jnp.mean(simulated, axis=0) if center == "finite" else
+                population_statistics(y, cohort["statistics"]))
+        covariance = jnp.atleast_2d(jnp.cov(simulated, rowvar=False))
+        scale = jnp.maximum(jnp.mean(jnp.diag(covariance)), 1.0)
+        covariance += 1e-6 * scale * jnp.eye(len(mean))
+        total += dist.MultivariateNormal(mean, covariance_matrix=covariance).log_prob(
+            cohort["observed"]
+        )
+    return total
+
+
+def joint_log_likelihood(y, cohorts, resample_indices, omitted_covariance):
+    means, covariances, observed = [], [], []
+    for cohort, index in zip(cohorts, resample_indices):
+        simulated = sample_statistics(y, index, cohort["statistics"])
+        covariance = jnp.atleast_2d(jnp.cov(simulated, rowvar=False))
+        scale = jnp.maximum(jnp.mean(jnp.diag(covariance)), 1.0)
+        means.append(jnp.mean(simulated, axis=0))
+        covariances.append(
+            covariance + 1e-6 * scale * jnp.eye(covariance.shape[0])
+        )
+        observed.append(cohort["observed"])
+    return dist.MultivariateNormal(
+        jnp.concatenate(means),
+        covariance_matrix=block_diag(*covariances) + omitted_covariance,
+    ).log_prob(jnp.concatenate(observed))
+
+
+def rank_for_fraction(singular_values, fraction):
+    energy = np.cumsum(np.asarray(singular_values) ** 2)
+    return int(np.searchsorted(energy, fraction * energy[-1]) + 1)
+
+
+def population_moments(emulator, cohorts, resample_indices, patient_noise):
+    """The finite-cohort mean and regularized covariance used by reduced fits."""
+    reference = jnp.log(jnp.asarray([
+        REFERENCE_PARAMETERS[name] for name in PARAMETER_NAMES
+    ]))
+
+    def moments(q):
+        mu = reference + .4 * q[:8]
+        width = jnp.exp(jnp.log(.30) + .35 * q[8:])
+        y = predict(emulator, mu + width * patient_noise)
+        blocks = []
+        for cohort, index in zip(cohorts, resample_indices):
+            simulated = sample_statistics(y, index, cohort["statistics"])
+            covariance = jnp.atleast_2d(jnp.cov(simulated, rowvar=False))
+            scale = jnp.maximum(jnp.mean(jnp.diag(covariance)), 1.0)
+            blocks.append((
+                jnp.mean(simulated, axis=0),
+                covariance + 1e-6 * scale * jnp.eye(covariance.shape[0]),
+            ))
+        return blocks
+
+    return moments
+
+
+def make_reduction(emulator, cohorts, resample_indices, patient_noise, fraction):
+    moments = population_moments(emulator, cohorts, resample_indices, patient_noise)
+    q0 = jnp.zeros(16)
+    blocks = moments(q0)
+    covariance = block_diag(*[cov for _, cov in blocks])
+    mean_vector = lambda q: jnp.concatenate([mean for mean, _ in moments(q)])
+    jacobian = jax.jacrev(mean_vector)(q0)
+    whitened = jnp.linalg.solve(jnp.linalg.cholesky(covariance), jacobian)
+    _, s_mu, vt_mu = jnp.linalg.svd(whitened[:, :8], full_matrices=False)
+    _, s_w, vt_w = jnp.linalg.svd(whitened[:, 8:], full_matrices=False)
+    k_mu = rank_for_fraction(s_mu, fraction)
+    k_w = rank_for_fraction(s_w, fraction)
+    b_mu, b_w = vt_mu[:k_mu].T, vt_w[:k_w].T
+    p_mu = jnp.eye(8) - b_mu @ b_mu.T
+    p_w = jnp.eye(8) - b_w @ b_w.T
+    omitted = (jacobian[:, :8] @ p_mu @ jacobian[:, :8].T
+               + jacobian[:, 8:] @ p_w @ jacobian[:, 8:].T)
+    omitted = .5 * (omitted + omitted.T) + 1e-6 * jnp.eye(len(jacobian))
+    return {"B_mu": b_mu, "B_w": b_w, "V_omit": omitted, "J": jacobian,
+            "K_mu": k_mu, "K_w": k_w, "fraction": fraction}
+
+
+def make_model(emulator, cohorts, resample_indices, patient_noise, center,
+               reduction=None):
+    reference = jnp.log(jnp.asarray([
+        REFERENCE_PARAMETERS[name] for name in PARAMETER_NAMES
+    ]))
+
+    def model():
+        if reduction is None:
+            z_mu = numpyro.sample(
+                "z_mu", dist.Normal(0, 1).expand([8]).to_event(1)
+            )
+            z_w = numpyro.sample(
+                "z_w", dist.Normal(0, 1).expand([8]).to_event(1)
+            )
+        else:
+            c_mu = numpyro.sample(
+                "c_mu", dist.Normal(0, 1).expand([reduction["K_mu"]]).to_event(1)
+            )
+            c_w = numpyro.sample(
+                "c_w", dist.Normal(0, 1).expand([reduction["K_w"]]).to_event(1)
+            )
+            z_mu = numpyro.deterministic("z_mu", reduction["B_mu"] @ c_mu)
+            z_w = numpyro.deterministic("z_w", reduction["B_w"] @ c_w)
+        mu = reference + .4 * z_mu
+        width = jnp.exp(jnp.log(.30) + .35 * z_w)
+        y = predict(emulator, mu + width * patient_noise)
+        likelihood = (log_likelihood(y, cohorts, resample_indices, center)
+                      if reduction is None else joint_log_likelihood(
+                          y, cohorts, resample_indices, reduction["V_omit"]
+                      ))
+        numpyro.factor("likelihood", likelihood)
+
+    return model
+
+
+def frozen_randomness(cohorts, patients, bootstraps, patient_seed, bootstrap_seed):
+    noise = jrandom.normal(jrandom.PRNGKey(patient_seed), (patients, 8))
+    keys = jrandom.split(jrandom.PRNGKey(bootstrap_seed), len(cohorts))
+    indices = [
+        jrandom.randint(key, (bootstraps, cohort["n"]), 0, patients)
+        for key, cohort in zip(keys, cohorts)
+    ]
+    return noise, indices

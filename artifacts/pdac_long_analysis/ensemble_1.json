@@ -1,0 +1,10 @@
+{
+  "short": {
+    "path": "/projects/bgre/jeliason/pdac-long.h2P4GX/artifacts/posterior_eligibility_weighted_delta_corrected_de_4k20k_slim_chain1.npz",
+    "sha256": "a9fd406703c841175af6a00a3e6cf5b76e56709a019493cb1b92999dc8cd2c03"
+  },
+  "long": {
+    "path": "/projects/bgre/jeliason/pdac-long.h2P4GX/artifacts/posterior_eligibility_weighted_de_4k100k_from_saved_chain1.npz",
+    "sha256": "3afd2458fdfb3362126a213c98607c91c2af79b700bd42e591f9bea1dd3642a4"
+  }
+}

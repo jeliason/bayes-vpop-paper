@@ -1,0 +1,23 @@
+[project]
+name = "bayes-vpop-paper"
+version = "0.1.0"
+description = "Reproducible analyses for the Bayes-VPop methods paper"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "bayes-vpop",
+    "numpyro",
+    "matplotlib>=3.9",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "pyarrow>=17",
+    "pydantic>=2.7",
+    "pyyaml>=6",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+bayes-vpop = { path = "../bayes-vpop", editable = true }
+numpyro = { git = "https://github.com/pyro-ppl/numpyro.git", rev = "2fc2fa2924d319eeb5b9f2ffff35686441547a12" }

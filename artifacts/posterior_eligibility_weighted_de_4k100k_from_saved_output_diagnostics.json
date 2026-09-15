@@ -1,0 +1,16 @@
+{
+  "tag": "eligibility_weighted_de_4k100k_from_saved",
+  "evaluated_draws_per_ensemble": 800,
+  "maximum_output_rhat": 1.0020448854524382,
+  "maximum_output_mean_range_sd": 0.151830642631413,
+  "maximum_output_mean_mcse_sd": 0.01881848888941289,
+  "minimum_pairwise_90_interval_overlap": 0.9608942928670126,
+  "source_analysis": "pdac_long_analysis/summary.json",
+  "source_analysis_sha256": "4b68b3fa30712d858ec112a68603bfa25e7efc2c80cff886924728e6b3e3330f",
+  "source_ensembles": {
+    "ensemble_0.npz": "c63c5123cb69bbc7e20e8d449d35ff6347ef5f3cde9a68a90c957cd01a20c624",
+    "ensemble_1.npz": "b75c1302eaf41fb262d6d26bf51c7227e779e07e20ebbf8df05a8aa0efab7518",
+    "ensemble_2.npz": "e8d18148b288218c660eab30a21a685414254cb56d33185a0546fae104e96484",
+    "ensemble_3.npz": "8ef6618ea9a57bbfde5102aed252c62e499aa815b7b9c9f75b7a7d30e363e9f4"
+  }
+}

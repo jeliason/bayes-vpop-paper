@@ -1,0 +1,61 @@
+{
+  "output_draws_per_ensemble": 800,
+  "sources": {
+    "ensemble_0.npz": "c63c5123cb69bbc7e20e8d449d35ff6347ef5f3cde9a68a90c957cd01a20c624",
+    "ensemble_1.npz": "b75c1302eaf41fb262d6d26bf51c7227e779e07e20ebbf8df05a8aa0efab7518",
+    "ensemble_2.npz": "e8d18148b288218c660eab30a21a685414254cb56d33185a0546fae104e96484",
+    "ensemble_3.npz": "8ef6618ea9a57bbfde5102aed252c62e499aa815b7b9c9f75b7a7d30e363e9f4"
+  },
+  "short": {
+    "mean_acceptance": 0.09924181550741196,
+    "parameter_maximum_rhat": 1.3288477824983789,
+    "parameter_summary_rhat_flags": 94,
+    "stored_iterations": 2000,
+    "parameter_minimum_length_over_tau": 7.857778083507616,
+    "parameter_minimum_effective_ensemble_iterations": 71.45535535498604,
+    "parameter_autocorrelation_reliable": false,
+    "parameter_maximum_mean_mcse_sd": 0.017678925417712155,
+    "parameter_maximum_run_mean_range_sd": 0.10733834132495552,
+    "parameter_pooled_half_mean_shift_sd": 0.09969784643937014,
+    "parameter_maximum_within_ensemble_half_endpoint_shift_sd": 0.8228907522363726,
+    "output_maximum_rhat": 1.0017536678408203,
+    "output_rhat_flags": 0,
+    "output_maximum_mean_mcse_sd": 0.01912646082423971,
+    "output_maximum_run_mean_range_sd": 0.16606045343161965,
+    "output_minimum_pairwise_interval_overlap": 0.9520865819390675,
+    "output_pooled_half_mean_shift_sd": 0.06408269952237783,
+    "output_pooled_half_endpoint_shift_sd": 0.32167313773914663,
+    "ppc_inside": 84,
+    "ppc_statistics": 93
+  },
+  "long": {
+    "mean_acceptance": 0.09883108735084534,
+    "parameter_maximum_rhat": 1.0267789349820975,
+    "parameter_summary_rhat_flags": 16,
+    "stored_iterations": 100000,
+    "parameter_minimum_length_over_tau": 21.932349554952182,
+    "parameter_minimum_effective_ensemble_iterations": 122.41012558100927,
+    "parameter_autocorrelation_reliable": false,
+    "parameter_maximum_mean_mcse_sd": 0.012112406936909417,
+    "parameter_maximum_run_mean_range_sd": 0.04094810139826361,
+    "parameter_pooled_half_mean_shift_sd": 0.012615350496722792,
+    "parameter_maximum_within_ensemble_half_endpoint_shift_sd": 0.2625688765966685,
+    "output_maximum_rhat": 1.0020448854524382,
+    "output_rhat_flags": 0,
+    "output_maximum_mean_mcse_sd": 0.01881848888941289,
+    "output_maximum_run_mean_range_sd": 0.151830642631413,
+    "output_minimum_pairwise_interval_overlap": 0.9608942928670126,
+    "output_pooled_half_mean_shift_sd": 0.07345844452951626,
+    "output_pooled_half_endpoint_shift_sd": 0.37171598527515104,
+    "ppc_inside": 84,
+    "ppc_statistics": 93
+  },
+  "comparison": {
+    "parameter_maximum_mean_shift_short_sd": 0.04570655524059789,
+    "parameter_largest_shift_coordinate": "c_w[1]",
+    "output_maximum_mean_shift_short_sd": 0.03317933253535167,
+    "output_maximum_endpoint_shift_short_sd": 0.18110835392222346,
+    "output_width_ratio_min": 0.9411762175229923,
+    "output_width_ratio_max": 1.065674616121147
+  }
+}

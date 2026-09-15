@@ -1,0 +1,14 @@
+{
+  "tag": "eligibility_weighted_delta_corrected_de_4k20k_slim",
+  "independent_ensembles": 4,
+  "evaluated_draws_per_ensemble": 200,
+  "maximum_output_rhat": 1.0070710555414792,
+  "outputs_rhat_above_1.01": 0,
+  "maximum_output_tau": 2.3429967207186797,
+  "maximum_output_mean_range_sd": 0.18712933817634686,
+  "median_output_mean_range_sd": 0.09126913303769135,
+  "maximum_output_mean_mcse_sd": 0.04276847767517077,
+  "median_output_mean_mcse_sd": 0.035370556194095154,
+  "minimum_pairwise_90_interval_overlap": 0.9235746938605158,
+  "median_pairwise_90_interval_overlap": 0.9863994706212807
+}

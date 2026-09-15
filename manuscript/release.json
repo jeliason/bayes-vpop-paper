@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "name": "coauthor-original-emulator-with-reconstruction",
+  "primary_emulator": {
+    "path": "artifacts/small_model/emulator_original.npz",
+    "sha256": "dea2b8c5de98d0b02dd2fe59158741c1ec601f8e85ecca176141b19d3778ae2d",
+    "metrics": "artifacts/small_model/emulator_original_metrics.json",
+    "provenance_status": "historical association; original fits lack embedded emulator hashes"
+  },
+  "reduced_summary": "artifacts/small_model/fits/computational/finite_030_reduced99_reconstructed_summary.json",
+  "eligibility": {
+    "status": "ready",
+    "diagnostics_review": "Reviewed September 14, 2026: all 20 datasets retained after 100k sampling; recovery/transfer contrasts stable versus 40k, temporal halves and leave-one-ensemble-out subsets. Six of 40 fits exceed R-hat 1.01 (maximum 1.019); no unreliable autocorrelation estimates. Maximum transfer half-mean and endpoint shifts are 0.10 and 0.25 posterior SD. Residual warnings and prediction Monte Carlo noise remain disclosed; this is not a claim of global convergence.",
+    "stability_results": "artifacts/small_model/eligibility_stability_v4/summary.json",
+    "configuration": "config/eligibility_study_v4.json",
+    "manifest": "config/eligibility_study_v4_manifest.json",
+    "emulator": {
+      "path": "artifacts/small_model/emulator_128_moredata_candidate.npz",
+      "sha256": "5c26a8482baedb6dd0907d6f1ee5649f7a65651a162174ae681bc64236d4e1f0"
+    },
+    "results": "artifacts/small_model/eligibility_study_v4/study_results.json",
+    "delta_job": "21947096",
+    "delta_snapshot": "/projects/bgre/jeliason/eligibility-study.11zrCw"
+  },
+  "reconstruction_source_paths": {
+    "/Users/joeleliason/Projects/vpop2/artifacts/small_model/benchmark.json": "artifacts/small_model/benchmark.json",
+    "/Users/joeleliason/Projects/vpop2/config/evaluation.json": "config/evaluation.json",
+    "/Users/joeleliason/Projects/vpop2/tools/reconstruct_small_fit.py": "manuscript/provenance/f58571744a8d5d676d130ddd6a0abc2b83d79bee7a2d5d05cc4f49d48d1fa681.txt",
+    "small_inference.py": "manuscript/provenance/320a22bf47fdc0f4a590368daafd58fca45c581be3693042e13a85ba6a93ec5b.txt",
+    "small_reconstruction.py": "manuscript/provenance/a0688d9e7a761e12bef157ca705d06edf6428cd2aa6f9fb5db0fa60a5e4b2643.txt"
+  }
+}

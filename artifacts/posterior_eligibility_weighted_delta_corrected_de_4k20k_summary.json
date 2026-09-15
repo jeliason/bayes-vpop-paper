@@ -1,0 +1,80 @@
+{
+  "tag": "eligibility_weighted_delta_corrected_de_4k20k",
+  "independent_ensembles": 4,
+  "walkers_per_ensemble": 64,
+  "draws_per_walker": 20000,
+  "mean_acceptance": 0.09924181550741196,
+  "maximum_ensemble_summary_rhat": 1.3303728329093591,
+  "summary_coordinates_rhat_above_1.01": 94,
+  "worst_ensemble_summary_rhat": [
+    {
+      "summary": "sd",
+      "coordinate": "c_mu[11]",
+      "rhat": 1.3303728329093591
+    },
+    {
+      "summary": "sd",
+      "coordinate": "c_mu[12]",
+      "rhat": 1.3047936223506988
+    },
+    {
+      "summary": "sd",
+      "coordinate": "c_mu[10]",
+      "rhat": 1.2802367243832016
+    },
+    {
+      "summary": "sd",
+      "coordinate": "c_mu[3]",
+      "rhat": 1.278944797967367
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[12]",
+      "rhat": 1.2771708692684083
+    },
+    {
+      "summary": "sd",
+      "coordinate": "c_w[0]",
+      "rhat": 1.2516226511216737
+    },
+    {
+      "summary": "sd",
+      "coordinate": "c_mu[8]",
+      "rhat": 1.250975400753455
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[11]",
+      "rhat": 1.2376162755570528
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[3]",
+      "rhat": 1.2098962709928145
+    },
+    {
+      "summary": "mean",
+      "coordinate": "c_mu[8]",
+      "rhat": 1.202476708271018
+    }
+  ],
+  "per_ensemble_maximum_tau": [
+    1289.384521484375,
+    811.330078125,
+    2296.118408203125,
+    2544.771484375
+  ],
+  "per_ensemble_median_tau": [
+    515.7985229492188,
+    406.689697265625,
+    501.8612365722656,
+    664.939453125
+  ],
+  "minimum_chain_length_over_tau": 7.859251976013184,
+  "minimum_total_effective_ensemble_iterations": 70.90396118164062,
+  "maximum_mean_mcse_pooled_sd": 0.017773769795894623,
+  "median_mean_mcse_pooled_sd": 0.00978388637304306,
+  "autocorrelation_estimate_reliable": false,
+  "maximum_run_mean_range_sd": 0.10747751593589783,
+  "median_run_mean_range_sd": 0.05883651226758957
+}

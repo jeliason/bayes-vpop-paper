@@ -1,0 +1,100 @@
+# Data-sourced manuscript build
+
+From the repository root:
+
+```sh
+make paper-results       # rebuild figures, numerical record, macros
+make check-paper-sync    # read-only: fail on stale sources/figures/macros
+make paper-pdf           # check both documents, then compile supporting + main PDFs
+make supporting-pdf      # check both documents, then compile supporting PDF only
+make check-paper-ready   # also require completed, reviewed eligibility validation
+make test
+```
+
+`main.tex` contains the method, experimental design, prediction targets, and
+results. `supporting.tex` is a separate supporting-material document containing
+the benchmark equations and parameter settings, benchmark emulator training,
+the dimension-reduction and posterior-reconstruction derivation, and diagnosis
+eligibility emulator training. It also contains the detailed recovery metrics,
+equal-weight and weighted selection procedures, computational sensitivity
+checks, eligibility-study settings, and PDAC fitting and diagnostic protocols.
+Both documents use `generated/results_macros.tex` and `references.bib`, and both
+are checked for undefined macros, untracked numerical literals, and (with
+`--ready`) provisional study text. The shared `literal_allowlist.json` covers
+mathematical notation and layout in either source.
+
+`make paper-pdf` builds `supporting.pdf` first, then `main.pdf`, so the main
+paper's references to supporting sections and equations resolve using
+`xr-hyper`. Keep both PDFs in the same directory for cross-document links.
+Supporting sections and equations have an S prefix; bibliography numbering is
+independent in each document. Edit the moved material in `supporting.tex`.
+
+`release.json` selects the manuscript's result versions explicitly. The primary
+study currently uses the original emulator; the eligibility study uses the
+expanded-data emulator. Replacing the active `emulator.npz` cannot silently
+upgrade the primary manuscript results. The deferred full migration is listed in
+`notes/manuscript_completion.md`.
+
+`generated/numbers.json` records every generated value, its formatting, its
+source paths and calculation, and SHA256 hashes of the inputs. The accompanying
+`results_macros.tex` is the only place formatted numerical results are defined.
+`main.tex` references semantic macros such as `\ResultPerturbedIQRRMSE`.
+`generated/figure_manifest.json` ties all manuscript figures to the same input
+snapshot. Commit these generated records with manuscript changes; do not edit
+them manually. Raw artifacts remain outside Git and must be included in the
+archived analysis release to reproduce the build.
+
+The check rejects unrecognized hard-coded digit literals. Exact-line exceptions
+in `literal_allowlist.json` cover only mathematical notation, transforms,
+parameter indices, front matter and layout—not numerical findings. When adding
+a result, add its data-source calculation to `tools/build_manuscript_results.py`
+and use the generated macro in the text; do not whitelist the result. Quantities
+spelled out as words and qualitative statements still require scientific review.
+The check detects stale numerical values, not the truth of every prose claim.
+
+## Reconstruction
+
+The reconstructed reduced fit is a separate archive. Its provenance records the
+original fit/emulator/configuration/code hashes and reconstruction seed. For
+historical fits, the basis is recovered from saved coordinates and checked
+against the regenerated subspace (SVD sign changes are allowed). Future reduced
+fits save the basis and Jacobian directly. Predictions use a conditional Gaussian
+draw in each omitted subspace, then the exact ODE model. MCMC diagnostics are
+computed on the sampled retained coordinates, not on added independent noise.
+
+```sh
+.venv/bin/python -m tools.reconstruct_small_fit \
+  artifacts/small_model/fits/computational/finite_030_reduced99.npz \
+  --emulator artifacts/small_model/emulator_original.npz \
+  --legacy-emulator-sha256 dea2b8c5de98d0b02dd2fe59158741c1ec601f8e85ecca176141b19d3778ae2d \
+  --output artifacts/small_model/fits/computational/finite_030_reduced99_reconstructed.npz
+.venv/bin/python -m tools.summarize_small_fit \
+  artifacts/small_model/fits/computational/finite_030_reduced99_reconstructed.npz \
+  --functionals
+make paper-results
+```
+
+The reconstruction command refuses to overwrite an existing archive. Preserve
+each release when changing the reconstruction settings or source code.
+
+## Eligibility release
+
+The completed 100k study and immutable remote snapshot are recorded in
+`release.json`, alongside the diagnostic review and stability report selection.
+All datasets, including flagged fits, are retained. For a future release,
+aggregate inside its original snapshot, copy the JSON results and completion
+records locally, and review diagnostics before changing the release selection.
+The build verifies the configuration, completion manifests, emulator hash and
+stability-report inputs. Run `make check-paper-ready` before sending the draft.
+
+Historical fits do not contain full execution manifests. Hashing their current
+artifacts establishes a reproducible manuscript snapshot, not retrospective
+proof of how those fits were executed. That limitation is explicit in the release.
+
+## Source relocation
+
+The package is now installed from the sibling `bayes-vpop` project. Generated
+records include its source hashes. `release.json` maps historical reconstruction
+source paths to their original content-addressed text snapshots in `provenance/`
+and to relocated input files. Every original hash is still checked. Historical
+fit archives and their embedded manifests have not been rewritten.
