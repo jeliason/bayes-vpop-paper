@@ -11,14 +11,13 @@ import platform
 import subprocess
 
 from .validate_calibration import ROOT, sha256, validate_table
+from .pdac_bundle import MANIFEST as PDAC_BUNDLE, verify as verify_pdac_bundle
 
 
 CONFIG = ROOT / "config/evaluation.json"
 REPOSITORIES = {
     "bayes-vpop-paper": ROOT,
     "bayes-vpop": ROOT.parent / "bayes-vpop",
-    "pdac_simulator": checkout("pdac-paper", "PDAC_PAPER_ROOT"),
-    "population_library": checkout("vpop", "VPOP_ROOT"),
 }
 ARTIFACTS = {
     "prior": ROOT / "artifacts/prior.npz",
@@ -62,12 +61,14 @@ def package_versions() -> dict[str, str | None]:
 
 def build_manifest(config_path: Path = CONFIG) -> dict:
     config = json.loads(config_path.read_text())
+    pdac_bundle = verify_pdac_bundle()
     lockfile = ROOT / "uv.lock"
     artifacts = {
         name: {"path": str(path.resolve()), "sha256": sha256(path)}
         for name, path in ARTIFACTS.items() if path.exists()
     }
     return {
+        "pdac_bundle": {"release": pdac_bundle["release"], "manifest_sha256": sha256(PDAC_BUNDLE)},
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "configuration": {
             "path": str(config_path.resolve()),

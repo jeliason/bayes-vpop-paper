@@ -1,0 +1,85 @@
+# Paper artifact releases
+
+Git holds code, source evidence, configurations and checksum manifests. Large
+simulation trajectories, trained models and posterior draws stay outside Git.
+Three bundles are selected for the current manuscripts:
+
+| Bundle | Manifest | Contents |
+| --- | --- | --- |
+| Shared PDAC | `config/pdac_bundle.json` | Prepared inputs, emulators, short/long posteriors and reconstructed PDAC reports (~3.3 GiB) |
+| Methods supplement | `config/methods_artifacts.json` | Selected benchmark and eligibility analyses needed by the methods manuscript (~29 MiB) |
+| Application supplement | `../pdac-paper/paper/artifacts.json` | Exact-treatment reduced tables, patient pairing and application-specific reports (~24 MiB) |
+
+The supplements were selected from the current manuscripts' recorded inputs,
+not by archiving every experiment directory. They reproduce the manuscript from
+archived analyses. They do not contain every raw eligibility chain, simulator
+trajectory or extraction cache. Fresh simulation/fitting follows the separate
+[rebuild workflow](PDAC_REBUILD.md); its validation remains in progress.
+
+## Restore
+
+Obtain the three matching bundle directories from the release archive. Their
+`manifest.json` must equal the corresponding committed selection. From
+`bayes-vpop-paper`:
+
+```sh
+python -m tools.pdac_bundle install /path/to/shared-pdac --profile all
+python -m tools.pdac_bundle install /path/to/methods-supplement \
+  --manifest config/methods_artifacts.json --profile all
+python -m tools.pdac_bundle install /path/to/application-supplement \
+  --manifest ../pdac-paper/paper/artifacts.json --root ../pdac-paper --profile all
+python ../pdac-paper/scripts/stage_bayes_inputs.py
+make check-pdac-release
+make paper-results
+make paper-pdf
+```
+
+`stage_bayes_inputs.py` verifies the application and methods selections agree,
+then places shared inputs under `pdac-paper/artifacts/`. It uses hard links on
+one filesystem and copies across filesystems; matching existing files are kept,
+and conflicts are refused. Treat these release inputs as immutable. This avoids
+publishing a second copy of the large PDAC posterior bundle.
+
+From `pdac-paper`, run `make paper-reproduce` with its preparation environment
+and the `qspio-pdac` checkout. This regenerates application analyses and PDFs.
+TeX and model-schematic tools are also required. No private checkout paths or
+cluster accounts are encoded in the supplementary bundle manifests.
+
+## Export and archive
+
+The same tool exports any of the three selected manifests:
+
+```sh
+python -m tools.pdac_bundle export /NEW/methods-supplement \
+  --manifest config/methods_artifacts.json
+python -m tools.pdac_bundle export /NEW/application-supplement \
+  --manifest ../pdac-paper/paper/artifacts.json --root ../pdac-paper
+```
+
+Export checks source hashes, copies only selected files, verifies the copy, and
+writes its manifest last. Symlinks in source checkouts become ordinary files.
+An existing output directory is refused. Installation preflights conflicts and
+is safe to repeat. Use `check --manifest PATH --root ROOT --profile all` for
+read-only verification.
+
+Bundle directories can be compressed with ordinary `tar` and deposited in an
+external institutional or publication archive. Record the final archive URL and
+archive checksum here when deposited; no public download has been published yet.
+Local staging is under ignored `artifacts/releases/`. Keep the historical shared
+PDAC release unchanged while the cluster rebuild produces a candidate successor.
+
+## Restoration check (2026-09-15)
+
+Fresh temporary checkouts restored from these selections regenerated the methods
+figures and all 576 numerical macros, with unchanged numeric values. The
+application's posterior figures/tables also regenerated; exact-treatment
+numerical results matched the selected record. Posterior reconstruction showed
+small numerical differences, including a maximum absolute change of 0.000475
+in the archived emulator-screening response fractions. This is a restoration
+check, not certification of a fresh simulation/MCMC campaign or byte-identical
+results across numerical environments.
+
+The two supplements are staged locally as `methods.tar.gz` (~25 MiB) and
+`application.tar.gz` (~21 MiB), with `SHA256SUMS`, under
+`artifacts/releases/2026-09-15/`. They are ignored by Git and ready for deposit;
+a public archive location remains to be selected.

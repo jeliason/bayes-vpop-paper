@@ -411,6 +411,7 @@ def build():
     for path in sorted(Path(bayes_vpop.__file__).parent.glob("*.py")):
         record.source(path)
     record.source("pyproject.toml")
+    record.source("config/pdac_bundle.json")
     for name in ("Cohorts", "Functionals", "Parameters", "HiddenLayers", "OptimizerStarts", "ReducedCenters", "ReducedWidths", "ReferenceLargePriorInitializations", "PerturbedCount", "EligEnsembles"):
         item = record.numbers[name]
         for suffix, fmt in (("Text", "words"), ("TextCap", "Words")):

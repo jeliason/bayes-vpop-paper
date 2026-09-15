@@ -49,44 +49,57 @@ the reduction basis; `model_reduced.py` runs the reported eligibility-weighted f
 
 ## Reproducing the selected results
 
-[manuscript/release.json](manuscript/release.json) selects the original emulator
-for the primary benchmark and the expanded emulator for the eligibility study.
-[manuscript/pdac_fitting.json](manuscript/pdac_fitting.json) selects the PDAC run.
-Keep these selections and all historical archives intact.
+[manuscript/release.json](manuscript/release.json) selects the benchmark and
+eligibility studies. [manuscript/pdac_fitting.json](manuscript/pdac_fitting.json)
+selects the PDAC analysis, while [config/pdac_bundle.json](config/pdac_bundle.json)
+pins its inputs. Keep all historical archives intact.
 
-1. Restore the analysis archive's `artifacts/` and `output/` at their original
-   paths relative to this directory. Run `make check-paper-ready` to verify it.
-2. For new inference, use a separate copy of the paper project and fresh output
-   directories. The primary benchmark's old entry points still use
-   `artifacts/small_model/emulator.npz` by default: stage the selected **original**
-   emulator there in that new copy. The explicit `--emulator` option on
-   `fit_small_benchmark` and `reconstruct_small_fit` also selects it directly.
-3. Generate the benchmark, run recovery fits, and summarize exact population
-   quantities with `--functionals`. The computational array defines the reduced
-   and doubled-bank variants; reconstruct reduced draws before summarizing them.
-4. Run the VPop comparison for the paper's configured datasets and optimizer
-   seeds, with both `--fit-outputs exact/emulator` and
-   `--weighting equal/prevalence`; the settings are in `config/evaluation.json`.
-5. Run eligibility in its own snapshot with the expanded emulator and saved
-   initialization fits. Follow [the eligibility protocol](hpc/eligibility_study.md).
-6. Reproduce PDAC using the staged simulation/prior/emulator inputs and saved
-   initialization ensembles described in [the PDAC run protocol](notes/pdac_long_run_2026-09-14.md).
-7. Review the new diagnostics before selecting a new release and regenerating
-   manuscript figures and macros. A fresh stochastic run is not expected to
-   produce bitwise-identical posterior draws across hardware.
+For PDAC, obtain the exported bundle directory and run:
 
-PDAC pool generation also needs the existing `pdac-paper` and legacy `vpop`
-checkouts. Set `PDAC_PAPER_ROOT` and `VPOP_ROOT` if they are not siblings of this
-project. The legacy package supplies the canonical simulation pool and is a
-separate dependency from the new inference package.
+```sh
+python -m tools.pdac_bundle install /path/to/bundle --profile all
+make check-pdac-release
+# New fits need a fresh tag and output snapshot; this verifies their inputs:
+VPOP_FIT_TAG=my_new_fit make pdac-fit
+```
+
+The `inputs` profile is sufficient to start a fresh fit using the reference-MAP
+initialization. The released long-run protocol additionally uses the short fits
+from `posteriors` as initialization. That protocol is in
+[notes/pdac_long_run_2026-09-14.md](notes/pdac_long_run_2026-09-14.md).
+
+For a fresh PDAC postprocessing run, `tools.analyze_pdac_long --task 0` through
+`--task 3` read the short/long archives and write per-ensemble results in a fresh
+`--output-dir`. Then use `--aggregate` with that directory. To recompute only the
+aggregate, copy the bundled `artifacts/pdac_long_analysis/ensemble_*.npz` into a
+new directory and aggregate there. Never use the released report directory as
+an output for an experimental analysis.
+
+PDAC reproduction does not import `vpop`, `campaign`, or `elicitation`, or require
+a `pdac-paper` checkout. Raw-evidence preparation and new QSP simulations remain
+upstream. See [PDAC_BOUNDARY.md](PDAC_BOUNDARY.md) for bundle production and scope.
+
+The synthetic benchmark and eligibility studies use the small supplementary
+bundle pinned by `config/methods_artifacts.json`; see [artifact restoration](ARTIFACTS.md).
+Restore that release before `make check-paper-ready` or `make paper-results`.
+For new inference use fresh snapshots: primary benchmark entry points default to
+`artifacts/small_model/emulator.npz`, so stage the selected original emulator
+there; eligibility uses the expanded emulator in its own snapshot. Reconstruct
+reduced draws before summarizing exact functionals. Follow the
+[manuscript guide](manuscript/README.md) and [eligibility protocol](hpc/eligibility_study.md).
+Review diagnostics before selecting any new stochastic run for the manuscript.
 
 ## Cluster jobs
 
-`hpc/` retains batch jobs needed by the paper. Stage both projects, install the
+`hpc/` retains seven batch jobs needed by the paper; [the entry-point guide](hpc/README.md)
+explains their distinct roles. Stage both projects, install the
 locked paper environment, and submit from the paper root with `sbatch hpc/<job>.sbatch`.
-Set `BAYES_VPOP_PYTHON` to the absolute Python path for an existing cluster
-environment containing `bayes-vpop` and the pinned NumPyro revision. Site-specific
-Slurm account and partition directives remain in the batch files.
+Copy `.env.example` to an ignored `.env`, edit the machine settings, and run
+`source .env` before `sbatch`. `SBATCH_ACCOUNT` and `SBATCH_PARTITION` select the
+allocation; `BAYES_VPOP_PYTHON` selects the environment containing `bayes-vpop`
+and the pinned NumPyro revision. Create `logs/` before submitting jobs that write
+there. Resource requests and paper settings stay in the batch files. See
+[local configuration](PDAC_REBUILD.md#local-machine-settings).
 
 The PDAC and eligibility jobs expect checksum manifests and initialization
 archives from their protocols. Host-specific SSH/rsync launchers have been retired.
@@ -103,8 +116,7 @@ The scientific and author-input limitations remain documented in
 [notes/manuscript_completion.md](notes/manuscript_completion.md). This cleanup
 changes organization and naming, not the paper's evidence or selected analyses.
 
-See [the PDAC ownership boundary](PDAC_BOUNDARY.md) for the canonical corpus
-export, shared generated observables, and the existing cross-cohort patient-sharing
+See [the PDAC ownership boundary](PDAC_BOUNDARY.md) for the pinned input bundle and existing cross-cohort patient-sharing
 limitation that is not resolved by matching the calibration table.
 
 ## Origin
@@ -112,3 +124,8 @@ limitation that is not resolved by matching the calibration table.
 Extracted from `jeliason/vpop2` at commit
 `fcae7daec982cd38efe710cd91856d69d892e3fa`. The original repository retains
 the development history; this repository starts with the cleaned project.
+
+For source builds, see [the PDAC rebuild workflow](PDAC_REBUILD.md): Rockfish CPU preparation/simulation and a verified handoff to Delta GPU training/inference.
+
+See [ARTIFACTS.md](ARTIFACTS.md) for the three selected bundles, checksum verification,
+and restoration of both papers without putting large artifacts in Git.

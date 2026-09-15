@@ -1,6 +1,5 @@
 #!/bin/bash
-#SBATCH --account=bgre-delta-cpu
-#SBATCH --partition=cpu
+# Source your local .env before sbatch; account/partition come from SBATCH_* settings.
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=2

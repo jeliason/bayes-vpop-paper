@@ -38,3 +38,14 @@ notes/*.out
 notes/*.synctex.gz
 
 artifacts/pdac_long_analysis/*.npz
+
+data/pdac/
+analysis_results/
+
+# Machine-specific shell settings (source before submitting jobs).
+.env
+.env.*
+!.env.example
+
+# Staged external artifact releases, never source files.
+artifacts/releases/

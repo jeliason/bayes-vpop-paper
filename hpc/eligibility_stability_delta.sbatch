@@ -1,7 +1,6 @@
 #!/bin/bash
+# Source your local .env before sbatch; account/partition come from SBATCH_* settings.
 # Post-processing only: read saved fits; do not modify the study snapshot.
-#SBATCH --account=bgre-delta-gpu
-#SBATCH --partition=gpuA100x4
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=8

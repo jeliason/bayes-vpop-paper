@@ -1,46 +1,79 @@
-# Shared PDAC inputs
+# PDAC preparation and reproduction
 
 | Owner | Responsibility |
 | --- | --- |
-| `qspio-pdac` | Mechanistic QSP model |
-| `pdac-paper` | Evidence corpus, cohort registry, prior elicitation, generated species, simulation staging and application-paper analyses |
-| `bayes-vpop` | Generic Bayesian population inference |
-| `bayes-vpop-paper` | Methods-paper experiments, likelihood choices, emulator training and selected PDAC inference/diagnostics |
+| `bayes-vpop` | Generic inference, population-margin transforms and training-pool sampling |
+| `bayes-vpop-paper` | Methods-paper experiments, likelihood choices, emulator training, fitting, reconstruction and diagnostics |
+| `pdac-paper` | Canonical evidence/prior preparation, bundle export, simulation staging and application-paper analyses |
+| `qspio-pdac` and simulation tooling | Mechanistic QSP simulation |
 
-## Resolved duplication
+## The reproduction boundary
 
-- The 93-row fit table has been checked against `pdac-paper`'s canonical loader:
-  all values, cohort IDs, sample sizes, scenarios, statistics and row order match.
-  `tools.export_pdac_calibration --output NEW.csv` now generates it. `--check`
-  detects drift. The committed table remains the frozen input of the saved fits.
-- The 250-line copied model-generated species module has been replaced with an
-  adapter to `pdac-paper/campaign/generated/observables.py`, checked against
-  `config/pdac_sources.json`. The methods paper adds the MDSC output needed by
-  its training column layout and preserves the historical unit-conversion
-  arithmetic. The canonical generated source is not edited here.
-- Pool construction already uses the canonical prior builder. The shared
-  checkout locator now supports both the transitional and sibling layouts.
-- The application paper already imports this project's posterior reconstruction
-  code. Its two entry points now find `bayes-vpop-paper` and accept
-  `--bayes-vpop-paper-root`, retaining the old flag for existing commands.
+`config/pdac_bundle.json` pins the PDAC release. It contains paths, byte counts,
+SHA-256 hashes and provenance for three profiles:
 
-## Scientific differences retained explicitly
+- `inputs`: calibration and external-comparison tables, prior, trained emulators,
+  reduction basis/initialization metric, frozen random numbers and generated species.
+- `posteriors`: the four short initialization archives and four released long fits.
+- `reports`: the selected per-ensemble reconstruction/diagnostic arrays and reports.
 
-The methods paper chooses its own emulator column order and summary transforms.
-For example, the signed growth mean uses the identity transform. Those choices
-belong here; the evidence values and sample sizes belong in the canonical corpus.
-`observable_definitions.py` retains the fixed natural-scale readouts used to train
-the existing emulators. Replacing those with the application campaign's JAX,
-auxiliary-parameter and link-scale machinery would require a separate numerical
-and scientific comparison, not just deduplication.
+Install with `python -m tools.pdac_bundle install BUNDLE --profile all`; verify
+with `make check-pdac-release`. Installation verifies the checked-in manifest and
+payload before copying, preserves existing matching files, and refuses conflicting
+files. It never fetches code, locates a canonical checkout, or overwrites results.
+The generated species are an immutable, hash-checked input snapshot, not a second
+maintained implementation. `tools.pdac_observables` adds the historical MDSC output.
 
-The canonical cohort registry records shared patients across Freed-Pastor CD8
-cohorts and Li baseline/treatment cohorts. The existing CSV and likelihood do
-not encode cross-cohort patient sharing. Matching all 93 rows does **not** establish
-parity for that dependence structure. Modeling those blocks would change the
-likelihood and require new fits and scientific review; this cleanup preserves
-the reported analyses. Review `pdac-paper/corpus/cohorts.yaml` before a new release.
+With that bundle, only the two Bayes checkouts and their declared dependencies
+are needed for PDAC inference and postprocessing. A bare Git clone does not contain
+the multi-gigabyte inputs. The full methods manuscript also needs its separate
+synthetic benchmark/eligibility artifact release.
 
-Historical result archives may exist in both paper projects. These are frozen
-release inputs whose hashes are checked, not independently maintained source
-code. They have not been deleted or replaced by mutable cross-repository links.
+## The preparation boundary
+
+In `pdac-paper`, run:
+
+```sh
+python -m scripts.export_bayes_bundle \
+  --analysis-root ../bayes-vpop-paper \
+  --output artifacts/bayes_bundles/NEW_RELEASE
+```
+
+The exporter validates all 93 calibration rows against the canonical corpus,
+including values, sample sizes, cohorts, statistics, emulator columns and row
+order. It copies the selected historical artifacts without regenerating them,
+records the canonical input hashes and writes its manifest last. Review a new
+manifest before replacing `config/pdac_bundle.json`; keep prior bundles intact.
+
+Preparation uses the canonical campaign and local evidence/prior loaders in
+`pdac-paper`, plus `bayes-vpop` population transforms and sampling. Fresh QSP
+simulations also need the mechanistic model and simulator tooling. No legacy
+`vpop` checkout is needed for preparation or reproduction.
+
+`tools.make_pool --output NEW_DIRECTORY` uses the bundled prior and the small
+`bayes_vpop.pool` sampler. `--prior NEW_PRIOR.npz` supports a newly prepared prior;
+its hash is recorded in the new pool. Simulation remains a preparation step.
+
+## Scientific choices retained
+
+The methods paper retains its existing emulator column order and natural-scale
+readouts, including the identity transform for the signed-growth mean. These are
+methods-paper choices; clinical evidence and sample sizes originate upstream.
+
+The canonical registry records shared patients across Freed-Pastor and Li cohorts.
+The released likelihood does not model cross-cohort patient sharing. Calibration
+row parity does not establish dependence-structure parity. Adding that structure
+requires new fits and scientific review; the bundle preserves the reported model.
+
+## Validation of this boundary
+
+The selected bundle has 29 files (about 3.3 GiB). All hashes verify. In an isolated
+copy containing only the Bayes code and the nine `inputs` files, the PDAC model
+produced a finite log density, and conditional reconstruction and population
+predictions were finite, with imports and file reads from legacy checkouts blocked.
+The extracted sampler and margin transforms matched the legacy PDAC implementation
+bit for bit on a 74-patient test design. The package and paper suites pass 60 tests,
+including bundle corruption, manifest substitution, path escape, conflict and
+idempotent-installation checks. No full MCMC campaign was rerun.
+
+The source-to-bundle workflow is documented in [PDAC_REBUILD.md](PDAC_REBUILD.md). It writes a candidate release; it does not certify the historical snapshot as rebuilt.

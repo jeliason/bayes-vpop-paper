@@ -20,7 +20,7 @@ supporting-pdf: check-paper-sync
 paper-pdf: supporting-pdf
 	cd manuscript && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 
-check-paper-ready: check-paper-sync
+check-paper-ready: check-pdac-inputs check-paper-sync
 	$(PY) -m tools.build_manuscript_results --check --ready
 
 test-paper:
@@ -31,4 +31,12 @@ test:
 	$(PY) -m unittest discover -s ../bayes-vpop/tests
 
 check-pdac-inputs:
-	$(PY) -m tools.export_pdac_calibration --check
+	$(PY) -m tools.pdac_bundle check --profile inputs
+
+# The PDAC bundle is separate from the synthetic-benchmark artifact release.
+.PHONY: check-pdac-release pdac-fit
+check-pdac-release:
+	$(PY) -m tools.pdac_bundle check --profile all
+
+pdac-fit: check-pdac-inputs
+	$(PY) model_reduced.py

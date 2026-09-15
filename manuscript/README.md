@@ -98,3 +98,14 @@ records include its source hashes. `release.json` maps historical reconstruction
 source paths to their original content-addressed text snapshots in `provenance/`
 and to relocated input files. Every original hash is still checked. Historical
 fit archives and their embedded manifests have not been rewritten.
+
+## PDAC release inputs
+
+The PDAC portion is supplied by `config/pdac_bundle.json`. Install its matching
+bundle with `python -m tools.pdac_bundle install BUNDLE --profile all`. The
+manuscript provenance records that manifest alongside the model source hashes.
+The synthetic benchmark/eligibility artifacts remain a separate release input;
+the PDAC bundle alone does not reproduce the entire methods manuscript.
+
+The benchmark/eligibility supplement is pinned by `config/methods_artifacts.json`.
+See [the artifact guide](../ARTIFACTS.md) for export, installation and both-paper restoration.

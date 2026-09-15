@@ -1,7 +1,6 @@
 #!/bin/bash
+# Source your local .env before sbatch; account/partition come from SBATCH_* settings.
 #SBATCH --job-name=bayes_vpop_small_check
-#SBATCH --partition=shared
-#SBATCH --account=apopel1
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1

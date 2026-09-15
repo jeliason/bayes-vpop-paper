@@ -1,55 +1,52 @@
-"""Build the canonical prior and QSP input pool."""
+"""Generate a fresh simulation pool from the bundled prior, without legacy code."""
 
-from pathlib import Path
+import argparse
 import json
-import subprocess
-import sys
+from pathlib import Path
 
+import jax
+import numpy as np
 
-from tools.pdac_source import ROOT, checkout
-PDAC = checkout("pdac-paper", "PDAC_PAPER_ROOT")
-VPOP = checkout("vpop", "VPOP_ROOT")
-N_DESIGN = 131_072
-N_SCORE = 8_192
-SEED = 2025
-
-sys.path[:0] = [str(PDAC), str(VPOP / "src")]
-
-from campaign.config import load_config
-from campaign.stages.prior import build
-from vpop.pool import training_pool, write_pool
-from vpop.prior import save_prior
-
-
-def revision(path):
-    return subprocess.check_output(
-        ["git", "-C", path, "rev-parse", "HEAD"], text=True
-    ).strip()
+from bayes_vpop.pool import training_pool
+from tools.pdac_bundle import verify_file, sha256
+from tools.provenance import model_sources
 
 
 def main():
-    prior, _ = build(load_config(PDAC / "campaign/campaign.yaml"))
-    pool = training_pool(
-        prior, n_design=N_DESIGN, n_score=N_SCORE, seed=SEED
-    )
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, required=True, help='New pool directory')
+    parser.add_argument('--prior', type=Path, help='Explicit new prior; defaults to the pinned release prior')
+    parser.add_argument('--design', type=int, default=131072)
+    parser.add_argument('--score', type=int, default=8192)
+    parser.add_argument('--seed', type=int, default=2025)
+    parser.add_argument('--components', type=int, default=32)
+    args = parser.parse_args()
+    prior_path = args.prior if args.prior else verify_file('artifacts/prior.npz')
+    if args.output.exists():
+        raise FileExistsError(args.output)
+    jax.config.update('jax_enable_x64', True)
+    with np.load(prior_path, allow_pickle=False) as prior:
+        names = prior['names'].tolist()
+        theta, component = training_pool(
+            prior['mu_0'], prior['L_sigma_1'], prior['omega_0'], prior['L_R'],
+            logit=prior['logit'] if 'logit' in prior else None,
+            n_design=args.design, n_score=args.score, seed=args.seed,
+            n_components=args.components,
+        )
+    args.output.mkdir(parents=True)
+    np.savetxt(args.output / 'theta.csv', np.column_stack([np.arange(len(theta)), theta]),
+               delimiter=',', header='sample_index,' + ','.join(names), comments='',
+               fmt=['%d'] + ['%.17g'] * len(names))
+    np.savez(args.output / 'design.npz', component=component,
+             score_index=np.arange(args.design, len(theta)))
+    (args.output / 'pool_meta.json').write_text(json.dumps({
+        'prior_sha256': sha256(prior_path), 'seed': args.seed,
+        'n_design': args.design, 'n_score': args.score,
+        'n_total': len(theta), 'n_components': args.components,
+        'model_sources': model_sources(),
+    }, indent=2) + '\n')
+    print(f'Saved {len(theta)} patients to {args.output}')
 
-    artifacts = ROOT / "artifacts"
-    data = ROOT / "data/rockfish/pool"
-    artifacts.mkdir(exist_ok=True)
-    data.mkdir(parents=True, exist_ok=True)
-    save_prior(artifacts / "prior.npz", prior)
-    write_pool(data / "theta.csv", pool)
-    (data / "pool_meta.json").write_text(json.dumps({
-        "pdac_paper_commit": revision(PDAC),
-        "vpop_commit": revision(VPOP),
-        "n_params": prior.n_params,
-        "n_design": N_DESIGN,
-        "n_score": N_SCORE,
-        "n_total": len(pool.theta),
-        "seed": SEED,
-    }, indent=2) + "\n")
-    print(f"saved {prior.n_params} parameters and {len(pool.theta):,} QSP inputs")
 
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
