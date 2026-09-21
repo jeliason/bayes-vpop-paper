@@ -176,21 +176,9 @@ application assesses fit and numerical stability in a larger mechanistic model.
 \section{Methods}
 
 A virtual patient is one set of mechanistic parameters.  A population is a
-distribution over those parameter sets, and a cohort is a finite sample of
-patients, possibly selected by criteria such as diagnosis within a specified
-time window.  We infer population parameters from cohort summaries and sample
-sizes.  For each proposed population, we generate virtual patients, apply the
-study's eligibility criteria, and repeatedly sample cohorts of the reported
-size.  We compare the observed summaries with the distribution of simulated
-summaries.  Repeating this calculation during Bayesian inference yields
-uncertainty about the population distribution and its predicted outcomes.
-Neural emulation and dimension reduction make this calculation practical.
-
-The synthetic experiments test recovery of known population quantities,
-comparison with established virtual-population selection methods, and the
-effect of study eligibility.  A pancreatic cancer application then examines
-fit and numerical stability with published data.  Detailed analysis protocols
-are provided in the supporting material.
+distribution over those parameter sets.  A cohort is a finite sample from that
+population, subject to any study eligibility criteria.  Given reported cohort
+summaries and sample sizes, we infer the parameters of the population distribution.
 
 \subsection{Population model and inferential target}
 
@@ -220,8 +208,9 @@ We specify priors in standardized coordinates,
  \label{eq:population_prior}
 \end{equation}
 Here $\mu_0$ and $\omega_0$ specify the prior reference population.
-The coordinates $z_\mu$ and $z_\omega$ express deviations from that reference in standardized
-prior coordinates.  The matrices $L_\mu$ and $L_\omega$ encode prior scales and any prior
+The coordinates $z_\mu$ and $z_\omega$ express deviations from the prior reference,
+scaled so that each has an independent standard normal prior.
+The matrices $L_\mu$ and $L_\omega$ encode prior scales and any prior
 correlations among population means or log standard deviations.  The between-patient
 correlation $R$ is treated as a model input, not estimated from cohort
 summaries.
@@ -262,8 +251,9 @@ If some parameter regions have very low or zero eligibility, the observed
 cohorts provide little or no direct information about patients in those
 regions.  Predictions for the population before selection then depend strongly
 on the assumed population distribution, mechanistic model, and prior.
-Specifying an eligibility rule alone does not establish that the underlying
-population can be identified from the available summaries.
+Even with a known eligibility rule, different underlying populations may produce
+similar summaries among eligible patients, leaving uncertainty about the
+population before selection.
 
 For each proposed population, we generate $N$ candidate patients and resample
 from them in proportion to their eligibility probabilities.  Candidate
@@ -302,39 +292,45 @@ These are the mean and covariance across replicate cohorts.  We use them in
 \end{equation}
 The Gaussian assumption concerns cohort summaries, not individual patient
 outcomes.  The covariance retains dependence among summaries from the same
-patients and represents cohort-to-cohort variation, rather than uncertainty in
-our Monte Carlo estimate of the mean.  To stabilize matrix calculations, we add
-$\ResultJitter$ times the larger of one and the mean diagonal element to each
-covariance diagonal entry.
+patients and represents cohort-to-cohort variation.  For numerical stability,
+we apply the diagonal adjustment
+\begin{equation}
+ \widehat V_k \leftarrow \widehat V_k
+ + \ResultJitter\,\max\!\left\{1,
+ \frac{\operatorname{tr}(\widehat V_k)}{d_k}\right\}I_{d_k},
+\end{equation}
+where $d_k$ is the number of summaries in cohort $k$ and $I_{d_k}$ is the
+identity matrix.
 
 We assume distinct cohorts are independent given $\phi$ and their specified
-scenarios and eligibility rules.  The likelihood includes no additional model
-for study-specific population differences or measurement error.  Multiplying
-the cohort likelihoods and the population prior gives the unnormalized
-posterior density.
+scenarios and eligibility rules.
 
-The patient-generation and cohort-resampling random draws are generated once
-and reused at every $\phi$, an application of common random
-numbers~\cite{glasserman1992}.  Patient parameters and outcomes still change
-with $\phi$.  Fixing the random draws reduces simulation noise between proposals
-while preserving finite-cohort variation in $\widehat m_k$ and $\widehat V_k$.
-Without eligibility weighting, fixed resampling indices give a differentiable
-likelihood except at order-statistic ties.  With eligibility weighting, fixed
-uniform draws can select different patient indices when changing cumulative
-eligibility probabilities cross those draws.  We therefore use a
-gradient-free sampler for this likelihood.
+We generate the random numbers used to construct patients and sample cohorts
+once, then reuse them at every proposed population $\phi$.  This use of common
+random numbers avoids introducing fresh simulation noise when comparing
+proposals~\cite{glasserman1992}.  The same random numbers produce different
+patient parameters and outcomes as $\phi$ changes.  At each proposal, variation
+among the simulated cohorts still determines $\widehat V_k$.
+
+Without eligibility weighting, the patient indices selected for each cohort
+remain fixed.  The resulting likelihood is differentiable except at
+order-statistic ties.  With eligibility weighting, each patient's probability
+of selection changes with $\phi$.  Even with fixed random numbers, these changes
+can switch which patients enter a simulated cohort, causing jumps in the
+likelihood.  We therefore use a gradient-free sampler for eligibility-weighted
+fits.
 
 \subsection{Neural emulation of mechanistic outputs}
 
 Population inference requires predictions for many virtual patients at every
 likelihood evaluation.  To reduce the cost of repeatedly solving the
 mechanistic model, we train a neural network, called an emulator, to predict
-its outputs from each patient's transformed biological parameters.  The
+its outputs from each patient's (transformed) biological parameters.  The
 outputs are patient measurements at the treatment scenarios and times needed
 for calibration.
 
-Training data pair patient parameter sets with outputs from the mechanistic
-simulator, covering the parameter region represented by the population prior.
+To generate training data, we run the mechanistic simulator for patient
+parameter sets spanning the region represented by the population prior.
 Inputs and outputs are standardized using training-set means and standard
 deviations.  The trained network is then held fixed during population inference.
 At each proposed population, it predicts outcomes for the candidate patients.
@@ -356,8 +352,7 @@ No-U-Turn Sampler (NUTS)~\cite{hoffman2014}.  Eligibility-weighted fits use
 an affine-invariant ensemble sampler (AIES)~\cite{goodman2010}, which does not
 require gradients.  We assess sampling using effective sample sizes, numerical
 warnings, and agreement between sampling segments or independent runs.
-The synthetic recovery study uses one chain per fit, so its diagnostics cannot
-assess agreement between independent runs.  For AIES, we compare independent
+The synthetic recovery study uses one chain per fit.  For AIES, we compare independent
 ensembles rather than treating interacting walkers as independent chains.
 Supporting Material, Section~\ref{supp-supp:sampling}, gives the sampling and
 diagnostic procedures.
@@ -942,7 +937,9 @@ establish exploration of the full posterior.
 
 The population and selection assumptions limit what can be learned from the
 data.  We assumed a Gaussian distribution on transformed patient parameters
-and a fixed between-parameter correlation matrix.  The replicated eligibility
+and a fixed between-parameter correlation matrix.  Differences between studies
+beyond the modeled eligibility criteria, and measurement error, are not
+accounted for.  The replicated eligibility
 study used one known rule.  It does not validate a learned selection model or
 selection mechanisms that differ across cohorts.  Predictions for patients
 with very low eligibility depend strongly on the assumed population model and
