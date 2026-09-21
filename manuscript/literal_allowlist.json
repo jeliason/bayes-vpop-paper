@@ -1,5 +1,5 @@
 {
-  "\\title{Supporting material\\\\[0.5em] Bayes-VPop: Bayesian inference over virtual-patient populations from finite-cohort summary data}": "Supporting-document title spacing; layout only.",
+  "\\title{Supporting material\\\\[0.5em] Bayesian virtual-population inference from cohort summaries in quantitative systems pharmacology}": "Supporting-document title spacing; layout only.",
   "Tumor growth is logistic, with growth rate $r_2$ and inverse carrying capacity $b$.": "Mechanistic parameter index; not a numerical result.",
   "The parameters $\\mu_2$ and $\\mu_3$ govern effector loss and interleukin-2 decay;": "Mechanistic parameter indices; not numerical results.",
   "$p_1$ and $p_2$ scale stimulated effector growth and interleukin-2 production.": "Mechanistic parameter indices; not numerical results.",

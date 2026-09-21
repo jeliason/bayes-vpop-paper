@@ -1,7 +1,7 @@
 # Bayes-VPop paper
 
-Manuscript and reproduction workflows for **Bayes-VPop: Bayesian inference over
-virtual-patient populations from finite-cohort summary data**.
+Manuscript and reproduction workflows for **Bayesian virtual-population inference from cohort
+summaries in quantitative systems pharmacology**.
 
 ## Setup
 
