@@ -4,6 +4,7 @@
 \usepackage{amsmath,amssymb,bm,booktabs,graphicx,microtype}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{setspace}
+\AddToHook{env/table/begin}{\setlength{\belowcaptionskip}{8pt}}
 \usepackage{lineno}
 \usepackage{xcolor}
 \newcommand{\joel}[1]{\textcolor{red}{[Note: #1]}}
@@ -186,12 +187,11 @@ Let $\theta_i$ denote the mechanistic parameters for virtual patient $i$, and
 let $\vartheta_i=h(\theta_i)$ place each parameter on an unconstrained scale
 (for example, a log transformation for positive parameters).
 We model
-\begin{equation}
+\begin{equation*}
  \vartheta_i=\mu+\operatorname{diag}(\omega)L_Rz_i,
  \qquad z_i\sim\mathcal N(0,I),
  \qquad L_RL_R^\mathsf T=R,
- \label{eq:population}
-\end{equation}
+\end{equation*}
 where $\mu$ is the vector of population means (centers) on the transformed parameter
 scale, $\omega>0$ contains the marginal between-patient standard deviations
 (also called population widths), and $R$ is a fixed correlation matrix.  The inferred
@@ -200,13 +200,12 @@ $\phi$ defines a complete distribution of virtual patients, rather than one
 fixed empirical population.
 
 We specify priors in standardized coordinates,
-\begin{equation}
+\begin{equation*}
  \mu=\mu_0+L_\mu z_\mu,
  \qquad
  \log\omega=\log\omega_0+L_\omega z_\omega,
  \qquad z_\mu,z_\omega\stackrel{\mathrm{ind}}{\sim}\mathcal N(0,I).
- \label{eq:population_prior}
-\end{equation}
+\end{equation*}
 Here $\mu_0$ and $\omega_0$ specify the prior reference population.
 The coordinates $z_\mu$ and $z_\omega$ express deviations from the prior reference,
 scaled so that each has an independent standard normal prior.
@@ -233,12 +232,11 @@ $a(\vartheta)\in[0,1]$ be a fixed estimate of the probability that a candidate
 patient with parameters $\vartheta$ is eligible.  If
 $p(\vartheta\mid\phi)$ describes the population before selection, the
 parameter distribution among eligible patients is
-\begin{equation}
+\begin{equation*}
  p_{\mathrm{elig}}(\vartheta\mid\phi)
  =\frac{a(\vartheta)p(\vartheta\mid\phi)}
  {\int a(v)p(v\mid\phi)\,dv}.
- \label{eq:eligible_population}
-\end{equation}
+\end{equation*}
 Multiplying by $a$ gives more weight to patients who are more likely to be
 eligible.  The denominator normalizes these weights so that the resulting
 probability distribution integrates to one.  We use this distribution to
@@ -278,27 +276,26 @@ Here $N$ is the candidate-bank size, $B$ is the number of simulated cohorts,
 and $n_k$ is the observed study size.  Each replicate uses the reported summary
 definitions and applies any transformations in the same order as the observed
 data.  If $s_{kb}(\phi)$ is the summary vector for replicate $b$, we calculate
-\begin{equation}
+\begin{equation*}
  \widehat m_k(\phi)=\frac{1}{B}\sum_{b=1}^B s_{kb}(\phi),
  \qquad
  \widehat V_k(\phi)=\operatorname{Cov}_{b=1}^B\{s_{kb}(\phi)\}.
-\end{equation}
+\end{equation*}
 These are the mean and covariance across replicate cohorts.  We use them in
-\begin{equation}
+\begin{equation*}
  s_k^{\mathrm{obs}}\mid\phi
  \ \dot\sim\
  \mathcal N\!\left\{\widehat m_k(\phi),\widehat V_k(\phi)\right\}.
- \label{eq:synthetic_likelihood}
-\end{equation}
+\end{equation*}
 The Gaussian assumption concerns cohort summaries, not individual patient
 outcomes.  The covariance retains dependence among summaries from the same
 patients and represents cohort-to-cohort variation.  For numerical stability,
 we apply the diagonal adjustment
-\begin{equation}
+\begin{equation*}
  \widehat V_k \leftarrow \widehat V_k
  + \ResultJitter\,\max\!\left\{1,
  \frac{\operatorname{tr}(\widehat V_k)}{d_k}\right\}I_{d_k},
-\end{equation}
+\end{equation*}
 where $d_k$ is the number of summaries in cohort $k$ and $I_{d_k}$ is the
 identity matrix.
 
@@ -327,13 +324,20 @@ likelihood evaluation.  To reduce the cost of repeatedly solving the
 mechanistic model, we train a neural network, called an emulator, to predict
 its outputs from each patient's (transformed) biological parameters.  The
 outputs are patient measurements at the treatment scenarios and times needed
-for calibration.
+for calibration.  Write $y_i=F(\theta_i)$ for the simulator output vector on
+the scales used for emulator training, with $\vartheta_i=h(\theta_i)$ as above.
 
 To generate training data, we run the mechanistic simulator for patient
 parameter sets spanning the region represented by the population prior.
 Inputs and outputs are standardized using training-set means and standard
-deviations.  The trained network is then held fixed during population inference.
-At each proposed population, it predicts outcomes for the candidate patients.
+deviations.  The trained emulator predicts
+\begin{equation*}
+ \widehat y_i=f_{\widehat\eta}(\vartheta_i)\approx F(\theta_i),
+\end{equation*}
+where $f_{\widehat\eta}$ includes input standardization and conversion of
+predictions back to the output scale.  The fitted network weights
+$\widehat\eta$ are held fixed during population inference.
+At each proposed population, we use these predictions for the candidate patients.
 Cohort sampling and summary calculation proceed as described above.
 
 We assess emulator accuracy by comparing its predictions with simulator outputs
@@ -350,15 +354,16 @@ We sample population parameters using Markov chain Monte Carlo (MCMC),
 implemented in NumPyro~\cite{phan2019}.  Smooth likelihoods use the
 No-U-Turn Sampler (NUTS)~\cite{hoffman2014}.  Eligibility-weighted fits use
 an affine-invariant ensemble sampler (AIES)~\cite{goodman2010}, which does not
-require gradients.  We assess sampling using effective sample sizes, numerical
+require gradients.  We assess sampling quality using effective sample sizes, numerical
 warnings, and agreement between sampling segments or independent runs.
 The synthetic recovery study uses one chain per fit.  For AIES, we compare independent
 ensembles rather than treating interacting walkers as independent chains.
 Supporting Material, Section~\ref{supp-supp:sampling}, gives the sampling and
 diagnostic procedures.
 
-To estimate a population quantity, such as median tumor burden, we draw patients
-from each sampled population and calculate that quantity separately.  We apply
+To estimate a population quantity, such as median tumor burden, we simulate patients
+for each posterior draw of the population parameters and calculate that quantity
+separately.  We apply
 eligibility weighting when the target is the eligible population.  Variation
 across these estimates describes posterior uncertainty about the population
 quantity.  We report equal-tail \ResultInterval\% credible intervals, with equal
@@ -373,46 +378,130 @@ about the population and variation from sampling a finite cohort.
 
 Cohort summaries may constrain only a few combinations of population
 parameters.  We reduce sampling cost by identifying these combinations near
-the prior reference population.  For population means and log standard deviations
-separately, we calculate derivatives of the predicted summary means with
-respect to the standardized parameters and scale them by cohort sampling
-uncertainty.  Singular-value decomposition ranks the parameter combinations
-by their effect on the summaries.  We retain enough combinations to account
-for a chosen fraction $\rho$ of the sum of squared singular values in each
-group.  This criterion measures local sensitivity of summary means.  It does
-not capture information carried only by changes in their covariance.
+the prior reference population.  Let $m(q)$ concatenate the model-predicted
+expected values of the summary statistics across cohorts, where
+$q=(z_\mu^{\mathsf T},z_\omega^{\mathsf T})^{\mathsf T}$.
+For population means and log standard deviations separately, we form
+\begin{equation*}
+ J_g=\left.\frac{\partial m(q)}{\partial z_g^{\mathsf T}}\right|_{q=0},
+ \qquad W_g=L_0^{-1}J_g,
+ \qquad g\in\{\mu,\omega\},
+\end{equation*}
+where $L_0L_0^{\mathsf T}=V_0$ and $V_0$ is the block-diagonal cohort sampling
+covariance at the prior reference.  Scaling by $L_0^{-1}$ expresses changes in
+expected summaries relative to their cohort sampling uncertainty, accounting
+for correlations among summaries.  This puts summaries with different units
+on a common scale and gives greater weight to changes that are large relative
+to sampling noise.  The singular-value decomposition
+\begin{equation*}
+ W_g=U_gD_gQ_g^{\mathsf T},
+ \qquad d_{g1}\geq d_{g2}\geq\cdots\geq0,
+\end{equation*}
+orders parameter combinations by their effect on the summaries, where
+$d_{gj}$ are the singular values.  For a chosen fraction $\rho$, we select
+the smallest $k_g$ satisfying
+\begin{equation*}
+ \frac{\sum_{j=1}^{k_g}d_{gj}^2}{\sum_jd_{gj}^2}\geq\rho,
+ \qquad
+ B_g=\begin{bmatrix}\bm q_{g1}&\cdots&\bm q_{gk_g}\end{bmatrix},
+\end{equation*}
+where $\bm q_{gj}$ is column $j$ of $Q_g$.
+This criterion measures local sensitivity of expected summary values.  It can
+miss parameter directions that change the variances or correlations of the
+cohort summaries without changing their expected values.
 
-For either group of standardized parameters, we write
-\begin{equation}
- z_g=B_gc_g+r_g, \qquad g\in\{\mu,\omega\}.
-\end{equation}
+For either group of standardized parameters, the columns of $B_g$ are
+orthonormal, so $B_g^{\mathsf T}B_g=I$.  We decompose $z_g$ into its projection
+onto these retained directions and an orthogonal remainder $r_g$, with
+$B_g^{\mathsf T}r_g=0$.  Multiplying by $B_g^{\mathsf T}$ therefore recovers
+the retained coefficients:
+\begin{equation*}
+ z_g=B_gc_g+r_g,
+ \qquad c_g=B_g^{\mathsf T}z_g,
+ \qquad r_g=P_gz_g,
+ \qquad P_g=I-B_gB_g^{\mathsf T}.
+\end{equation*}
 The columns of $B_g$ define the retained combinations, $c_g$ contains their
-coefficients, and $r_g$ contains the omitted combinations.  We sample $c_g$
-and evaluate the nonlinear model at $z_g=B_gc_g$.  To account for uncertainty
-in $r_g$, we add
-\begin{equation}
+coefficients, and $r_g$ is the component in the omitted directions.
+Because $B_g$ has orthonormal columns, the standardized prior implies
+\begin{equation*}
+ z_g\sim\mathcal N(0,I),
+ \qquad c_g\sim\mathcal N(0,I_{k_g}),
+ \qquad r_g\sim\mathcal N(0,P_g).
+\end{equation*}
+The retained and omitted components are independent under the prior, as are
+the two parameter groups.  The distribution of $r_g$ is supported only on
+the omitted subspace.  It should be noted that these are prior distributions.  The data update the
+distribution of the retained coefficients during posterior sampling.
+
+During inference, we sample the retained coefficients $c_g$.  For each draw,
+we set $r_g=0$, reconstruct the population parameters from $z_g=B_gc_g$,
+and calculate the model predictions.
+Let $q_{\mathrm{ret}}$ collect these retained components for both groups.
+Using the derivatives $J_g$ evaluated at the prior reference population, we
+approximate the effect of the omitted components by
+\begin{equation*}
+ m(q)\approx m(q_{\mathrm{ret}})+\sum_{g\in\{\mu,\omega\}}J_gr_g.
+\end{equation*}
+We keep $J_g$ fixed at the prior reference for every retained draw.  This
+neglects curvature in the omitted directions and changes in their effects as
+the retained coordinates vary.  We also approximate the cohort sampling
+covariance by $V(q_{\mathrm{ret}})$, ignoring its dependence on the omitted
+components.  Under these assumptions, integrating over the omitted components'
+independent, zero-mean prior distributions leaves the
+expected summaries unchanged and adds covariance
+\begin{equation*}
  V_{\mathrm{omit}}
- =\sum_{g\in\{\mu,\omega\}}J_g(I-B_gB_g^{\mathsf T})J_g^{\mathsf T}
-\end{equation}
-to the covariance of the concatenated summary vector across all cohorts,
-where $J_g$ contains derivatives of that vector's mean at the prior reference.
+ =\operatorname{Cov}\!\left(\sum_{g\in\{\mu,\omega\}}J_gr_g\right)
+ =\sum_{g\in\{\mu,\omega\}}J_gP_gJ_g^{\mathsf T}.
+\end{equation*}
+Thus the reduced likelihood uses the cohort sampling covariance evaluated at
+$q_{\mathrm{ret}}$ plus $V_{\mathrm{omit}}$.
 This is a local linear approximation to the effect of omitted parameters.
 Because the omitted population parameters are shared across cohorts, this
-correction can introduce covariance between their summaries.  After sampling,
-we draw the omitted
-coefficients conditional on the data and each retained draw, then use the
-reconstructed population for predictions.  Supporting Material,
-Section~\ref{supp-app:reduction}, gives the derivation.
+correction can introduce covariance between their summaries.
 
-For eligibility-weighted fits, we calculate these derivatives using a smooth
-approximation that holds the reference patients' eligibility-selected identities
-fixed.  Derivatives are used to construct the reduction and covariance
-correction before sampling.  Posterior sampling itself remains gradient-free
-and updates eligibility weights at every proposed population.  The smooth
-approximation also supplies initial walker positions.  We check the reduction
-against full-parameter inference in one benchmark dataset without eligibility
-restrictions.  That check does not establish its accuracy for eligibility-weighted
-fits.
+For each posterior draw of the retained coefficients, we sample the omitted
+components conditional on the observed summaries and those retained coefficients.
+Let $c$ and $r$ stack the retained and omitted components, respectively, across
+both parameter groups, and define
+\begin{equation*}
+ P=\operatorname{blockdiag}(P_\mu,P_\omega),
+ \qquad J=\begin{bmatrix}J_\mu&J_\omega\end{bmatrix}.
+\end{equation*}
+Under the local linear approximation, the conditional distribution is
+\begin{equation*}
+ r\mid c,s^{\mathrm{obs}}
+ \ \dot\sim\
+ \mathcal N\!\left(
+ PJ^{\mathsf T}S^{-1}d,\;
+ P-PJ^{\mathsf T}S^{-1}JP
+ \right),
+\end{equation*}
+where $s^{\mathrm{obs}}$ concatenates the observed summaries across cohorts and
+\begin{equation*}
+ d=s^{\mathrm{obs}}-m(q_{\mathrm{ret}}),
+ \qquad S=V(q_{\mathrm{ret}})+V_{\mathrm{omit}}.
+\end{equation*}
+Here $V(q_{\mathrm{ret}})$ is the cohort sampling covariance at the retained
+draw.  The conditional mean shifts the omitted components toward values that
+explain the discrepancy $d$ between observed and predicted summaries.  The
+conditional covariance reduces their prior uncertainty to the extent that
+the data constrain them.  We combine each omitted draw with its retained
+coefficients to reconstruct the population parameters and use them for
+predictions.  Supporting Material, Section~\ref{supp-app:reduction}, gives
+the derivation.
+
+For eligibility-weighted fits, we calculate derivatives while holding fixed
+which candidate patients enter each simulated cohort at the prior reference
+population.  This smooth approximation defines the reduced coordinates and
+covariance correction and initializes the ensemble walkers.  During posterior
+sampling, we update eligibility weights at every proposed population and use
+the gradient-free sampler.  We assess the
+reduced-coordinate approximation by comparing its posterior estimates with
+those from inference using all population parameters in one benchmark dataset
+without eligibility restrictions.  We have not performed this comparison for
+eligibility-weighted fits.
 
 \subsection{Synthetic benchmark and prediction targets}
 

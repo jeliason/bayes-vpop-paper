@@ -86,5 +86,19 @@
   "\\multicolumn{5}{l}{Prediction before selection} \\\\": "Table column span; layout only.",
   "Tumor-burden quantities use $\\log_{10}(1+T)$.  Incremental benefit is a probability.}": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
   "population quantity.  The first three panels use $\\log_{10}(1+T)$ units.": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
-  "treatment.  Tumor-burden quantities use $\\log_{10}(1+T)$.  Incremental": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value."
+  "treatment.  Tumor-burden quantities use $\\log_{10}(1+T)$.  Incremental": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
+  "J_g=\\left.\\frac{\\partial m(q)}{\\partial z_g^{\\mathsf T}}\\right|_{q=0},": "Mathematical reference point, matrix notation, or singular-value index; not an empirical value.",
+  "\\qquad W_g=L_0^{-1}J_g,": "Mathematical reference point, matrix notation, or singular-value index; not an empirical value.",
+  "where $L_0L_0^{\\mathsf T}=V_0$ and $V_0$ is the block-diagonal cohort sampling": "Mathematical reference point, matrix notation, or singular-value index; not an empirical value.",
+  "\\qquad d_{g1}\\geq d_{g2}\\geq\\cdots\\geq0,": "Mathematical reference point, matrix notation, or singular-value index; not an empirical value.",
+  "covariance at the prior reference.  Scaling by $L_0^{-1}$ expresses changes in": "Mathematical covariance-factor subscript and inverse; not an empirical value.",
+  "z_g\\sim\\mathcal N(0,I),": "Standardized Gaussian prior with zero mean; not an empirical value.",
+  "\\qquad c_g\\sim\\mathcal N(0,I_{k_g}),": "Standardized Gaussian prior with zero mean; not an empirical value.",
+  "\\qquad r_g\\sim\\mathcal N(0,P_g).": "Standardized Gaussian prior with zero mean; not an empirical value.",
+  "$B_g^{\\mathsf T}r_g=0$.  Multiplying by $B_g^{\\mathsf T}$ therefore recovers": "Orthogonality identity; not an empirical value.",
+  "we set $r_g=0$, reconstruct the population parameters from $z_g=B_gc_g$,": "Omitted coordinates evaluated at their zero prior mean; not an empirical value.",
+  "PJ^{\\mathsf T}S^{-1}d,\\;": "Matrix inverse in the conditional Gaussian mean or covariance; not an empirical value.",
+  "P-PJ^{\\mathsf T}S^{-1}JP": "Matrix inverse in the conditional Gaussian mean or covariance; not an empirical value.",
+  "\\qquad u\\sim\\mathcal N(0,I).": "Standard normal prior for omitted-basis coordinates; not an empirical value.",
+  "\\AddToHook{env/table/begin}{\\setlength{\\belowcaptionskip}{8pt}}": "Spacing between table captions and table bodies; layout only."
 }

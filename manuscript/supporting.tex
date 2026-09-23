@@ -41,12 +41,11 @@ We used the three-state tumor--immune model of Kirschner and
 Panetta~\cite{kirschner1998} as a tractable mechanistic benchmark for generating
 synthetic cohort data and checking population predictions against known values.
 Activated effector cells $E$, tumor cells $T$, and interleukin-2 $I$ evolve according to
-\begin{align}
+\begin{align*}
  \frac{dE}{dt} &= cT-\mu_2E+\frac{p_1EI}{g_1+I}+s_1,\\
  \frac{dT}{dt} &= r_2T(1-bT)-\frac{aET}{g_2+T},\\
  \frac{dI}{dt} &= \frac{p_2ET}{g_3+T}-\mu_3I+s_2.
- \label{eq:kp}
-\end{align}
+\end{align*}
 The equations describe tumor growth, immune-mediated tumor killing, and
 stimulation of immune activity by interleukin-2.  The coefficient $c$ controls
 tumor-driven effector recruitment and $a$ controls effector-mediated killing.
@@ -165,10 +164,10 @@ reference, and $\phi=(\mu,\omega)$ indexes a candidate patient population.
 For large mechanistic models, aggregate summaries often inform only a small
 number of combinations of population parameters.  We construct a local basis
 in the standardized prior coordinates
-\begin{equation}
+\begin{equation*}
  q=\begin{pmatrix}z_\mu\\z_\omega\end{pmatrix},
  \qquad q\sim\mathcal N(0,I),
-\end{equation}
+\end{equation*}
 so that Euclidean distance in $q$ has a direct prior interpretation.  Let
 $m(q)$ denote the concatenated synthetic-likelihood mean over all cohorts.  A
 first-order expansion at the prior reference $q_0=0$ is
@@ -189,18 +188,16 @@ the eligibility-weighted sampling rule in Eq.~\eqref{eq:weighted_inverse_cdf}.
 Let $V_0$ be the block-diagonal finite-cohort covariance at $q=0$, and let
 $L_0L_0^\mathsf T=V_0$.  We scale changes in the mean by their sampling
 uncertainty and form
-\begin{equation}
+\begin{equation*}
  W_\mu=L_0^{-1}J_\mu,
  \qquad
  W_\omega=L_0^{-1}J_\omega.
- \label{eq:whitened_jacobian}
-\end{equation}
+\end{equation*}
 The separate singular-value decompositions
-\begin{equation}
+\begin{equation*}
  W_g=U_gD_gQ_g^\mathsf T,
  \qquad g\in\{\mu,\omega\},
- \label{eq:reduction_svd}
-\end{equation}
+\end{equation*}
 identify orthonormal directions in the center and width coordinates.  If
 $d_{g1}\geq d_{g2}\geq\cdots$ are the diagonal elements of $D_g$, then, under
 the standardized prior,
@@ -214,12 +211,11 @@ Thus $d_{gj}^2$ is the contribution of direction $j$ to the local,
 prior-expected squared change in the summary mean, measured relative to
 finite-cohort uncertainty.  For a target fraction $\rho$, we choose the
 smallest $k_g$ satisfying
-\begin{equation}
+\begin{equation*}
  \frac{\sum_{j=1}^{k_g}d_{gj}^2}{\sum_jd_{gj}^2}\geq\rho,
  \qquad
  B_g=\begin{bmatrix}\bm q_{g1}&\cdots&\bm q_{gk_g}\end{bmatrix},
- \label{eq:rank_selection}
-\end{equation}
+\end{equation*}
 where $\bm q_{gj}$ is column $j$ of $Q_g$.
 Using squared rather than unsquared singular values follows directly from the
 quadratic quantity in Eq.~\eqref{eq:singular_energy}.  Retaining the fraction
@@ -228,50 +224,47 @@ eliminating the other block entirely.
 
 To derive the omitted-direction contribution, decompose each standardized
 coordinate vector as
-\begin{equation}
+\begin{equation*}
  z_g=B_gc_g+r_g,
  \qquad c_g=B_g^\mathsf Tz_g,
  \qquad r_g=P_gz_g,
  \qquad P_g=I-B_gB_g^\mathsf T.
- \label{eq:coordinate_decomposition}
-\end{equation}
+\end{equation*}
 Because $B_g$ has orthonormal columns and $z_g\sim\mathcal N(0,I)$,
 $c_g\sim\mathcal N(0,I_{k_g})$, while
-\begin{equation}
+\begin{equation*}
  \operatorname{Cov}(r_g)
  =P_gIP_g^\mathsf T
  =P_g.
-\end{equation}
+\end{equation*}
 The retained and omitted components are independent under the prior.  From the
 linearization in Eq.~\eqref{eq:local_mean}, the change in the summary mean due
 to the omitted components is
-\begin{equation}
+\begin{equation*}
  \delta m_{\mathrm{omit}}=J_\mu r_\mu+J_\omega r_\omega.
-\end{equation}
+\end{equation*}
 The center and width priors are independent, so the two covariance
 contributions add:
-\begin{align}
+\begin{align*}
  V_{\mathrm{omit}}
  &=\operatorname{Cov}(\delta m_{\mathrm{omit}})\\
  &=J_\mu P_\mu J_\mu^\mathsf T
    +J_\omega P_\omega J_\omega^\mathsf T\\
  &=J_\mu(I-B_\mu B_\mu^\mathsf T)J_\mu^\mathsf T
    +J_\omega(I-B_\omega B_\omega^\mathsf T)J_\omega^\mathsf T.
- \label{eq:omitted_covariance}
-\end{align}
+\end{align*}
 Inference evaluates the nonlinear emulator at
-\begin{equation}
+\begin{equation*}
  q_{\mathrm{ret}}
  =\begin{pmatrix}B_\mu c_\mu\\B_\omega c_\omega\end{pmatrix}
-\end{equation}
+\end{equation*}
 and uses
-\begin{equation}
+\begin{equation*}
  s^{\mathrm{obs}}\mid c_\mu,c_\omega
  \ \dot\sim\
  \mathcal N\!\left\{m(q_{\mathrm{ret}}),
  V(q_{\mathrm{ret}})+V_{\mathrm{omit}}\right\}.
- \label{eq:reduced_likelihood}
-\end{equation}
+\end{equation*}
 Omitted coordinates are therefore fixed at their prior centers in the
 nonlinear mean evaluation, but their local prior uncertainty is propagated
 through $V_{\mathrm{omit}}$.  The choice of $\rho$ controls a computational
@@ -292,52 +285,56 @@ Reduced inference samples only $(c_\mu,c_\omega)$, but full population
 parameters can be reconstructed afterward without including the omitted
 coordinates in the posterior sampler.  Let $B_g^\perp$ be an orthonormal basis for the complement
 of $B_g$, so that
-\begin{equation}
+\begin{equation*}
  B_g^\perp(B_g^\perp)^\mathsf T=P_g,
  \qquad g\in\{\mu,\omega\}.
-\end{equation}
-For a retained posterior draw, write
-\begin{equation}
- q=q_{\mathrm{ret}}+B_\perp r,
+\end{equation*}
+Let $u$ contain the coordinates in the omitted basis, so that the stacked
+full-dimensional remainder is $r=B_\perp u$.  For a retained posterior draw,
+write
+\begin{equation*}
+ q=q_{\mathrm{ret}}+B_\perp u,
  \qquad
  B_\perp=\operatorname{blockdiag}(B_\mu^\perp,B_\omega^\perp),
- \qquad r\sim\mathcal N(0,I).
- \label{eq:full_coordinate_recovery}
-\end{equation}
-Under the same local approximation used to obtain
-$V_{\mathrm{omit}}$, the residual from the nonlinear retained-coordinate mean
-is
-\begin{equation}
- d=s^{\mathrm{obs}}-m(q_{\mathrm{ret}})=Ar+\varepsilon,
+ \qquad u\sim\mathcal N(0,I).
+\end{equation*}
+We keep $J$ fixed at the prior reference and hold the cohort sampling
+covariance at $V(q_{\mathrm{ret}})$, ignoring its dependence on $u$.  The mean
+retains its nonlinear dependence on the retained coordinates, but the omitted
+effects are linear with fixed derivatives.  Under this approximation, the
+residual from the nonlinear retained-coordinate mean is
+\begin{equation*}
+ d=s^{\mathrm{obs}}-m(q_{\mathrm{ret}})=Au+\varepsilon,
  \qquad
  A=JB_\perp,
  \qquad
  \varepsilon\sim\mathcal N\{0,V(q_{\mathrm{ret}})\}.
- \label{eq:recovery_observation}
-\end{equation}
-Because $r$ and $d$ are jointly Gaussian, the omitted coordinates conditional
+\end{equation*}
+Here $u$ and $\varepsilon$ are independent conditional on the retained draw.
+Because $u$ and $d$ are jointly Gaussian conditional on that draw, the omitted coordinates conditional
 on the data and the retained draw are
-\begin{align}
- r\mid c_\mu,c_\omega,s^{\mathrm{obs}}
- &\sim\mathcal N(\bar r,\Sigma_r),\\
- \bar r
+\begin{equation}
+\begin{aligned}
+ u\mid c_\mu,c_\omega,s^{\mathrm{obs}}
+ &\sim\mathcal N(\bar u,\Sigma_u),\\
+ \bar u
  &=A^\mathsf T S^{-1}d,\\
- \Sigma_r
+ \Sigma_u
  &=I-A^\mathsf T S^{-1}A,\\
  S
  &=V(q_{\mathrm{ret}})+AA^\mathsf T
   =V(q_{\mathrm{ret}})+V_{\mathrm{omit}}.
+\end{aligned}
  \label{eq:conditional_recovery}
-\end{align}
-We draw one $r$ from Eq.~\eqref{eq:conditional_recovery} for each retained
+\end{equation}
+We draw one $u$ from Eq.~\eqref{eq:conditional_recovery} for each retained
 posterior draw and reconstruct
-\begin{align}
- z_\mu&=B_\mu c_\mu+B_\mu^\perp r_\mu,\\
- z_\omega&=B_\omega c_\omega+B_\omega^\perp r_\omega,\\
+\begin{align*}
+ z_\mu&=B_\mu c_\mu+B_\mu^\perp u_\mu,\\
+ z_\omega&=B_\omega c_\omega+B_\omega^\perp u_\omega,\\
  \mu&=\mu_0+L_\mu z_\mu,\\
  \log\omega&=\log\omega_0+L_\omega z_\omega.
- \label{eq:recovered_population}
-\end{align}
+\end{align*}
 Reconstruction locally updates omitted directions, reverting to their prior
 when $A$ is negligible.  The resulting full-dimensional draws approximate the
 posterior under the local Jacobian and Gaussian likelihood.  Predictions are
@@ -405,9 +402,9 @@ For each withheld quantity, we compared its posterior mean with its known
 generating value across datasets, reporting bias (mean signed error) and root
 mean squared error (RMSE).  To assess uncertainty estimates, we reported the
 mean \ResultInterval\% credible-interval width and interval score~\cite{gneiting2007},
-\begin{equation}
+\begin{equation*}
  (U-L)+\ResultIntervalPenalty(L-y)\mathbf 1(y<L)+\ResultIntervalPenalty(y-U)\mathbf 1(y>U),
-\end{equation}
+\end{equation*}
 where $y$ is the known value and $L$ and $U$ are the interval endpoints.  The
 score rewards narrow intervals but penalizes intervals that miss $y$.  Lower
 scores are better.
