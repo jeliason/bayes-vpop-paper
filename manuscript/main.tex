@@ -7,6 +7,12 @@
 \AddToHook{env/table/begin}{\setlength{\belowcaptionskip}{8pt}}
 \usepackage{lineno}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{Ink}{HTML}{20313E}
+\definecolor{Teal}{HTML}{167D8D}
+\definecolor{Muted}{HTML}{62717A}
+\input{figures/workflow_graphics.tex}
 \newcommand{\joel}[1]{\textcolor{red}{[Note: #1]}}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
@@ -41,10 +47,11 @@ Population inference must therefore distinguish variation between patients from
 uncertainty due to finite cohorts and specify how study participants were selected.
 
 We present a Bayesian framework for inferring virtual-patient population
-distributions from finite-cohort summary data.  The framework learns a posterior
-distribution over the parameters governing a virtual-patient population.  Each posterior draw defines
-a patient distribution, separating within-population heterogeneity from
-uncertainty about that distribution.  For each candidate population, simulated
+distributions from finite-cohort summary data.  The framework jointly infers
+population centers and between-patient variability.  Each posterior draw
+defines a distribution from which new virtual patients can be generated at
+any chosen sample size, separating patient heterogeneity from uncertainty
+about the population.  For each candidate population, simulated
 cohorts match reported study sizes, and a Gaussian synthetic likelihood approximates
 the joint sampling distribution of their summaries.  A specified eligibility
 model links the underlying population to the study participants.  To make
@@ -89,6 +96,9 @@ We developed a method that accounts for study size and patient selection while
 learning which virtual populations are consistent with the available evidence.
 It distinguishes real differences between patients from uncertainty about the
 population they come from and carries that uncertainty into predictions.
+The fitted model can generate new virtual patients in whatever number a
+simulation requires, so future simulations are not limited to the patient
+list used during calibration.
 In simulated studies where the population was known, estimates of population
 features improved as study size increased.  A separate test showed that the
 method could underestimate how much tumor burden varied between patients
@@ -97,10 +107,12 @@ when the population differed from the prior's central assumptions.
 The framework also accounts for differences between patients selected for a
 study and the population from which they came.  Modeling this selection
 improved predictions for the broader population in simulated studies.
-To make inference practical for large models, we use neural networks to
-approximate patient simulations.  Separately, a local sensitivity analysis
-identifies influential combinations of population parameters, allowing us to
-sample fewer combinations jointly.  These tools enabled application to a pancreatic cancer model,
+Large models make this inference costly because each patient simulation can
+be expensive and many population parameters must be considered together.
+Neural networks make patient predictions faster, while dimension reduction
+focuses sampling on influential combinations of population parameters and
+approximately accounts for uncertainty in the remaining directions.
+These tools enabled application to a pancreatic cancer model,
 where predicted population outcomes were consistent across independent runs,
 although some population parameters remained difficult to sample fully.
 
@@ -141,6 +153,18 @@ can make selection or weighting more difficult.  Published methods have sought
 to reduce the candidate-generation cost while preserving patient
 diversity~\cite{allen2016,rieger2018}.
 
+These considerations motivate a method that learns a distribution from which
+new virtual patients can be generated, estimates population centers and
+between-patient variability jointly, and carries uncertainty in those estimates
+into predictions.  Such a formulation would let investigators choose the
+number of simulated patients for a prediction independently of the size of
+the clinical dataset or the patient bank used during calibration.  It would
+also distinguish uncertainty about a population quantity, such as the fraction
+benefiting from treatment, from variation in outcomes among individual patients.
+To be useful for large QSP models, it must also support inference when
+mechanistic simulations are expensive and many population parameters are
+potentially uncertain.
+
 We formulate virtual-population construction instead as Bayesian inference on
 the parameters of a population distribution.  For each proposed population,
 we simulate cohorts of the reported sizes, recalculate the reported summaries,
@@ -149,6 +173,22 @@ and approximate their joint Monte Carlo distribution with a Gaussian synthetic l
 than over membership in one fixed patient list.  Variation among patients
 conditional on one posterior draw represents biological heterogeneity.
 Variation across posterior draws represents uncertainty about the population.
+All calibration summaries inform population centers and widths jointly,
+preserving posterior tradeoffs among parameter combinations that explain the
+data.  Matching study sizes and using the joint summary distribution accounts
+for both finite-cohort uncertainty and dependence among summaries from the
+same patients.
+
+The fitted model is generative: each posterior population can produce as many
+new virtual patients as needed for a downstream simulation, subject to
+computational resources.  Fresh parameter draws can support larger virtual
+trials, repeated cohorts of different sizes, and more precise Monte Carlo
+estimates of population quantities.  In a fixed-pool selection or weighting
+method, additional draws resample the existing candidate patients.  Generating
+new parameter combinations requires a further generation step.  Here that
+step is defined by the inferred population distribution.  Increasing the
+number of virtual patients reduces simulation error but does not remove
+posterior uncertainty due to limited clinical evidence.
 
 Patient selection is part of this inferential target.  Patients who are diagnosed
 or meet study eligibility criteria may differ systematically from the broader
@@ -157,13 +197,19 @@ therefore condition patient generation on the probability of meeting a modeled
 eligibility criterion at each proposed population.  This links the latent
 population distribution to the selected patients represented in the evidence.
 
-Applying this formulation to large mechanistic models requires addressing both
-the cost of simulating many patients at every likelihood evaluation and the
-dimension of the population-parameter posterior.  We combine neural emulation
-of patient outputs with local dimension reduction to address these two costs,
-while fixed random numbers stabilize likelihood comparisons during sampling.
-These computational components support the intended application to
-high-dimensional QSP models, examined here through a pancreatic cancer model.
+Computational feasibility for large QSP models is therefore a central design
+requirement.  Inferring both a center and a width for each varying patient
+parameter creates a large population-parameter space, and every proposed
+population requires predictions for many patients.  We address these costs
+with two complementary tools.  Neural emulation replaces repeated mechanistic
+solves with inexpensive predictions of patient outputs.  Local dimension
+reduction focuses MCMC on combinations of population parameters that most
+affect the observed summaries, with a covariance correction and conditional
+reconstruction to approximately propagate uncertainty in omitted directions.
+Fixed random numbers further stabilize likelihood comparisons during sampling.
+Together, these components make the generative Bayesian formulation applicable
+to computationally demanding models, examined here through a pancreatic cancer
+model alongside a smaller benchmark where the approximations can be checked.
 
 We evaluate the framework in a tumor--immune model with known population truth,
 examining recovery and uncertainty in quantities not used for fitting, the
@@ -180,6 +226,28 @@ A virtual patient is one set of mechanistic parameters.  A population is a
 distribution over those parameter sets.  A cohort is a finite sample from that
 population, subject to any study eligibility criteria.  Given reported cohort
 summaries and sample sizes, we infer the parameters of the population distribution.
+Figure~\ref{fig:inference_workflow} summarizes the inference workflow and the
+construction of the finite-cohort likelihood.
+
+\begin{figure}[htbp]
+\centering
+\singlespacing
+\resizebox{\linewidth}{!}{\input{figures/inference_workflow.tex}}
+\par\medskip
+\resizebox{\linewidth}{!}{\input{figures/cohort_workflow.tex}}
+\caption{Population inference from cohort summaries.
+(A) Each proposed population defines virtual patients whose model outcomes
+are predicted by the emulator.  Cohorts match the observed studies' sizes,
+eligibility rules, and measurement definitions.  MCMC uses the resulting
+likelihood and population prior to sample population centers and widths.
+(B) For each observed cohort, repeated simulated cohorts provide the mean
+and covariance of the reported summaries.  The Gaussian synthetic likelihood
+compares the observed summary vector with this joint sampling distribution.
+The calculation is repeated for each study cohort at every population proposal.
+Curves, intervals, and patient symbols are schematic, not numerical results
+or sample counts.}
+\label{fig:inference_workflow}
+\end{figure}
 
 \subsection{Population model and inferential target}
 
@@ -373,6 +441,28 @@ To assess predictions for a new study, we instead generate cohorts of the
 reported size under the study's eligibility rules and repeat the reported
 summary calculations.  These posterior predictive distributions include both uncertainty
 about the population and variation from sampling a finite cohort.
+Figure~\ref{fig:prediction_workflow} distinguishes these prediction targets
+and the sources of variation they include.
+
+\begin{figure}[htbp]
+\centering
+\singlespacing
+\resizebox{.88\linewidth}{!}{\input{figures/population_uncertainty.tex}}
+\par\medskip
+\resizebox{\linewidth}{!}{\input{figures/prediction_workflow.tex}}
+\caption{Patient heterogeneity, population uncertainty, and prediction.
+(A) Each posterior draw defines one plausible patient distribution.
+Differences among patients within a distribution represent heterogeneity.
+Differences across posterior distributions represent uncertainty about the
+population.  The illustrated populations are alternative posterior draws,
+not patient subgroups, and the curves are schematic.
+(B) A population quantity is calculated separately for each posterior draw.
+Its variation across draws describes posterior uncertainty.  Predicting a
+new study also requires simulating its finite cohort, so the resulting
+summary distribution includes cohort sampling variation.  Both calculations
+apply eligibility rules when the target is the eligible population.}
+\label{fig:prediction_workflow}
+\end{figure}
 
 \subsection{Reduced-coordinate inference}
 
@@ -555,7 +645,7 @@ Supporting Material, Section~\ref{supp-supp:emulator}.  Population quantities
 in the recovery study and selection-method comparison were evaluated by
 numerical integration of the original ordinary differential equation (ODE)
 model.  We call these exact-ODE predictions to distinguish them from emulator
-predictions.  They remain subject to solver tolerances.
+predictions.
 
 \subsection{Synthetic recovery study}
 
@@ -568,8 +658,8 @@ Each dataset contained the cohorts in Table~\ref{tab:small_dataset}, with $n$
 patients per cohort and no eligibility restrictions.  We also tested a
 population with higher and more variable tumor growth rates and lower
 immune-killing coefficients,
-generating \ResultPerturbedCountText{} datasets at $n=\ResultPerturbedCohort$.
-The model family and fitting prior were unchanged.
+generating \ResultPerturbedCountText{} datasets at $n=\ResultPerturbedCohort$, while keeping
+the model family and fitting prior unchanged.
 
 We compared posterior estimates of the withheld quantities with their known
 generating values using bias and root mean squared error (RMSE).  We assessed
@@ -583,8 +673,11 @@ Section~\ref{supp-supp:recovery}.
 
 We compared Bayesian predictions with adaptations of established methods that
 select or weight virtual patients to match observed summaries~\cite{allen2016,rieger2018}.
-The equal-weight method chose a set of distinct patients.  The weighted method
-allowed individual patients to contribute more strongly.  Both fitted the same
+The equal-weight method selected a subset of distinct patients from a fixed
+candidate pool, with each selected patient contributing equally to the fitted
+population.  The weighted method allowed repeated selection of the same
+patient, with each patient's population weight determined by its fraction of
+the selected entries.  Both methods chose patients to match the same observed
 calibration summaries as the Bayesian method, using the
 \ResultReferenceSmallCount{} reference-population datasets with
 \ResultReferenceSmallCohort{} observed patients per cohort.
@@ -940,6 +1033,18 @@ to predictions.  Eligibility conditioning links the inferred population to the
 patients represented in each study, while neural emulation and dimension
 reduction make posterior inference practical.
 
+An important advantage is that the same clinical evidence informs population
+centers and between-patient widths jointly.  Several combinations of these
+parameters may explain the observed summaries.  Their joint posterior retains
+these tradeoffs, so predictions can be evaluated across plausible populations
+instead of relying on one fitted distribution.  This posterior dependence
+among population parameters is distinct from correlation among patient
+parameters, which remains fixed in the present implementation.  The result
+also distinguishes a wide patient distribution from an uncertain estimate of
+that distribution (Fig.~\ref{fig:prediction_workflow}).  A population median
+can be estimated precisely even when individual outcomes vary widely, while
+a narrow fitted patient distribution can still have an uncertain location.
+
 The comparison with adaptations of established virtual-population methods
 illustrates how fitting choices affect point estimates in the benchmark.
 Bayesian inference gave lower RMSE for
@@ -958,7 +1063,13 @@ quantities being estimated.  The implemented selection procedures each return
 one fitted empirical population.  Their variation across optimization runs does
 not provide the same uncertainty assessment as a posterior distribution.
 This distinction matters when several population distributions are compatible
-with the available summaries.  The comparison nevertheless evaluates the
+with the available summaries.  A posterior supports credible intervals for
+population quantities and predictive distributions for new studies, with
+finite-cohort variation added for the latter.  It can therefore distinguish
+uncertainty in a treatment-benefit fraction from variation in treatment
+effects among patients.  These are model-based uncertainty statements whose
+accuracy depends on the population model, likelihood, and prior.
+The comparison nevertheless evaluates the
 implemented procedures as a whole: they differ in population representation
 and fitting objective, and the generating population is at the Bayesian prior
 center.  The point-estimation results therefore apply to this benchmark and
@@ -987,10 +1098,31 @@ covariance.  Our benchmark did not vary parameter or target dimension in the
 method comparison, so it does not establish a scaling advantage over the
 selection approaches.
 
+The generative representation also remains useful after fitting.  For each
+posterior population, new parameter vectors can be drawn to produce any
+chosen number of virtual patients without refitting the population model.
+This decouples the size of a prediction simulation from both the observed
+cohort sizes and the finite candidate bank used to approximate the likelihood.
+Investigators can increase the number of patients to stabilize a quantile or
+treatment-benefit estimate, or simulate repeated trials with different cohort
+sizes while retaining uncertainty about the generating population.
+Resampling a selected or weighted empirical population can also produce
+arbitrarily many entries, but those entries repeat its existing parameter
+vectors.  The inferred distribution supplies new parameter combinations
+directly.  Their plausibility depends on the specified population family and
+mechanistic model, and generating more patients adds no new clinical evidence.
+
 The benchmark deliberately included means, standard deviations, medians,
 quantiles, and interquartile ranges.  Simulating the reported cohort sizes
 provides one common likelihood construction for all of them and preserves
-covariance among summaries reported from the same cohort.  In this example,
+covariance among summaries reported from the same cohort.  In this construction,
+cohort size determines the sampling variation represented in the likelihood,
+so a summary from a small study need not constrain the population as strongly
+as the same summary from a larger study under comparable conditions.
+Using the joint covariance also accounts for dependence among statistics
+calculated from the same patients instead of treating them as independent
+pieces of evidence (Fig.~\ref{fig:inference_workflow}B).
+In the computational check,
 replacing the finite-cohort likelihood center with the corresponding population
 statistic had little effect, particularly at $n=\ResultReferenceMiddleCohort$.
 The formulation nevertheless removes the need to
@@ -1015,6 +1147,17 @@ parameter separately.  Reporting prior-to-posterior contraction alongside
 uncertainty in these quantities makes that distinction explicit and discourages
 interpreting an arbitrary fitted parameter vector as uniquely supported by the
 data.
+
+Neural emulation and dimension reduction address different computational
+costs.  The emulator replaces repeated mechanistic solves with less expensive
+predictions at each likelihood evaluation.  Dimension reduction lowers the
+number of population coordinates explored by MCMC, while the covariance
+correction and conditional reconstruction approximately propagate uncertainty
+in the omitted directions.  The relevant comparisons are therefore full-model
+versus emulated evaluations and full-coordinate versus reduced-coordinate
+sampling.  These tools can also be used in selection or weighting workflows.
+Their role here is to make joint posterior inference feasible, not to establish
+a general speed advantage over those alternatives.
 
 The computational checks suggest that reducing the number of sampled
 parameters can lower inference cost while preserving the evaluated predictions

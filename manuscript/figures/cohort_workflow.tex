@@ -1,0 +1,23 @@
+% Adapted from pdac-paper/presentation/cohort_workflow.tex.
+% Patient symbols are schematic and do not encode sample counts.
+\begin{tikzpicture}
+\path[use as bounding box] (-1.4,-2.7) rectangle (13.45,3.35);
+\node[wftext,anchor=west] at (-1.4,3.08) {\textbf{B. Likelihood for one observed cohort $k$}};
+\pic[scale=1.25] at (0,.18) {people};
+\node[wftext] at (0,-.8) {\textbf{One population}\\Eligible patients};
+\foreach \y/\label in {1.65/1,0/2,-1.65/B} {
+  \pic at (4,\y) {cohort};
+  \node[wftext,anchor=west] at (4.65,\y) {Replicate $\label$\\$n_k$ patients};
+  \draw[wfarr] (1.15,.18)--(2,.18)|-(3.25,\y);
+  \draw[wfarr] (6.55,\y)-|(7,0)--(7.65,0);
+}
+\node[wftext,text=Muted] at (5.25,-.825) {$\vdots$};
+\pic at (8.55,.18) {summaries};
+\node[wftext] at (8.55,-.9) {\textbf{Sampling variation}\\Replicate summaries\\$\widehat m_k$ and $\widehat V_k$};
+\pic at (12,.18) {compare};
+\node[wftext] at (12,-.9) {\textbf{Gaussian likelihood}\\Evaluate $s_k^{\mathrm{obs}}$};
+\draw[wfarr] (9.5,.18)--(11,.18);
+\pic[scale=.72] at (12,2.08) {papers};
+\node[wfsmall,anchor=east] at (11.35,2.08) {Observed cohort $k$\\$n_k$ patients};
+\draw[wfarr] (12,1.55)--(12,.85);
+\end{tikzpicture}

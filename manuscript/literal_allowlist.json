@@ -100,5 +100,9 @@
   "PJ^{\\mathsf T}S^{-1}d,\\;": "Matrix inverse in the conditional Gaussian mean or covariance; not an empirical value.",
   "P-PJ^{\\mathsf T}S^{-1}JP": "Matrix inverse in the conditional Gaussian mean or covariance; not an empirical value.",
   "\\qquad u\\sim\\mathcal N(0,I).": "Standard normal prior for omitted-basis coordinates; not an empirical value.",
-  "\\AddToHook{env/table/begin}{\\setlength{\\belowcaptionskip}{8pt}}": "Spacing between table captions and table bodies; layout only."
+  "\\AddToHook{env/table/begin}{\\setlength{\\belowcaptionskip}{8pt}}": "Spacing between table captions and table bodies; layout only.",
+  "\\definecolor{Ink}{HTML}{20313E}": "Conceptual workflow figure color or display width; layout only.",
+  "\\definecolor{Teal}{HTML}{167D8D}": "Conceptual workflow figure color or display width; layout only.",
+  "\\definecolor{Muted}{HTML}{62717A}": "Conceptual workflow figure color or display width; layout only.",
+  "\\resizebox{.88\\linewidth}{!}{\\input{figures/population_uncertainty.tex}}": "Conceptual workflow figure color or display width; layout only."
 }

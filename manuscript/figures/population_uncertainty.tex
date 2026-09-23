@@ -1,0 +1,19 @@
+% Adapted from pdac-paper/presentation/uncertainty_workflow.tex.
+% Illustrative distributions are not estimated CD8 values or other measured endpoints.
+\begin{tikzpicture}
+\path[use as bounding box] (-1.65,-2.3) rectangle (10.45,3.25);
+\node[wftext,anchor=west] at (-1.65,3.06) {\textbf{A. A posterior over patient distributions}};
+\node[wftext,text=Teal] at (4.4,2.5) {\textbf{Across populations: uncertainty about the distribution}};
+\foreach \x/\title/\mu/\sharp in {0/A/-.35/1.9,4.4/B/.10/4,8.8/C/.42/2.6} {
+  \node[wftext] at (\x,1.9) {\textbf{Plausible population \title}};
+  \begin{scope}[shift={(\x,.8)}]
+    \draw[Muted!50] (-1.25,-.40)--(1.25,-.40);
+    \draw[Teal,line width=1.4pt,smooth,samples=55,domain=-1.25:1.25]
+      plot (\x,{.95*exp(-\sharp*(\x-\mu)*(\x-\mu))-.40});
+  \end{scope}
+  \node[wfsmall] at (\x,.12) {Patient trait};
+  \draw[wfarr] (\x,-.13)--(\x,-.55);
+  \pic[scale=1.25] at (\x,-1.0) {people};
+}
+\node[wftext,text=Teal] at (4.4,-1.72) {\textbf{Within each population: differences among patients}};
+\end{tikzpicture}

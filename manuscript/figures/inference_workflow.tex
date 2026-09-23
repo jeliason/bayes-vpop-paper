@@ -1,0 +1,21 @@
+% Adapted from pdac-paper/presentation/workflow.tex.
+% Conceptual overview, with editable scientific pictograms.
+\begin{tikzpicture}
+\path[use as bounding box] (-1.15,-2.5) rectangle (12.55,2.3);
+\node[wftext,anchor=west] at (-1.15,2.12) {\textbf{A. Population inference}};
+\foreach \x/\icon in {0/density,2.85/people,5.7/cohort,8.55/compare,11.4/densities}
+  \pic at (\x,.35) {\icon};
+\node[wftext] at (0,-.63) {\textbf{Population proposal}\\$\phi=(\mu,\omega)$};
+\node[wftext] at (2.85,-.63) {\textbf{Patients}\\Emulated outcomes};
+\node[wftext] at (5.7,-.63) {\textbf{Cohorts}\\Size and eligibility};
+\node[wftext] at (8.55,-.63) {\textbf{Likelihood}\\Joint summaries};
+\node[wftext] at (11.4,-.63) {\textbf{Posterior}\\Populations};
+\foreach \x in {0,2.85,5.7,8.55}
+  \draw[wfarr] ({\x+1.05},.35)--({\x+1.8},.35);
+\node[wfsmall] at (8.55,1.68) {\textbf{Published cohort summaries}};
+\draw[wfarr] (8.55,1.40)--(8.55,.95);
+\draw[wfarr] (8.55,-1.03)--(8.55,-1.42)--(0,-1.42)--(0,-1.03);
+\node[wfsmall] at (4.275,-1.70) {MCMC updates population centers and widths};
+\draw[wfarr] (11.4,-1.03)--(11.4,-1.55);
+\node[wftext] at (11.4,-1.95) {Population and study\\predictions};
+\end{tikzpicture}

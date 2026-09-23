@@ -1,0 +1,65 @@
+% Adapted from pdac-paper/presentation/workflow_graphics.tex.
+% Shared editable pictograms for explanatory diagrams.
+% All curves, dots, and intervals are schematic, not fitted data.
+\tikzset{
+ pics/person/.style={code={
+   \fill[pic actions] (0,.22) circle (.10);
+   \path[fill,pic actions,rounded corners=2pt] (-.13,.06) rectangle (.13,-.28);
+ }},
+ pics/people/.style={code={
+   \foreach \x/\shade in {-.70/35,-.35/65,0/95,.35/50,.70/80}
+     \pic[fill=Teal!\shade] at (\x,0) {person};
+ }},
+ pics/cohort/.style={code={
+   \foreach \x in {0,...,4} \foreach \y in {0,...,3}
+     \pic[scale=.38,fill=Teal!75] at ({.18*\x-.36},{-.22*\y+.33}) {person};
+ }},
+ pics/papers/.style={code={
+   \draw[Muted!55,fill=white,line width=.7pt] (-.34,-.43) rectangle (.40,.51);
+   \draw[Teal,fill=white,line width=.8pt] (-.47,-.32) rectangle (.27,.62);
+   \draw[Teal,line width=1.3pt] (-.34,.44) -- (.12,.44);
+   \foreach \y in {.24,.08,-.08} \draw[Muted!70,line width=.7pt] (-.34,\y)--(.12,\y);
+ }},
+ pics/experiment/.style={code={
+   \foreach \x/\level in {-.34/-.05,.15/.18} {
+     \draw[Teal,line width=.8pt] (\x,.6)--(\x,-.30)
+       arc[start angle=180,end angle=360,radius=.15]--({\x+.30},.6);
+     \fill[Teal!25] ({\x+.03},\level)--({\x+.03},-.30)
+       arc[start angle=180,end angle=360,radius=.12]--({\x+.27},\level)--cycle;
+     \draw[Teal,line width=.8pt] ({\x-.04},.6)--({\x+.34},.6);
+   }
+ }},
+ pics/submodel/.style={code={
+   \node[circle,draw=Teal,fill=Teal!8,minimum size=5mm,inner sep=0pt] (wa) at (-.48,.22) {};
+   \node[circle,draw=Teal,fill=Teal!8,minimum size=5mm,inner sep=0pt] (wb) at (.48,.22) {};
+   \node[circle,draw=Teal,fill=Teal!8,minimum size=5mm,inner sep=0pt] (wc) at (0,-.42) {};
+   \draw[-{Stealth[length=1.3mm]},Teal] (wa)--(wb);
+   \draw[-{Stealth[length=1.3mm]},Teal] (wb)--(wc);
+   \draw[-{Stealth[length=1.3mm]},Teal] (wc)--(wa);
+ }},
+ pics/density/.style={code={
+   \draw[Muted!45,line width=.5pt] (-.85,-.35)--(.85,-.35);
+   \draw[Teal,line width=1.1pt,smooth,samples=40,domain=-.85:.85]
+     plot (\x,{.78*exp(-4*\x*\x)-.35});
+ }},
+ pics/densities/.style={code={
+   \draw[Muted!45,line width=.5pt] (-.85,-.35)--(.85,-.35);
+   \foreach \m/\a/\shade in {-.2/5/45,0/3/75,.25/6/100}
+     \draw[Teal!\shade,line width=.9pt,smooth,samples=40,domain=-.85:.85]
+       plot (\x,{.70*exp(-\a*(\x-\m)*(\x-\m))-.35});
+ }},
+ pics/summaries/.style={code={
+   \foreach \y/\lo/\mid/\hi in {.35/-.7/-.15/.48,0/-.5/.1/.7,-.35/-.6/-.05/.55} {
+     \draw[Teal!70,line width=1.2pt] (\lo,\y)--(\hi,\y);
+     \fill[Teal] (\mid,\y) circle (.065);
+   }
+ }},
+ pics/compare/.style={code={
+   \pic {summaries};
+   \foreach \y/\x in {.35/.05,0/-.1,-.35/.2}
+     \draw[Ink,fill=white,line width=.9pt] (\x,\y) circle (.065);
+ }},
+ wftext/.style={align=center,font=\sffamily\fontsize{9}{11}\selectfont,text=Ink,inner sep=2pt},
+ wfsmall/.style={align=center,font=\sffamily\fontsize{8}{10}\selectfont,text=Muted,inner sep=2pt},
+ wfarr/.style={-{Stealth[length=2mm]},draw=Teal,line width=.8pt}
+}
