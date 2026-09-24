@@ -237,7 +237,11 @@ $c_g\sim\mathcal N(0,I_{k_g})$, while
  =P_gIP_g^\mathsf T
  =P_g.
 \end{equation*}
-The retained and omitted components are independent under the prior.  From the
+Thus $r_g\sim\mathcal N(0,P_g)$, supported on the omitted subspace, with
+$B_g^{\mathsf T}r_g=0$.  The retained and omitted components are independent
+under the prior.  The data update the retained coefficients during posterior
+sampling and the omitted components during conditional reconstruction.
+From the
 linearization in Eq.~\eqref{eq:local_mean}, the change in the summary mean due
 to the omitted components is
 \begin{equation*}
@@ -327,6 +331,20 @@ on the data and the retained draw are
 \end{aligned}
  \label{eq:conditional_recovery}
 \end{equation}
+Equivalently, in the original standardized coordinates, let
+$P=\operatorname{blockdiag}(P_\mu,P_\omega)$ and $r=B_\perp u$.  Then
+\begin{equation*}
+ r\mid c_\mu,c_\omega,s^{\mathrm{obs}}
+ \ \dot\sim\
+ \mathcal N\!\left(
+ PJ^{\mathsf T}S^{-1}d,\;
+ P-PJ^{\mathsf T}S^{-1}JP
+ \right).
+\end{equation*}
+The conditional mean shifts the omitted components toward values that
+explain the discrepancy $d$, while the conditional covariance reduces their
+prior uncertainty to the extent that the data constrain them.
+
 We draw one $u$ from Eq.~\eqref{eq:conditional_recovery} for each retained
 posterior draw and reconstruct
 \begin{align*}

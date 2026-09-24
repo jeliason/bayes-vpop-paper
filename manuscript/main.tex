@@ -262,8 +262,8 @@ We model
 \end{equation*}
 where $\mu$ is the vector of population means (centers) on the transformed parameter
 scale, $\omega>0$ contains the marginal between-patient standard deviations
-(also called population widths), and $R$ is a fixed correlation matrix.  The inferred
-population quantity is $\phi=(\mu,\omega)$.  Thus each posterior draw of
+(also called population widths), and $R$ is a fixed correlation matrix.  We infer the
+population parameters $\phi=(\mu,\omega)$.  Thus each posterior draw of
 $\phi$ defines a complete distribution of virtual patients, rather than one
 fixed empirical population.
 
@@ -290,58 +290,25 @@ posterior populations are therefore not pooled when reporting population
 quantiles.  Instead, we calculate each population quantile separately for each
 posterior draw, then summarize uncertainty across those quantile estimates.
 
-\subsection{Eligibility-conditioned patient populations}
-
-Study participants may differ from the population we want to describe because
-only some patients meet the study's eligibility criteria.  For example,
-patients with faster-growing tumors may be more likely to reach diagnosis
-within a specified time window.  To represent this selection, let
-$a(\vartheta)\in[0,1]$ be a fixed estimate of the probability that a candidate
-patient with parameters $\vartheta$ is eligible.  If
-$p(\vartheta\mid\phi)$ describes the population before selection, the
-parameter distribution among eligible patients is
-\begin{equation*}
- p_{\mathrm{elig}}(\vartheta\mid\phi)
- =\frac{a(\vartheta)p(\vartheta\mid\phi)}
- {\int a(v)p(v\mid\phi)\,dv}.
-\end{equation*}
-Multiplying by $a$ gives more weight to patients who are more likely to be
-eligible.  The denominator normalizes these weights so that the resulting
-probability distribution integrates to one.  We use this distribution to
-simulate study participants.  To predict outcomes for the population before
-selection, we instead use $p(\vartheta\mid\phi)$ without eligibility weighting.
-The eligibility function is specified before population inference and held
-fixed during fitting.
-
-If some parameter regions have very low or zero eligibility, the observed
-cohorts provide little or no direct information about patients in those
-regions.  Predictions for the population before selection then depend strongly
-on the assumed population distribution, mechanistic model, and prior.
-Even with a known eligibility rule, different underlying populations may produce
-similar summaries among eligible patients, leaving uncertainty about the
-population before selection.
-
-For each proposed population, we generate $N$ candidate patients and resample
-from them in proportion to their eligibility probabilities.  Candidate
-parameters and weights are updated at every proposal.  Supporting Material,
-Section~\ref{supp-supp:sampling}, gives the cumulative-weight sampling rule.
-
 \subsection{Finite-cohort synthetic likelihood}
 
-We construct the likelihood by repeatedly simulating cohorts from each proposed
-population, analogous to a parametric bootstrap.  The resulting distribution
-of cohort summaries describes how much reported measurements can vary through
-patient sampling alone.  A Gaussian synthetic likelihood approximates this
-distribution for Bayesian inference~\cite{wood2010,price2018}.
+The mechanistic model allows us to simulate cohort summaries, but their joint
+likelihood is not available in a tractable form.  We approximate this likelihood
+by repeatedly simulating cohorts from each proposed population and fitting a
+Gaussian distribution to their summaries~\cite{wood2010,price2018}.  This
+distribution describes variation in the summaries due to patient sampling.
 
 Suppose cohort $k$ contains $n_k$ patients and reports summaries
 $s_k^{\mathrm{obs}}$, such as means, standard deviations, or quantiles.
-For each proposed population $\phi$, we evaluate the mechanistic model or its
-neural approximation (emulator) for the $N$ candidate patients described above.
-From this bank, we sample $B$ replicate cohorts of size $n_k$ with replacement,
-using uniform probabilities or eligibility weights as appropriate.
+For each proposed population $\phi$, we generate $N$ candidate patients from
+$p(\vartheta\mid\phi)$ and evaluate the mechanistic model or its neural
+approximation (emulator).  From this bank, we sample $B$ replicate cohorts of
+size $n_k$ with replacement, using uniform probabilities for unrestricted
+cohorts or eligibility weights as described in the next subsection.
 Here $N$ is the candidate-bank size, $B$ is the number of simulated cohorts,
-and $n_k$ is the observed study size.  Each replicate uses the reported summary
+and $n_k$ is the observed study size.  The observed cohort size $n_k$ determines
+sampling variability; the simulation sizes $N$ and $B$ control the numerical
+approximation.  Each replicate uses the reported summary
 definitions and applies any transformations in the same order as the observed
 data.  If $s_{kb}(\phi)$ is the summary vector for replicate $b$, we calculate
 \begin{equation*}
@@ -368,7 +335,16 @@ where $d_k$ is the number of summaries in cohort $k$ and $I_{d_k}$ is the
 identity matrix.
 
 We assume distinct cohorts are independent given $\phi$ and their specified
-scenarios and eligibility rules.
+scenarios and eligibility rules.  Combining their synthetic likelihoods with
+the population prior gives the approximate posterior
+\begin{equation*}
+ \widetilde p(\phi\mid s^{\mathrm{obs}})
+ \propto p(\phi)\prod_k
+ \mathcal N\!\left\{
+ s_k^{\mathrm{obs}};\widehat m_k(\phi),\widehat V_k(\phi)
+ \right\},
+\end{equation*}
+where $s^{\mathrm{obs}}$ collects the observed summaries across cohorts.
 
 We generate the random numbers used to construct patients and sample cohorts
 once, then reuse them at every proposed population $\phi$.  This use of common
@@ -377,54 +353,78 @@ proposals~\cite{glasserman1992}.  The same random numbers produce different
 patient parameters and outcomes as $\phi$ changes.  At each proposal, variation
 among the simulated cohorts still determines $\widehat V_k$.
 
+\subsection{Eligibility-conditioned patient populations}
+
+Study participants may differ from the population we want to describe because
+only some patients meet the study's eligibility criteria.  Let $E=1$ denote
+eligibility and let $a(\vartheta)$ be a specified eligibility probability,
+held fixed during population inference.  We suppress the cohort index on
+$a$ and $E$ below; each cohort uses its specified eligibility rule.  Then
+\begin{equation*}
+ a(\vartheta)=P(E=1\mid\vartheta),
+ \qquad
+ p(\vartheta\mid\phi,E=1)
+ =\frac{a(\vartheta)p(\vartheta\mid\phi)}
+ {\int a(v)p(v\mid\phi)\,dv}.
+\end{equation*}
+Here $\phi$ parameterizes the population before selection, while the
+conditional distribution describes eligible patients.
+
+At each proposed $\phi$, we generate candidate patients and sample cohort
+members with replacement using probabilities
+\begin{equation*}
+ \vartheta_i(\phi)\sim p(\vartheta\mid\phi),
+ \qquad
+ w_i(\phi)=\frac{a\{\vartheta_i(\phi)\}}
+ {\sum_{j=1}^{N}a\{\vartheta_j(\phi)\}}.
+\end{equation*}
+Although $a$ is fixed, the candidate patients and their weights change with
+$\phi$.  These selected cohorts determine the summary means and covariances
+in the synthetic likelihood, giving the approximate posterior
+\begin{equation*}
+ \widetilde p(\phi\mid s^{\mathrm{obs}},a)
+ \propto p(\phi)\prod_k
+ \mathcal N\!\left\{
+ s_k^{\mathrm{obs}};
+ \widehat m_{k,a}(\phi),\widehat V_{k,a}(\phi)
+ \right\}.
+\end{equation*}
+The subscript $a$ indicates that the moments are calculated from
+eligibility-selected cohorts.  Thus we estimate which population, after selection, could produce the
+observed summaries.  Setting $a\equiv1$ gives uniform cohort sampling and assumes no
+eligibility selection.
+After fitting, we use $p(\vartheta\mid\phi,E=1)$ for eligible-patient quantities
+and $p(\vartheta\mid\phi)$ for quantities in the population before selection.
+Supporting Material, Section~\ref{supp-supp:sampling}, gives the
+cumulative-weight sampling rule.
+
+If some parameter regions have very low or zero eligibility, the observed
+cohorts provide little or no direct information about patients in those
+regions.  Predictions for the population before selection then depend strongly
+on the assumed population distribution, mechanistic model, and prior.
+Even with a known eligibility rule, different underlying populations may produce
+similar summaries among eligible patients, leaving uncertainty about the
+population before selection.
+
 Without eligibility weighting, the patient indices selected for each cohort
 remain fixed.  The resulting likelihood is differentiable except at
 order-statistic ties.  With eligibility weighting, each patient's probability
 of selection changes with $\phi$.  Even with fixed random numbers, these changes
 can switch which patients enter a simulated cohort, causing jumps in the
-likelihood.  We therefore use a gradient-free sampler for eligibility-weighted
+likelihood.  We therefore use a gradient-free sampler for eligibility-adjusted
 fits.
-
-\subsection{Neural emulation of mechanistic outputs}
-
-Population inference requires predictions for many virtual patients at every
-likelihood evaluation.  To reduce the cost of repeatedly solving the
-mechanistic model, we train a neural network, called an emulator, to predict
-its outputs from each patient's (transformed) biological parameters.  The
-outputs are patient measurements at the treatment scenarios and times needed
-for calibration.  Write $y_i=F(\theta_i)$ for the simulator output vector on
-the scales used for emulator training, with $\vartheta_i=h(\theta_i)$ as above.
-
-To generate training data, we run the mechanistic simulator for patient
-parameter sets spanning the region represented by the population prior.
-Inputs and outputs are standardized using training-set means and standard
-deviations.  The trained emulator predicts
-\begin{equation*}
- \widehat y_i=f_{\widehat\eta}(\vartheta_i)\approx F(\theta_i),
-\end{equation*}
-where $f_{\widehat\eta}$ includes input standardization and conversion of
-predictions back to the output scale.  The fitted network weights
-$\widehat\eta$ are held fixed during population inference.
-At each proposed population, we use these predictions for the candidate patients.
-Cohort sampling and summary calculation proceed as described above.
-
-We assess emulator accuracy by comparing its predictions with simulator outputs
-for patients not used in training, on the scales used for analysis.  Where
-computationally feasible, we also recalculate population predictions with the
-mechanistic simulator.  These checks assess approximation error, but the
-likelihood does not explicitly account for emulator uncertainty.  Recalculating
-predictions with the simulator does not correct emulator error in the fitted
-posterior.
 
 \subsection{Posterior inference and prediction}
 
-We sample population parameters using Markov chain Monte Carlo (MCMC),
+The posterior describes uncertainty in the population parameters, which we
+propagate to population quantities and future cohort summaries.  We sample
+population parameters using Markov chain Monte Carlo (MCMC),
 implemented in NumPyro~\cite{phan2019}.  Smooth likelihoods use the
-No-U-Turn Sampler (NUTS)~\cite{hoffman2014}.  Eligibility-weighted fits use
+No-U-Turn Sampler (NUTS)~\cite{hoffman2014}.  Eligibility-adjusted fits use
 an affine-invariant ensemble sampler (AIES)~\cite{goodman2010}, which does not
 require gradients.  We assess sampling quality using effective sample sizes, numerical
 warnings, and agreement between sampling segments or independent runs.
-The synthetic recovery study uses one chain per fit.  For AIES, we compare independent
+For AIES, we compare independent
 ensembles rather than treating interacting walkers as independent chains.
 Supporting Material, Section~\ref{supp-supp:sampling}, gives the sampling and
 diagnostic procedures.
@@ -464,11 +464,46 @@ apply eligibility rules when the target is the eligible population.}
 \label{fig:prediction_workflow}
 \end{figure}
 
+\subsection{Neural emulation of mechanistic outputs}
+
+Population inference requires predictions for many virtual patients at every
+likelihood evaluation.  To reduce the cost of repeatedly solving the
+mechanistic model, we train a neural network, called an emulator, to predict
+its outputs from each patient's (transformed) biological parameters.  The
+outputs are patient measurements at the treatment scenarios and times needed
+for calibration.  Write $y_i=F(\theta_i)$ for the simulator output vector on
+the scales used for emulator training, with $\vartheta_i=h(\theta_i)$ as above.
+
+To generate training data, we run the mechanistic simulator for patient
+parameter sets spanning the region represented by the population prior.
+Inputs and outputs are standardized using training-set means and standard
+deviations.  The trained emulator predicts
+\begin{equation*}
+ \widehat y_i=f_{\widehat\eta}(\vartheta_i)\approx F(\theta_i),
+\end{equation*}
+where $f_{\widehat\eta}$ includes input standardization and conversion of
+predictions back to the output scale.  The fitted network weights
+$\widehat\eta$ are held fixed during population inference.
+At each proposed population, we use these predictions for the candidate patients.
+Cohort sampling and summary calculation proceed as described above.
+
+We assess emulator accuracy by comparing its predictions with simulator outputs
+for patients not used in training, on the scales used for analysis.  Where
+computationally feasible, we also recalculate population predictions with the
+mechanistic simulator.  These checks assess approximation error, but the
+likelihood does not explicitly account for emulator uncertainty.  Recalculating
+predictions with the simulator does not correct emulator error in the fitted
+posterior.
+
 \subsection{Reduced-coordinate inference}
 
-Cohort summaries may constrain only a few combinations of population
-parameters.  We reduce sampling cost by identifying these combinations near
-the prior reference population.  Let $m(q)$ concatenate the model-predicted
+Emulation reduces the cost of each likelihood evaluation.  Reduced-coordinate
+inference is a further computational approximation that lowers the number of
+population coordinates explored by MCMC.  We use it in the PDAC application
+and assess it in a separate benchmark comparison; the primary synthetic fits
+sample all population coordinates.  Cohort summaries may constrain only a few
+combinations of these parameters.  We identify locally influential combinations
+near the prior reference population.  Let $m(q)$ concatenate the model-predicted
 expected values of the summary statistics across cohorts, where
 $q=(z_\mu^{\mathsf T},z_\omega^{\mathsf T})^{\mathsf T}$.
 For population means and log standard deviations separately, we form
@@ -500,89 +535,32 @@ This criterion measures local sensitivity of expected summary values.  It can
 miss parameter directions that change the variances or correlations of the
 cohort summaries without changing their expected values.
 
-For either group of standardized parameters, the columns of $B_g$ are
-orthonormal, so $B_g^{\mathsf T}B_g=I$.  We decompose $z_g$ into its projection
-onto these retained directions and an orthogonal remainder $r_g$, with
-$B_g^{\mathsf T}r_g=0$.  Multiplying by $B_g^{\mathsf T}$ therefore recovers
-the retained coefficients:
-\begin{equation*}
- z_g=B_gc_g+r_g,
- \qquad c_g=B_g^{\mathsf T}z_g,
- \qquad r_g=P_gz_g,
- \qquad P_g=I-B_gB_g^{\mathsf T}.
-\end{equation*}
-The columns of $B_g$ define the retained combinations, $c_g$ contains their
-coefficients, and $r_g$ is the component in the omitted directions.
-Because $B_g$ has orthonormal columns, the standardized prior implies
-\begin{equation*}
- z_g\sim\mathcal N(0,I),
- \qquad c_g\sim\mathcal N(0,I_{k_g}),
- \qquad r_g\sim\mathcal N(0,P_g).
-\end{equation*}
-The retained and omitted components are independent under the prior, as are
-the two parameter groups.  The distribution of $r_g$ is supported only on
-the omitted subspace.  It should be noted that these are prior distributions.  The data update the
-distribution of the retained coefficients during posterior sampling.
-
-During inference, we sample the retained coefficients $c_g$.  For each draw,
-we set $r_g=0$, reconstruct the population parameters from $z_g=B_gc_g$,
-and calculate the model predictions.
-Let $q_{\mathrm{ret}}$ collect these retained components for both groups.
-Using the derivatives $J_g$ evaluated at the prior reference population, we
-approximate the effect of the omitted components by
-\begin{equation*}
- m(q)\approx m(q_{\mathrm{ret}})+\sum_{g\in\{\mu,\omega\}}J_gr_g.
-\end{equation*}
-We keep $J_g$ fixed at the prior reference for every retained draw.  This
-neglects curvature in the omitted directions and changes in their effects as
-the retained coordinates vary.  We also approximate the cohort sampling
-covariance by $V(q_{\mathrm{ret}})$, ignoring its dependence on the omitted
-components.  Under these assumptions, integrating over the omitted components'
-independent, zero-mean prior distributions leaves the
-expected summaries unchanged and adds covariance
+During inference, we sample coefficients $c_g$ in the retained directions and
+evaluate the nonlinear model at $z_g=B_gc_g$.  Let $q_{\mathrm{ret}}$ collect
+these retained components and let $P_g=I-B_gB_g^{\mathsf T}$ project onto the
+omitted directions.  Integrating a local linear approximation over the
+omitted components' prior distributions adds covariance
 \begin{equation*}
  V_{\mathrm{omit}}
- =\operatorname{Cov}\!\left(\sum_{g\in\{\mu,\omega\}}J_gr_g\right)
  =\sum_{g\in\{\mu,\omega\}}J_gP_gJ_g^{\mathsf T}.
 \end{equation*}
-Thus the reduced likelihood uses the cohort sampling covariance evaluated at
-$q_{\mathrm{ret}}$ plus $V_{\mathrm{omit}}$.
-This is a local linear approximation to the effect of omitted parameters.
-Because the omitted population parameters are shared across cohorts, this
-correction can introduce covariance between their summaries.
+The reduced likelihood therefore uses mean $m(q_{\mathrm{ret}})$ and
+covariance $V(q_{\mathrm{ret}})+V_{\mathrm{omit}}$, where
+$V(q_{\mathrm{ret}})$ is the cohort sampling covariance.  Shared omitted
+parameters can induce covariance between summaries from different cohorts.
+This approximation keeps $J_g$ fixed at the prior reference, neglects
+curvature in the omitted directions, and ignores dependence of the cohort
+sampling covariance on omitted coordinates.
 
-For each posterior draw of the retained coefficients, we sample the omitted
-components conditional on the observed summaries and those retained coefficients.
-Let $c$ and $r$ stack the retained and omitted components, respectively, across
-both parameter groups, and define
-\begin{equation*}
- P=\operatorname{blockdiag}(P_\mu,P_\omega),
- \qquad J=\begin{bmatrix}J_\mu&J_\omega\end{bmatrix}.
-\end{equation*}
-Under the local linear approximation, the conditional distribution is
-\begin{equation*}
- r\mid c,s^{\mathrm{obs}}
- \ \dot\sim\
- \mathcal N\!\left(
- PJ^{\mathsf T}S^{-1}d,\;
- P-PJ^{\mathsf T}S^{-1}JP
- \right),
-\end{equation*}
-where $s^{\mathrm{obs}}$ concatenates the observed summaries across cohorts and
-\begin{equation*}
- d=s^{\mathrm{obs}}-m(q_{\mathrm{ret}}),
- \qquad S=V(q_{\mathrm{ret}})+V_{\mathrm{omit}}.
-\end{equation*}
-Here $V(q_{\mathrm{ret}})$ is the cohort sampling covariance at the retained
-draw.  The conditional mean shifts the omitted components toward values that
-explain the discrepancy $d$ between observed and predicted summaries.  The
-conditional covariance reduces their prior uncertainty to the extent that
-the data constrain them.  We combine each omitted draw with its retained
-coefficients to reconstruct the population parameters and use them for
-predictions.  Supporting Material, Section~\ref{supp-app:reduction}, gives
-the derivation.
+For predictions, we draw the omitted components conditional on the observed
+summaries and each retained posterior draw, then reconstruct the full
+population parameters.  This conditional reconstruction shifts the omitted
+components toward values supported by the data and reduces their uncertainty
+under the same local approximation.  Supporting Material,
+Section~\ref{supp-app:reduction}, gives the projection algebra, induced priors,
+and conditional Gaussian reconstruction formula.
 
-For eligibility-weighted fits, we calculate derivatives while holding fixed
+For eligibility-adjusted fits, we calculate derivatives while holding fixed
 which candidate patients enter each simulated cohort at the prior reference
 population.  This smooth approximation defines the reduced coordinates and
 covariance correction and initializes the ensemble walkers.  During posterior
@@ -591,12 +569,13 @@ the gradient-free sampler.  We assess the
 reduced-coordinate approximation by comparing its posterior estimates with
 those from inference using all population parameters in one benchmark dataset
 without eligibility restrictions.  We have not performed this comparison for
-eligibility-weighted fits.
+eligibility-adjusted fits.
 
 \subsection{Synthetic benchmark and prediction targets}
 
-We used the Kirschner--Panetta tumor--immune model~\cite{kirschner1998} to
-simulate patient cohorts with known generating populations.  The model describes
+We evaluated the statistical and computational components by simulating cohorts
+from known populations in the Kirschner--Panetta tumor--immune
+model~\cite{kirschner1998}.  The model describes
 tumor cells, activated effector cells, and interleukin-2, with
 \ResultParametersText{} biological parameters varying between patients.
 Experiments used untreated, adoptive-cell therapy, and adoptive-cell plus IL-2
@@ -635,8 +614,9 @@ treatment day-\ResultLateDay{} tumor burden, and the probability that combinatio
 reduced day-\ResultLateDay{} tumor burden by at least $\ResultBenefitThreshold$ $\log_{10}$ units relative to
 adoptive-cell treatment in the same patient.  The first three quantities are
 calculated on the transformed scale.  The fourth is a probability obtained by
-simulating both treatments for the same patient parameter set.  We call this
-paired comparison incremental benefit.  All treatment
+simulating both treatments for the same patient parameter set.  We call the
+probability of meeting this paired treatment-benefit threshold the
+incremental-benefit probability (abbreviated as incremental benefit below).  All treatment
 scenarios appear in calibration, so withholding these quantities tests
 prediction of uncalibrated features, not extrapolation to an unseen treatment.
 
@@ -644,7 +624,7 @@ Fitting used a neural emulator, with architecture and training details in
 Supporting Material, Section~\ref{supp-supp:emulator}.  Population quantities
 in the recovery study and selection-method comparison were evaluated by
 numerical integration of the original ordinary differential equation (ODE)
-model.  We call these exact-ODE predictions to distinguish them from emulator
+model.  We call these ODE-based predictions to distinguish them from emulator
 predictions.
 
 \subsection{Synthetic recovery study}
@@ -661,8 +641,8 @@ immune-killing coefficients,
 generating \ResultPerturbedCountText{} datasets at $n=\ResultPerturbedCohort$, while keeping
 the model family and fitting prior unchanged.
 
-We compared posterior estimates of the withheld quantities with their known
-generating values using bias and root mean squared error (RMSE).  We assessed
+Each recovery fit used one MCMC chain.  We compared posterior estimates of
+the withheld quantities with their known generating values using bias and root mean squared error (RMSE).  We assessed
 interval width and coverage (how often intervals contained the known value),
 and reduction in uncertainty about population parameters.  Predictions were
 evaluated with the original ODE model.  The population settings, sampling
@@ -675,7 +655,7 @@ We compared Bayesian predictions with adaptations of established methods that
 select or weight virtual patients to match observed summaries~\cite{allen2016,rieger2018}.
 The equal-weight method selected a subset of distinct patients from a fixed
 candidate pool, with each selected patient contributing equally to the fitted
-population.  The weighted method allowed repeated selection of the same
+population.  The prevalence-weighted method allowed repeated selection of the same
 patient, with each patient's population weight determined by its fraction of
 the selected entries.  Both methods chose patients to match the same observed
 calibration summaries as the Bayesian method, using the
@@ -703,13 +683,12 @@ accounting for eligibility and once treating the patients as an unrestricted
 sample.  Using a known rule isolates the effect of selection from error in
 estimating eligibility probabilities.
 
-We assessed the same withheld quantities for both eligible patients and the
-population before selection.  The adjusted fit generated eligibility-weighted
-patients for the first target and unweighted patients for the second.  The
-unadjusted fit used its fitted patient distribution directly for both targets,
-because it did not distinguish study participants from the underlying
-population.  Predictions used
-the emulator and were compared with reference values from the ODE model.
+We evaluated the withheld quantities for eligible patients and for the
+population before selection.  The eligibility-adjusted fit supplied separate
+predictions for these two populations, as described in the eligibility
+methods above.  The unadjusted fit used its fitted patient distribution for
+both targets.  Predictions used the emulator and were compared with
+population-specific reference values from the ODE model.
 We assessed agreement across independent sampling runs and retained all
 datasets, including fits with diagnostic warnings.  The eligibility rule,
 fitting settings, and stability checks are in Supporting Material,
@@ -758,69 +737,6 @@ trajectories.  The emulator's held-out standardized RMSE ranged from \ResultEmul
 ranged from \ResultEmulatorTailMin{} to \ResultEmulatorTailMax{}.  At the reference and perturbed population truths,
 the largest absolute error among the \ResultSummaries{} population calibration summaries was
 \ResultEmulatorSummaryError{} on the $\log_{10}(1+x)$ analysis scale.
-
-\subsection{Bayesian inference and direct VPop selection recovered different features}
-
-We compared Bayesian inference with equal-weight selection and prevalence
-weighting using the same reference-population datasets and calibration
-summaries.  All methods were evaluated against the known synthetic truth for
-population quantities not used as calibration targets.
-The Bayesian posterior mean had lower RMSE than both selection methods for
-three distributional quantities, whereas selection performed better for
-incremental benefit (Table~\ref{tab:vpop_rmse};
-Fig.~\ref{fig:vpop}).  The Bayesian estimate had the smaller absolute error in
-\ResultBayesWinsMedian{} of \ResultReferenceSmallCount{} datasets for untreated median, \ResultBayesWinsIQR{} of \ResultReferenceSmallCount{} for untreated IQR, \ResultBayesWinsUpper{} of \ResultReferenceSmallCount{} for
-combination q90, and \ResultBayesWinsBenefit{} of \ResultReferenceSmallCount{} for incremental benefit.  This comparison
-therefore did not support uniform superiority of either point estimator.
-
-\begin{table}[ht]
-\centering
-\caption{RMSE for held-out population summaries across \ResultReferenceSmallCount{} reference-truth datasets with cohort size $n=\ResultReferenceSmallCohort$.
-Tumor-burden quantities use $\log_{10}(1+T)$.  Incremental benefit is a probability.}
-\label{tab:vpop_rmse}
-\begin{tabular}{lrrr}
-\toprule
-Quantity & Finite-cohort Bayes & Equal-weight VPop & Weighted VPop \\
-\midrule
-Untreated median & \ResultReferenceSmallMedianRMSE & \ResultEqualMedianRMSE & \ResultWeightedMedianRMSE \\
-Untreated IQR & \ResultReferenceSmallIQRRMSE & \ResultEqualIQRRMSE & \ResultWeightedIQRRMSE \\
-Combination q90 & \ResultReferenceSmallUpperRMSE & \ResultEqualUpperRMSE & \ResultWeightedUpperRMSE \\
-Incremental benefit & \ResultReferenceSmallBenefitRMSE & \ResultEqualBenefitRMSE & \ResultWeightedBenefitRMSE \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.98\linewidth]{small_model_vpop_comparison_n10.png}
-\caption{Point-estimate errors for finite-cohort Bayesian inference,
-equal-weight selection, and prevalence-weighted selection.  Each dot is one of
-\ResultReferenceSmallCount{} independently generated $n=\ResultReferenceSmallCohort$ calibration datasets.  Zero denotes the true
-population quantity.  The first three panels use $\log_{10}(1+T)$ units.
-The fourth uses probability units.}
-\label{fig:vpop}
-\end{figure}
-
-The retained equal-weight populations matched the emulator calibration
-summaries with mean RMSE \ResultSelectionEmulatedCalibration{}, but exact ODE recalculation increased mean RMSE
-to \ResultSelectionExactCalibration{}.  Repeating the entire selection using exact outputs in the objective
-reduced exact calibration RMSE to \ResultExactSelectionCalibration{} without materially improving held-out
-recovery: RMSE for the four quantities became \ResultExactMedianRMSE{}, \ResultExactIQRRMSE{}, \ResultExactUpperRMSE{}, and
-\ResultExactBenefitRMSE{}.  Close calibration therefore did not guarantee recovery of uncalibrated
-distributional features.  Exact-output selection did not remove the observed
-point-estimate differences.  This check does not assess emulator error in the
-Bayesian posterior.
-
-Prevalence weighting also changed little.  RMSE for weighted and equal-weight estimates
-differed by at most \ResultWeightRMSEDifference{}.  Weighted populations had mean effective size
-\ResultEffectiveMean{} (minimum \ResultEffectiveMin{}), and the largest weight never exceeded \ResultLargestWeight{}.  The \ResultOptimizerStartsText{}
-optimizer starts selected substantially different patients (mean pairwise
-Jaccard overlap \ResultJaccard{}), although mean between-start ranges of the four
-quantities were only \ResultStartRangeMin{}--\ResultStartRangeMax{}.  The selection method was consequently a
-stable estimator of the evaluated quantities despite nonunique patient membership.  Its
-main distinction from the Bayesian method remained its population
-representation and uncertainty output: it returned one selected empirical
-population rather than a posterior over population distributions.
 
 \subsection{Population quantities were recovered more precisely as cohort size increased}
 
@@ -891,9 +807,72 @@ finite-cohort centering term materially changed inference in this benchmark.
 We retained it as a supplemental sensitivity check rather than a main method
 comparison.
 
+\subsection{Bayesian inference and direct VPop selection recovered different features}
+
+We compared Bayesian inference with equal-weight selection and prevalence
+weighting using the same reference-population datasets and calibration
+summaries.  All methods were evaluated against the known synthetic truth for
+population quantities not used as calibration targets.
+The Bayesian posterior mean had lower RMSE than both selection methods for
+three distributional quantities, whereas selection performed better for
+incremental benefit (Table~\ref{tab:vpop_rmse};
+Fig.~\ref{fig:vpop}).  The Bayesian estimate had the smaller absolute error in
+\ResultBayesWinsMedian{} of \ResultReferenceSmallCount{} datasets for untreated median, \ResultBayesWinsIQR{} of \ResultReferenceSmallCount{} for untreated IQR, \ResultBayesWinsUpper{} of \ResultReferenceSmallCount{} for
+combination q90, and \ResultBayesWinsBenefit{} of \ResultReferenceSmallCount{} for incremental benefit.  This comparison
+therefore did not support uniform superiority of either point estimator.
+
+\begin{table}[ht]
+\centering
+\caption{RMSE for held-out population summaries across \ResultReferenceSmallCount{} reference-truth datasets with cohort size $n=\ResultReferenceSmallCohort$.
+Tumor-burden quantities use $\log_{10}(1+T)$.  Incremental benefit is a probability.}
+\label{tab:vpop_rmse}
+\begin{tabular}{lrrr}
+\toprule
+Quantity & Finite-cohort Bayes & Equal-weight VPop & Weighted VPop \\
+\midrule
+Untreated median & \ResultReferenceSmallMedianRMSE & \ResultEqualMedianRMSE & \ResultWeightedMedianRMSE \\
+Untreated IQR & \ResultReferenceSmallIQRRMSE & \ResultEqualIQRRMSE & \ResultWeightedIQRRMSE \\
+Combination q90 & \ResultReferenceSmallUpperRMSE & \ResultEqualUpperRMSE & \ResultWeightedUpperRMSE \\
+Incremental benefit & \ResultReferenceSmallBenefitRMSE & \ResultEqualBenefitRMSE & \ResultWeightedBenefitRMSE \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\linewidth]{small_model_vpop_comparison_n10.png}
+\caption{Point-estimate errors for finite-cohort Bayesian inference,
+equal-weight selection, and prevalence-weighted selection.  Each dot is one of
+\ResultReferenceSmallCount{} independently generated $n=\ResultReferenceSmallCohort$ calibration datasets.  Zero denotes the true
+population quantity.  The first three panels use $\log_{10}(1+T)$ units.
+The fourth uses probability units.}
+\label{fig:vpop}
+\end{figure}
+
+The retained equal-weight populations matched the emulator calibration
+summaries with mean RMSE \ResultSelectionEmulatedCalibration{}, but ODE recalculation increased mean RMSE
+to \ResultSelectionExactCalibration{}.  Repeating the entire selection using ODE outputs in the objective
+reduced ODE-based calibration RMSE to \ResultExactSelectionCalibration{} without materially improving held-out
+recovery: RMSE for the four quantities became \ResultExactMedianRMSE{}, \ResultExactIQRRMSE{}, \ResultExactUpperRMSE{}, and
+\ResultExactBenefitRMSE{}.  Close calibration therefore did not guarantee recovery of uncalibrated
+distributional features.  ODE-based selection did not remove the observed
+point-estimate differences.  This check does not assess emulator error in the
+Bayesian posterior.
+
+Prevalence weighting also changed little.  RMSE for prevalence-weighted and equal-weight estimates
+differed by at most \ResultWeightRMSEDifference{}.  Prevalence-weighted populations had mean effective size
+\ResultEffectiveMean{} (minimum \ResultEffectiveMin{}), and the largest weight never exceeded \ResultLargestWeight{}.  The \ResultOptimizerStartsText{}
+optimizer starts selected substantially different patients (mean pairwise
+Jaccard overlap \ResultJaccard{}), although mean between-start ranges of the four
+quantities were only \ResultStartRangeMin{}--\ResultStartRangeMax{}.  The selection method was consequently a
+stable estimator of the evaluated quantities despite nonunique patient membership.  Its
+main distinction from the Bayesian method remained its population
+representation and uncertainty output: it returned one selected empirical
+population rather than a posterior over population distributions.
+
 \subsection{Accounting for eligibility improved inference for the broader population}
 
-Weighted and unweighted fits recovered the selected-cohort quantities similarly,
+Eligibility-adjusted and unadjusted fits recovered the selected-cohort quantities similarly,
 but differed substantially when interpreted as estimates of the unselected
 population (Table~\ref{tab:eligibility}).  Conditioning reduced pre-selection prediction RMSE for
 every quantity.  Ignoring selection produced nominal \ResultInterval\% interval
@@ -908,15 +887,15 @@ could conceal a distorted estimate of the underlying population.
 
 \begin{table}[ht]
 \centering
-\caption{Eligibility study across \ResultEligDatasets{} datasets.  W denotes
-eligibility-weighted inference and U denotes unweighted inference.  Coverage is the
+\caption{Eligibility study across \ResultEligDatasets{} datasets.  A denotes
+eligibility-adjusted inference and U denotes unadjusted inference.  Coverage is the
 fraction of nominal \ResultInterval\% intervals containing the truth.
 Tumor-burden quantities use the analysis scale.  Benefit is a probability.}
 \label{tab:eligibility}
 \begin{tabular}{lrrrr}
 \toprule
  & \multicolumn{2}{c}{RMSE} & \multicolumn{2}{c}{Coverage} \\
-Quantity & W & U & W & U \\
+Quantity & A & U & A & U \\
 \midrule
 \multicolumn{5}{l}{Selected-cohort recovery} \\
 Untreated median & \ResultEligWeightedSelectedMedianRMSE & \ResultEligUnweightedSelectedMedianRMSE & \ResultEligWeightedSelectedMedianCoverage & \ResultEligUnweightedSelectedMedianCoverage \\
@@ -940,8 +919,8 @@ posterior SD, respectively, with \ResultEligHalfPredictionDraws{} evaluated draw
 per half per ensemble.  Residual diagnostic flags remained:
 \ResultEligRhatFlagged{} of \ResultEligFits{} fits exceeded the ensemble-summary
 $\widehat R$ threshold of \ResultEligRhatThreshold{} (maxima
-\ResultEligWeightedMaxRhat{} weighted and \ResultEligUnweightedMaxRhat{}
-unweighted).  There were \ResultEligUnreliableTau{} unreliable autocorrelation estimates.
+\ResultEligWeightedMaxRhat{} adjusted and \ResultEligUnweightedMaxRhat{}
+unadjusted).  There were \ResultEligUnreliableTau{} unreliable autocorrelation estimates.
 These checks support the reported contrast, not complete posterior exploration.
 Interval comparisons also include prediction Monte Carlo noise.
 
@@ -1045,6 +1024,34 @@ that distribution (Fig.~\ref{fig:prediction_workflow}).  A population median
 can be estimated precisely even when individual outcomes vary widely, while
 a narrow fitted patient distribution can still have an uncertain location.
 
+The benchmark deliberately included means, standard deviations, medians,
+quantiles, and interquartile ranges.  Simulating the reported cohort sizes
+provides one common likelihood construction for all of them and preserves
+covariance among summaries reported from the same cohort.  In this construction,
+cohort size determines the sampling variation represented in the likelihood,
+so a summary from a small study need not constrain the population as strongly
+as the same summary from a larger study under comparable conditions.
+Using the joint covariance also accounts for dependence among statistics
+calculated from the same patients instead of treating them as independent
+pieces of evidence (Fig.~\ref{fig:inference_workflow}B).
+In the computational check,
+replacing the finite-cohort likelihood center with the corresponding population
+statistic had little effect, particularly at $n=\ResultReferenceMiddleCohort$.
+The formulation nevertheless removes the need to
+assume in advance that a reported nonlinear statistic is centered on its
+population analogue, and it provides its sampling covariance as part of the
+same calculation, even where the centering correction is small.
+
+The results also separate useful prediction from parameter identification.
+Several population means and most between-patient standard deviations remained close to
+their priors, while the four withheld quantities were recovered increasingly
+well with larger cohorts.  Aggregate evidence can identify combinations of
+mechanistic parameters that determine a prediction without identifying every
+parameter separately.  Reporting prior-to-posterior contraction alongside
+uncertainty in these quantities makes that distinction explicit and discourages
+interpreting an arbitrary fitted parameter vector as uniquely supported by the
+data.
+
 The comparison with adaptations of established virtual-population methods
 illustrates how fitting choices affect point estimates in the benchmark.
 Bayesian inference gave lower RMSE for
@@ -1053,9 +1060,9 @@ selection gave lower RMSE for incremental benefit.  These results show that
 the choice of fitting procedure can affect predictions even when methods use
 the same calibration evidence.  They also argue for evaluating quantities
 relevant to the intended application rather than judging a fitted population
-only by its agreement with calibration targets.  The exact-output selection
+only by its agreement with calibration targets.  The ODE-based selection
 check preserved the observed differences, while the similar results from
-equal-weight and weighted selection suggest that allowing patient weights had
+equal-weight and prevalence-weighted selection suggest that allowing patient weights had
 little effect in this benchmark.
 
 The Bayesian method additionally represents uncertainty about the population
@@ -1112,24 +1119,6 @@ vectors.  The inferred distribution supplies new parameter combinations
 directly.  Their plausibility depends on the specified population family and
 mechanistic model, and generating more patients adds no new clinical evidence.
 
-The benchmark deliberately included means, standard deviations, medians,
-quantiles, and interquartile ranges.  Simulating the reported cohort sizes
-provides one common likelihood construction for all of them and preserves
-covariance among summaries reported from the same cohort.  In this construction,
-cohort size determines the sampling variation represented in the likelihood,
-so a summary from a small study need not constrain the population as strongly
-as the same summary from a larger study under comparable conditions.
-Using the joint covariance also accounts for dependence among statistics
-calculated from the same patients instead of treating them as independent
-pieces of evidence (Fig.~\ref{fig:inference_workflow}B).
-In the computational check,
-replacing the finite-cohort likelihood center with the corresponding population
-statistic had little effect, particularly at $n=\ResultReferenceMiddleCohort$.
-The formulation nevertheless removes the need to
-assume in advance that a reported nonlinear statistic is centered on its
-population analogue, and it provides its sampling covariance as part of the
-same calculation, even where the centering correction is small.
-
 Eligibility conditioning makes the relationship between study participants and
 the population of interest explicit within the same inferential framework.
 In the replicated experiment, accounting for eligibility improved predictions
@@ -1137,16 +1126,6 @@ before selection even though adjusted and unadjusted fits described eligible
 patients similarly well.  This illustrates why the sampling model should
 reflect how patients entered the study.  Its usefulness depends on the accuracy
 of the specified eligibility model.
-
-The results also separate useful prediction from parameter identification.
-Several population means and most between-patient standard deviations remained close to
-their priors, while the four withheld quantities were recovered increasingly
-well with larger cohorts.  Aggregate evidence can identify combinations of
-mechanistic parameters that determine a prediction without identifying every
-parameter separately.  Reporting prior-to-posterior contraction alongside
-uncertainty in these quantities makes that distinction explicit and discourages
-interpreting an arbitrary fitted parameter vector as uniquely supported by the
-data.
 
 Neural emulation and dimension reduction address different computational
 costs.  The emulator replaces repeated mechanistic solves with less expensive
