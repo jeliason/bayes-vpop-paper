@@ -30,6 +30,55 @@ class RebuildTests(unittest.TestCase):
             self.assertLess(stages.index(by_name[f'slim-{i}']), stages.index(by_name[f'long-{i}']))
         self.assertEqual(stages[-1]['name'], 'bundle')
 
+    def test_independent_ensemble_selection(self):
+        with tempfile.TemporaryDirectory() as folder:
+            config = self.config(Path(folder))
+            short = list(build.ensemble_stages(config, 'short-2'))
+            long = list(build.ensemble_stages(config, 'long-2'))
+        self.assertEqual([s['name'] for s, verify in short if not verify], ['short-2', 'slim-2'])
+        self.assertEqual([s['name'] for s, verify in long if not verify], ['long-2'])
+        self.assertEqual([s['name'] for s, verify in long][-3:], ['short-2', 'slim-2', 'long-2'])
+        self.assertTrue(all(verify for s, verify in long[:-1]))
+        self.assertIn('random-numbers', [s['name'] for s, verify in short if verify])
+
+    def test_ensemble_refuses_missing_prerequisite_without_writes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder)
+            config = self.config(work)
+            config['workspace_sources'] = {}
+            config['roots'].update({'bayes-vpop': folder, 'qsp-hpc-tools': folder})
+            site = build.hashlib.sha256(str(work).encode()).hexdigest()[:12]
+            (work / 'build').mkdir()
+            envs = [work / f'build/{prefix}-{site}.json' for prefix in
+                    ('environment', 'preparation-environment')]
+            for path in envs:
+                path.write_text('{}')
+            times = [path.stat().st_mtime_ns for path in envs]
+            prerequisite = dict(name='random-numbers', inputs=[], outputs=['draws.npz'])
+            with patch.object(build, 'validate_sources'), \
+                 patch.object(build, 'ensemble_stages', return_value=[(prerequisite, True)]), \
+                 patch.object(build.subprocess, 'check_output', return_value='{}'), \
+                 patch.object(build.subprocess, 'run') as execute:
+                with self.assertRaisesRegex(FileNotFoundError, 'Missing prerequisite'):
+                    build.run(config, None, ensemble='short-1')
+                execute.assert_not_called()
+            self.assertEqual(times, [path.stat().st_mtime_ns for path in envs])
+
+    def test_duplicate_ensemble_is_locked(self):
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder)
+            (work / 'build').mkdir()
+            config = self.config(work)
+            with (work / 'build/ensemble-2.lock').open('a') as lock:
+                build.fcntl.flock(lock, build.fcntl.LOCK_EX | build.fcntl.LOCK_NB)
+                with patch.object(build, 'run') as run:
+                    with self.assertRaisesRegex(RuntimeError, 'already running'):
+                        build.run_ensemble(config, 'long-2')
+                    run.assert_not_called()
+            with patch.object(build, 'run') as run:
+                build.run_ensemble(config, 'short-2')
+                run.assert_called_once_with(config, None, ensemble='short-2')
+
     def test_bundle_refuses_missing_build_receipts(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(build, 'validate_sources'):
             config = self.config(Path(folder))
@@ -55,10 +104,10 @@ class RebuildTests(unittest.TestCase):
             work.mkdir()
             output = work / 'reduced.parquet'
             output.write_bytes(b'complete simulation output')
-            stage = dict(name='reduce-bounds', command=['reduce'], outputs=['reduced.parquet'], inputs=[])
+            stage = dict(name='eligibility-data', command=['prepare'], outputs=['reduced.parquet'], inputs=[])
             config = dict(work=str(work), roots={}, sources={})
             build.write(work / 'build/config.json', config)
-            build.write(work / 'build/reduce-bounds.json', dict(stage=stage, inputs={}, outputs={'reduced.parquet': build.digest(output)}))
+            build.write(work / 'build/eligibility-data.json', dict(stage=stage, inputs={}, outputs={'reduced.parquet': build.digest(output)}))
             with patch.object(build, 'stages', return_value=iter([stage])):
                 build.handoff(config)
             destination = Path(folder) / 'delta'
@@ -70,6 +119,18 @@ class RebuildTests(unittest.TestCase):
             (destination / 'reduced.parquet').write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError, 'Changed upstream output'):
                 build.validate_imported(adopted, stage)
+
+    def test_handoff_requires_training_data(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(build, 'validate_sources'):
+            config = self.config(Path(folder))
+            stages = [dict(name=name, outputs=[], inputs=[]) for name in
+                      ('reduce-bounds', 'training-data', 'eligibility-data')]
+            build.write(Path(folder) / 'build/reduce-bounds.json',
+                        dict(stage=stages[0], inputs={}, outputs={}))
+            with patch.object(build, 'stages', return_value=iter(stages)):
+                with self.assertRaises(FileNotFoundError):
+                    build.handoff(config)
+            self.assertFalse((Path(folder) / 'handoff.json').exists())
 
     def test_missing_simulation_receipt_stops_rebuild(self):
         with tempfile.TemporaryDirectory() as folder:

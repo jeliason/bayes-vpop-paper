@@ -93,9 +93,12 @@ Inspect all three smoke job logs and status counts before launching full arrays:
 
 ```sh
 $PY ../pdac-paper/scripts/bayes_simulations.py --work /ABS/NEW_RUN --submit
-$PY -m tools.rebuild_pdac run --work /ABS/NEW_RUN --until reduce-bounds
+$PY -m tools.rebuild_pdac run --work /ABS/NEW_RUN --until eligibility-data
 $PY -m tools.rebuild_pdac handoff --work /ABS/NEW_RUN
 ```
+
+Run reduction and data assembly in a CPU allocation; `eligibility-data` completes
+both training archives before sealing the handoff.
 
 The run stops until all simulation tasks have receipts and unchanged outputs.
 Reducers require complete pools. Solver failures remain distinct from eligibility
@@ -110,7 +113,8 @@ inspect a failed stage before moving its partial outputs aside and retrying.
 Copy the sealed workspace and the exact source snapshot to Delta. `handoff.json`
 hashes the transfer; adoption verifies every file, source and CPU-stage receipt.
 Raw simulator trajectories can stay on Rockfish: their checksums remain in the
-CPU receipts. The workspace includes the reduced tables and both parameter pools.
+CPU receipts. The workspace includes the reduced tables, both parameter pools, and the prepared
+emulator and eligibility training archives.
 
 From the source snapshot's `bayes-vpop-paper` directory on Delta:
 
@@ -121,9 +125,17 @@ $PY -m tools.rebuild_pdac adopt --work /ABS/DELTA_RUN \
   --source-root "$BAYES_SOURCE_ROOT" --prep-python "$BAYES_PREP_PYTHON"
 ```
 
+The GPU launcher requires the completed `eligibility-data` receipt; the runner
+verifies its outputs before training. Older handoffs that stop at `reduce-bounds`
+need a CPU job through `eligibility-data` on Delta first.
+
 Use a GPU allocation to run through successive stages, with `--until emulator`,
-`--until eligibility`, `--until reduction`, then each short/long ensemble stage
-listed by `plan`. Split these across jobs to respect the wall-time limit.
+`--until eligibility`, `--until reduction`, then `--until random-numbers`. Submit short and long ensembles independently
+using `run --ensemble short-0` (indices 0–3), then `run --ensemble long-0`
+after reviewing the short fits. The [GPU launcher](hpc/README.md#independent-ensembles)
+supports Slurm arrays. Shared prerequisites are verified without being rerun;
+only the selected ensemble writes outputs. Do not overlap these jobs with a
+sequential `--until` run in the same workspace.
 `JAX_PLATFORMS=cuda` requires GPU execution. The runner clears inherited `VPOP_*`
 settings and explicitly fixes each ensemble's settings. Postprocessing can use a
 CPU allocation. Finally:

@@ -1,5 +1,6 @@
 """Rebuild PDAC artifacts in a new workspace, with resumable, hashed stages."""
 import argparse
+import fcntl
 import hashlib
 import importlib.metadata
 import json
@@ -156,7 +157,33 @@ def init(args):
     print(f'Created {work}; run plan to see every stage and the simulation barrier.')
 
 
-def run(config, until):
+def ensemble_stages(config, ensemble):
+    """Verify shared preparation; execute only one ensemble's outputs."""
+    phase, chain = ensemble.split('-')
+    shared = True
+    for stage in stages(config):
+        name = stage['name']
+        if shared:
+            yield stage, True
+            shared = name != 'random-numbers'
+        elif name in (f'short-{chain}', f'slim-{chain}'):
+            yield stage, phase == 'long'
+        elif name == f'long-{chain}' and phase == 'long':
+            yield stage, False
+
+
+def run_ensemble(config, ensemble):
+    # Short and long phases of the same ensemble must never overlap.
+    lock = Path(config['work']) / f"build/ensemble-{ensemble.split('-')[1]}.lock"
+    with lock.open('a') as stream:
+        try:
+            fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError(f'Ensemble already running: {ensemble}') from None
+        run(config, None, ensemble=ensemble)
+
+
+def run(config, until, ensemble=None):
     validate_sources(config)
     work = Path(config['work'])
     for name, value in config['workspace_sources'].items():
@@ -172,21 +199,29 @@ def run(config, until):
     env = {k: v for k, v in os.environ.items() if not k.startswith('VPOP_')}
     env.update(PYTHONPATH=os.pathsep.join([str(work), str(Path(config['roots']['bayes-vpop']) / 'src'),
                str(Path(config['roots']['qsp-codegen']) / 'src'), config['roots']['qsp-hpc-tools']]),
-               SLURM_ARRAY_TASK_ID='0', OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1')
+               SLURM_ARRAY_TASK_ID='0', OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+               PYTHONUNBUFFERED='1')
     environment = subprocess.check_output([config['python'], '-c',
         'import importlib.metadata,json,platform; print(json.dumps({"python":platform.python_version(),"packages":sorted((d.metadata["Name"],d.version) for d in importlib.metadata.distributions())},sort_keys=True))'], text=True)
     site = hashlib.sha256(str(work).encode()).hexdigest()[:12]
     environment_path = work / f'build/environment-{site}.json'
     if environment_path.exists() and environment_path.read_text() != environment:
         raise ValueError('Analysis environment changed; start a new workspace')
-    environment_path.write_text(environment)
+    if ensemble and not environment_path.exists():
+        raise ValueError('Complete shared preparation before submitting ensembles')
+    if not environment_path.exists():
+        environment_path.write_text(environment)
     prep_environment = subprocess.check_output([config['prep_python'], '-c',
         'import importlib.metadata,json,platform; print(json.dumps({"python":platform.python_version(),"packages":sorted((d.metadata["Name"],d.version,(d.read_text("direct_url.json") or "")) for d in importlib.metadata.distributions())},sort_keys=True))'], text=True)
     prep_path = work / f'build/preparation-environment-{site}.json'
     if prep_path.exists() and prep_path.read_text() != prep_environment:
         raise ValueError('Preparation environment changed; start a new workspace')
-    prep_path.write_text(prep_environment)
-    for stage in stages(config):
+    if ensemble and not prep_path.exists():
+        raise ValueError('Complete shared preparation before submitting ensembles')
+    if not prep_path.exists():
+        prep_path.write_text(prep_environment)
+    selected = ensemble_stages(config, ensemble) if ensemble else ((s, False) for s in stages(config))
+    for stage, verify_only in selected:
         name = stage['name']; receipt = work / f'build/{name}.json'
         if name in config.get('imported', {}):
             validate_imported(config, stage)
@@ -216,6 +251,8 @@ def run(config, until):
                     raise ValueError(f'{name}: missing/changed output {p}')
             print(f'{name}: current', flush=True)
         else:
+            if verify_only:
+                raise FileNotFoundError(f'Missing prerequisite receipt: {name}')
             if any((work / p).exists() for p in stage['outputs']):
                 raise FileExistsError(f'{name}: unrecorded/partial output; inspect it and use a new workspace')
             print(f'{name}: running', flush=True)
@@ -303,7 +340,7 @@ def handoff(config):
             raise ValueError(f"Stale CPU inputs: {stage['name']}")
         imported[stage['name']] = digest(path)
         validate_imported({**config, 'imported': imported}, stage)
-        if stage['name'] == 'reduce-bounds':
+        if stage['name'] == 'eligibility-data':
             break
     files = [p for p in work.rglob('*') if p.is_file() and '__pycache__' not in p.parts
              and p.name != 'handoff.json']
@@ -372,7 +409,11 @@ def main():
     ap.add_argument('--pool-root', type=Path, default=Path(os.environ['BAYES_POOL_ROOT']) if os.environ.get('BAYES_POOL_ROOT') else None)
     ap.add_argument('--source-root', type=Path, default=Path(os.environ.get('BAYES_SOURCE_ROOT', ROOT.parent)))
     ap.add_argument('--until')
+    ap.add_argument('--ensemble', choices=[f'{phase}-{i}' for phase in ('short', 'long') for i in range(4)],
+                    help='Run only this ensemble after verifying completed prerequisites')
     args = ap.parse_args()
+    if args.ensemble and (args.action != 'run' or args.until):
+        ap.error('--ensemble requires run and cannot be combined with --until')
     if args.action == 'snapshot':
         snapshot(args)
         return
@@ -397,6 +438,8 @@ def main():
     if args.action == 'plan':
         for stage in stages(config):
             print(stage['name'] + ': ' + (shlex.join(stage['command']) if stage['command'] else 'QSP cluster; build/simulate.sh'))
+    elif args.ensemble:
+        run_ensemble(config, args.ensemble)
     else:
         run(config, args.until)
 

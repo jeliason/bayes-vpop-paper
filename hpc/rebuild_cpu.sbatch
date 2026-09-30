@@ -10,8 +10,8 @@ if [[ -n "${QSP_MODULES:-}" ]]; then
     module load "${modules[@]}"
 fi
 WORK=${1:?Usage: sbatch rebuild_cpu.sbatch WORK UNTIL_STAGE}
-UNTIL=${2:?Specify simulator-build or reduce-bounds}
+UNTIL=${2:?Specify simulator-build, eligibility-data, or a CPU postprocessing stage}
 PYTHON=${BAYES_VPOP_PYTHON:-${SLURM_SUBMIT_DIR:-$PWD}/.venv/bin/python}
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export JAX_PLATFORMS=cpu OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 cd "$WORK"
 "$PYTHON" -u -m tools.rebuild_pdac run --work "$PWD" --until "$UNTIL"
