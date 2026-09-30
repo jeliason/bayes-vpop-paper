@@ -84,6 +84,23 @@ transformed as $\log_{10}(1+x)$ before cohort summaries were calculated.
 We refer to this transformed scale as the analysis scale.  Throughout the
 benchmark, combination treatment means adoptive-cell therapy plus IL-2.
 
+\subsection{Prior-predictive check}
+\label{supp:prior-predictive}
+
+We simulated \ResultPriorPopulations{} populations with
+\ResultPriorPatients{} patients each, using the same patients under the
+untreated, adoptive-cell therapy, and adoptive-cell therapy plus IL-2
+scenarios.  All simulations completed without solver failures.  Within each
+scenario, we pooled patients across populations, so each fraction used all
+$\ResultPriorPopulations{}\times\ResultPriorPatients{}$ simulated patients
+as its denominator.  At day \ResultLateDay{}, the fractions with fewer than
+\ResultExtinctionThreshold{} tumor cell were
+\ResultPriorUntreatedExtinction{}, \ResultPriorAdoptiveExtinction{}, and
+\ResultPriorCombinationExtinction{} for the three scenarios, respectively.
+The corresponding fractions with more than $\ResultCapacityThreshold$ tumor
+cells were \ResultPriorUntreatedCapacity{}, \ResultPriorAdoptiveCapacity{},
+and \ResultPriorCombinationCapacity{}.
+
 \section{Benchmark emulator}\label{supp:emulator}
 
 A feed-forward neural network for the Kirschner--Panetta benchmark mapped the \ResultParametersText{} log parameters to all \ResultOutputs{}
@@ -474,8 +491,10 @@ patients during fitting, not determining which patients enter a study.
 A fixed pool contained \ResultPoolPatients{} candidate patients from the
 simulations used to train and test the benchmark emulator, spanning the
 population prior.  For each of the \ResultReferenceSmallCount{}
-reference-population datasets with $n=\ResultReferenceSmallCohort$ patients per
-observed cohort, we selected
+reference-population datasets at each of $n=\ResultReferenceSmallCohort$ and
+$n=\ResultReferenceMiddleCohort$, and
+\ResultPerturbedCount{} perturbed-population datasets with
+$n=\ResultPerturbedCohort$ patients per observed cohort, we selected
 \ResultSelectedPatients{} distinct patients with equal weight.  We minimized
 the sum of squared differences between their summaries and the
 \ResultSummaries{} calibration targets, without scaling the differences by
@@ -504,17 +523,83 @@ carry most of the weight.
 
 Selection used emulator predictions, and we evaluated the fitted populations with
 the original ODE model.  We also repeated equal-weight selection using ODE
-predictions during fitting to check the effect of emulator error in that method.
+predictions during fitting for the reference-population datasets at
+$n=\ResultReferenceSmallCohort$ to check the
+effect of emulator error in that method.
 For each withheld quantity, we compared the RMSE of estimates from the selected
 populations with that of Bayesian posterior means across the same datasets.
 Each selected population supplied a single estimate, without a posterior
 interval.  The comparison evaluates these fitting procedures as a whole:
 they differ in how populations are represented and fitted, so differences in
 accuracy cannot be attributed to Bayesian inference alone.  The generating
-population belonged to the Bayesian model's assumed family and was at its
-prior center, a favorable setting for that method.  Selection methods were not
-tested on the perturbed population.
+populations belonged to the Bayesian model's assumed family.  The reference
+population was at its prior center, a favorable setting for that method.
+The perturbed comparison used the same candidate pool, original benchmark
+emulator, optimizer settings, and lowest-loss selection rule.  Comparing the
+reference and perturbed populations at $n=\ResultReferenceMiddleCohort$
+holds cohort size fixed.
 
+For a common calibration-fit diagnostic, we computed the RMSE between the
+observed summaries and fitted population summaries on the analysis scale,
+using the original benchmark emulator for all methods.  For Bayes, the fitted
+value was the posterior mean of each population summary, evaluated over
+\ResultCalibrationDraws{} evenly spaced posterior draws.  Each draw used
+\ResultCalibrationBanks{} independent banks of \ResultCalibrationPatients{}
+patients, with patient noise reused across posterior draws within each bank.
+We averaged the bank estimates before calculating RMSE.  Selection used the
+corresponding summaries of the selected or weighted patients.  We averaged
+each method's calibration RMSE across datasets.  This diagnostic describes
+agreement with calibration targets.  It is not the Bayesian fitting objective,
+which accounts for finite-cohort sampling variation and covariance among
+summaries.  It does not use held-out observations or ODE recalculation.
+
+\begin{table}[ht]
+\centering
+\caption{Mean calibration RMSE across datasets, evaluated with the same
+emulator for all methods.  Bayesian predictions are posterior means of
+population summaries.  Selection predictions are summaries of the fitted
+empirical populations.  Smaller values indicate closer agreement with the
+observed calibration targets on the analysis scale.}
+\label{tab:selection-calibration}
+\begin{tabular}{lrrr}
+\toprule
+Population & Bayes & Equal-weight VPop & Weighted VPop \\
+\midrule
+Reference, $n=\ResultReferenceSmallCohort$ & \ResultReferenceBayesCalibrationRMSE & \ResultReferenceEqualCalibrationRMSE & \ResultReferenceWeightedCalibrationRMSE \\
+Reference, $n=\ResultReferenceMiddleCohort$ & \ResultReferenceMiddleBayesCalibrationRMSE & \ResultReferenceMiddleEqualCalibrationRMSE & \ResultReferenceMiddleWeightedCalibrationRMSE \\
+Perturbed, $n=\ResultPerturbedCohort$ & \ResultPerturbedBayesCalibrationRMSE & \ResultPerturbedEqualCalibrationRMSE & \ResultPerturbedWeightedCalibrationRMSE \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Using the two independent patient banks separately changed Bayesian
+calibration RMSE by at most \ResultReferenceCalibrationBankDifference{} and
+\ResultReferenceMiddleCalibrationBankDifference{} in the reference datasets
+at $n=\ResultReferenceSmallCohort$ and $n=\ResultReferenceMiddleCohort$,
+respectively, and \ResultPerturbedCalibrationBankDifference{} in
+the perturbed datasets.  This check addresses patient-bank Monte Carlo
+variation, not uncertainty from finite posterior sampling.
+
+
+\subsection{Weight concentration and optimizer sensitivity}
+\label{supp:selection-diagnostics}
+
+In the reference study at $n=\ResultReferenceSmallCohort$, RMSE for
+prevalence-weighted and equal-weight estimates differed by at most
+\ResultWeightRMSEDifference{}.  Prevalence-weighted populations had mean
+effective size \ResultEffectiveMean{} (minimum \ResultEffectiveMin{}), and
+the largest patient weight never exceeded \ResultLargestWeight{}.
+Effective size measures how broadly the weights are distributed across
+patients, as defined above.
+
+For equal-weight selection in the same study, the
+\ResultOptimizerStartsText{} optimizer starts selected substantially different
+patients.  Mean pairwise Jaccard overlap was \ResultJaccard{}, where Jaccard
+overlap is the number of patients shared by two selected sets divided by the
+number in their union.  Despite these membership differences, the mean
+between-start ranges of the four predicted quantities were
+\ResultStartRangeMin{}--\ResultStartRangeMax{} in their respective analysis
+units.  These comparisons assess sensitivity to optimizer initialization.
 
 \section{Computational checks}
 \label{supp:checks}
@@ -644,6 +729,25 @@ second halves of retained sampling and from subsets omitting each independent
 ensemble in turn.  All datasets were retained, including fits with diagnostic
 warnings.  We did not test sensitivity to the number of candidate patients
 used for eligibility-weighted resampling.
+
+\subsection{Prediction stability and sampling diagnostics}
+\label{supp:eligibility-stability}
+
+The contrast between adjusted and unadjusted inference persisted across
+temporal halves and leave-one-ensemble-out checks.  The largest pooled-half
+shifts in pre-selection prediction means and interval endpoints were
+\ResultEligStabilityMaxMeanShift{} and \ResultEligStabilityMaxEndpointShift{}
+posterior SD, respectively, with \ResultEligHalfPredictionDraws{} evaluated
+draws per half per ensemble.  These comparisons also include Monte Carlo
+variation from prediction.
+
+Of \ResultEligFits{} fits, \ResultEligRhatFlagged{} exceeded the
+ensemble-summary $\widehat R$ threshold of \ResultEligRhatThreshold{}.
+Maximum values were \ResultEligWeightedMaxRhat{} for adjusted fits and
+\ResultEligUnweightedMaxRhat{} for unadjusted fits.  There were
+\ResultEligUnreliableTau{} unreliable autocorrelation estimates.  The
+prediction comparisons were stable despite residual mixing warnings in the
+parameter diagnostics.
 
 
 \section{PDAC fitting and diagnostics}

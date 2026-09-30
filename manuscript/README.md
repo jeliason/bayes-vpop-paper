@@ -1,5 +1,50 @@
 # Data-sourced manuscript build
 
+## Extended VPop comparison
+
+The September 29 extension evaluates both selection methods on the existing
+20 perturbed-population datasets at n=30 and 30 reference datasets at n=30,
+alongside the original 30 reference datasets at n=10. It compares
+emulator-based calibration fit for all three groups. It keeps the
+original emulator and candidate pool. New selection reports record input
+hashes and the optimizer settings, and refuse to overwrite existing fits.
+
+To reproduce selection in a fresh output directory:
+
+```sh
+for index in $(seq 90 109); do
+  for seed in 0 1 2; do
+    for weighting in equal prevalence; do
+      .venv/bin/python -m tools.fit_small_vpop "$index" \
+        --seed-index "$seed" --weighting "$weighting" \
+        --emulator artifacts/small_model/emulator_original.npz \
+        --output-dir artifacts/small_model/vpop_perturbed
+    done
+  done
+done
+.venv/bin/python -m tools.compare_vpop_calibration
+.venv/bin/python -m tools.run_reference_middle_comparison
+.venv/bin/python -m tools.analyze_extended_vpop
+make paper-results
+```
+
+The calibration evaluator uses 200 posterior draws and two independent banks
+of 2,000 patients. It averages population summaries across draws, then compares
+their posterior means with the observed targets. This is a descriptive
+calibration diagnostic, not the finite-cohort likelihood. The held-out recovery
+comparison continues to use the existing exact-ODE Bayesian predictions and
+exact outputs for selected patients. Historical Bayesian summaries do not all
+contain embedded fit hashes, so current input checksums are not retrospective
+execution provenance.
+
+The current extension artifact selection is `config/vpop_matched_artifacts.json`.
+It includes the earlier perturbed extension plus the matched reference n=30
+analysis. The earlier export and manifest remain unchanged.
+Install it alongside the unchanged September 15 methods bundle. See
+`ARTIFACTS.md` for export and restoration commands.
+
+## Building the manuscript
+
 From the repository root:
 
 ```sh

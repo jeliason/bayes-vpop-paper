@@ -145,6 +145,14 @@ def build():
         "BenefitThreshold": (design["primary_population_functionals"][3]["threshold"], ".1f", "primary_population_functionals[3].threshold"),
         "UpperQuantile": (design["primary_population_functionals"][2]["q"], ".2f", "primary_population_functionals[2].q"),
     }
+    prior_check_path = "data/benchmark_prior_predictive_check.json"
+    prior_check = record.json(prior_check_path)
+    for scenario, label in (("untreated", "Untreated"), ("adoptive", "Adoptive"),
+                            ("adoptive_il2", "Combination")):
+        for metric, suffix in (("extinction_fraction_day20", "Extinction"),
+                               ("capacity_fraction_day20", "Capacity")):
+            add("Prior" + label + suffix, prior_check["scenarios"][scenario][metric],
+                ".3f", [prior_check_path], f"scenarios.{scenario}.{metric}")
     for name, (value, fmt, pointer) in settings.items():
         setting(name, value, fmt, pointer)
     setting("IntervalPenalty", 2 / (1 - config["reporting"]["interval_probability"]), ".0f", "2/(1-reporting.interval_probability)")
@@ -405,6 +413,7 @@ def build():
     add("EligHidden", elig_emulator["W0"].shape[1], "int", [elig_emulator_path], "W0.shape[1]")
     if release["eligibility"]["status"] == "ready":
         add_eligibility_results(record, release, eligibility, elig_emulator_path)
+    add_extended_vpop_results(record)
     add_pdac_results(record)
     for path in ("tools/build_manuscript_results.py", "tools/analyze_small_benchmark.py", "tools/analyze_small_vpop.py", "tools/compare_small_computational.py", "tools/compare_small_samplers.py", "small_model.py", "uv.lock"):
         record.source(path)
@@ -576,6 +585,38 @@ FIGURES = (
     "small_model_recovery_finite.png", "small_model_parameter_contraction_finite.png",
     "small_model_vpop_comparison_n10.png", "small_model_computational_checks.png",
 )
+
+
+def add_extended_vpop_results(record):
+    record.source("config/vpop_matched_artifacts.json")
+    path = SMALL / "vpop_extended_comparison_matched.json"
+    report = record.json(path)
+    for source, expected in report["source_sha256"].items():
+        key = record.source(source)
+        require(record.sources[key] == expected,
+                f"Extended VPop comparison has stale input: {source}")
+    for truth, label in (("reference", "Reference"),
+                         ("reference_middle", "ReferenceMiddle"),
+                         ("perturbed", "Perturbed")):
+        group = report["groups"][truth]
+        for method, method_label in (("bayes", "Bayes"), ("equal", "Equal"),
+                                     ("weighted", "Weighted")):
+            record.add(label + method_label + "CalibrationRMSE",
+                       group["calibration"][method]["mean_rmse"], ".3f", [path],
+                       f"groups.{truth}.calibration.{method}.mean_rmse")
+            if truth in ("perturbed", "reference_middle") and method != "bayes":
+                for short, name in FUNCTIONALS.items():
+                    record.add(label + method_label + short + "RMSE",
+                               group["recovery"][name][method]["rmse"], ".3f", [path],
+                               f"groups.{truth}.recovery.{name}.{method}.rmse")
+        record.add(label + "CalibrationBankDifference",
+                   group["maximum_bayes_bank_rmse_difference"], ".3f", [path],
+                   f"groups.{truth}.maximum_bayes_bank_rmse_difference")
+    settings = report["groups"]["reference"]["calibration_settings"]
+    for name, value in (("CalibrationDraws", settings["posterior_draws"]),
+                        ("CalibrationPatients", settings["patients_per_bank"]),
+                        ("CalibrationBanks", len(settings["patient_seeds"]))):
+        record.add(name, value, "comma", [path], f"calibration_settings.{name}")
 
 
 def generate_figures():

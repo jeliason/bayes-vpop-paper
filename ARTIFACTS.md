@@ -18,6 +18,24 @@ trajectory or extraction cache. Fresh simulation/fitting follows the separate
 
 ## Restore
 
+The September 29 VPop comparison additionally requires the extension selected
+by `config/vpop_matched_artifacts.json`. The historical September 15 bundles
+remain unchanged. Install the extension after those bundles and before
+rebuilding the methods manuscript:
+
+```sh
+python -m tools.pdac_bundle install /path/to/vpop-matched \
+  --manifest config/vpop_matched_artifacts.json --profile all
+```
+
+The extension contains perturbed and reference n=30 selection fits, calibration evaluations,
+the combined comparison report, and previously unarchived selection arrays
+needed to verify the reference fits against the original emulator. Its local
+export is `artifacts/releases/2026-09-29/vpop-matched`. Export or verify it
+with the same bundle tool and its manifest. This selection supersedes the
+earlier `vpop_extension_artifacts.json` selection for the current manuscript.
+That earlier manifest and local export are retained unchanged.
+
 Obtain the three matching bundle directories from the release archive. Their
 `manifest.json` must equal the corresponding committed selection. From
 `bayes-vpop-paper`:

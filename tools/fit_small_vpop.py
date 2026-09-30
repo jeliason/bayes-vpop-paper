@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+from pathlib import Path
 import time
 
 import numpy as np
@@ -34,17 +36,25 @@ def main():
                         default="equal")
     parser.add_argument("--annealing-steps", type=int)
     parser.add_argument("--greedy-steps", type=int)
+    parser.add_argument("--emulator", type=Path, default=EMULATOR)
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT)
     args = parser.parse_args()
 
     design = load_design()
     settings = design["selection_vpop"]
     corpus = load_corpus(BENCHMARK, args.index)
     seed = settings["optimizer_seeds"][args.seed_index]
-    with np.load(EMULATOR) as artifact:
+    prefix = "vpop_weighted" if args.weighting == "prevalence" else "vpop"
+    if args.fit_outputs == "exact":
+        prefix += "_exact"
+    path = args.output_dir / f"{prefix}_{args.index:03d}_{args.seed_index}.npz"
+    if path.exists() or path.with_suffix(".json").exists():
+        raise FileExistsError(f"Refusing to overwrite {path}")
+    with np.load(args.emulator) as artifact:
         log_parameters = artifact["X"][:settings["candidate_count"]]
         exact_outputs = artifact["Y"][:settings["candidate_count"]]
     fitted_outputs = (exact_outputs if args.fit_outputs == "exact" else
-                      np.asarray(predict(load(), log_parameters)))
+                      np.asarray(predict(load(args.emulator), log_parameters)))
 
     started = time.perf_counter()
     selected, loss = select_vpop(
@@ -81,12 +91,17 @@ def main():
         "exact_calibration": exact.tolist(),
         "exact_functionals": exact_functionals(design, exact_outputs[selected]),
         "wall_seconds": time.perf_counter() - started,
+        "annealing_steps": args.annealing_steps or settings["annealing_steps"],
+        "greedy_steps": (args.greedy_steps if args.greedy_steps is not None
+                         else settings["greedy_steps"]),
+        "source_sha256": {
+            str(p): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in (args.emulator, BENCHMARK, Path("config/evaluation.json"),
+                      Path(__file__), Path("small_vpop.py"),
+                      Path("small_benchmark.py"), Path("small_emulator.py"))
+        },
     }
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    prefix = "vpop_weighted" if args.weighting == "prevalence" else "vpop"
-    if args.fit_outputs == "exact":
-        prefix += "_exact"
-    path = OUTPUT / f"{prefix}_{args.index:03d}_{args.seed_index}.npz"
+    args.output_dir.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(path, selected=selected)
     path.with_suffix(".json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

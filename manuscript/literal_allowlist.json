@@ -1,4 +1,7 @@
 {
+  "\\multicolumn{4}{l}{Reference population} \\\\": "Table column span; layout only.",
+  "\\multicolumn{4}{l}{Perturbed population} \\\\": "Table column span; layout only.",
+  "+ \\ResultJitter\\,\\max\\!\\left\\{1,": "Mathematical definition of the covariance adjustment; not an empirical value.",
   "\\title{Supporting material\\\\[0.5em] Bayesian virtual-population inference from cohort summaries in quantitative systems pharmacology}": "Supporting-document title spacing; layout only.",
   "Tumor growth is logistic, with growth rate $r_2$ and inverse carrying capacity $b$.": "Mechanistic parameter index; not a numerical result.",
   "The parameters $\\mu_2$ and $\\mu_3$ govern effector loss and interleukin-2 decay;": "Mechanistic parameter indices; not numerical results.",
@@ -36,7 +39,7 @@
   "W_\\mu=L_0^{-1}J_\\mu,": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
   "W_\\omega=L_0^{-1}J_\\omega.": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
   "We varied $c,a,r_2,\\mu_2,p_1,p_2,g_2,$ and $g_3$ and fixed": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
-  "\\ResultEmulatorSummaryError{} on the $\\log_{10}(1+x)$ analysis scale.": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
+  "$\\log_{10}(1+x)$ analysis scale and divided by each output's training-set": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
   "\\author{Joel Eliason\\textsuperscript{1} \\quad": "Front matter, date, affiliation index, or layout dimension; not an empirical value.",
   "\\begin{tabular}{llp{0.50\\linewidth}}": "Front matter, date, affiliation index, or layout dimension; not an empirical value.",
   "\\documentclass[12pt]{article}": "Front matter, date, affiliation index, or layout dimension; not an empirical value.",
@@ -104,5 +107,16 @@
   "\\definecolor{Ink}{HTML}{20313E}": "Conceptual workflow figure color or display width; layout only.",
   "\\definecolor{Teal}{HTML}{167D8D}": "Conceptual workflow figure color or display width; layout only.",
   "\\definecolor{Muted}{HTML}{62717A}": "Conceptual workflow figure color or display width; layout only.",
-  "\\resizebox{.88\\linewidth}{!}{\\input{figures/population_uncertainty.tex}}": "Conceptual workflow figure color or display width; layout only."
+  "\\resizebox{.88\\linewidth}{!}{\\input{figures/population_uncertainty.tex}}": "Conceptual workflow figure color or display width; layout only.",
+  "only some patients meet the study's eligibility criteria.  Let $E=1$ denote": "Mathematical notation or identity; not an empirical value.",
+  "a(\\vartheta)=P(E=1\\mid\\vartheta),": "Mathematical notation or identity; not an empirical value.",
+  "p(\\vartheta\\mid\\phi,E=1)": "Mathematical notation or identity; not an empirical value.",
+  "{\\sum_{j=1}^{N}a\\{\\vartheta_j(\\phi)\\}}.": "Mathematical notation or identity; not an empirical value.",
+  "observed summaries.  Setting $a\\equiv1$ gives uniform cohort sampling and assumes no": "Mathematical notation or identity; not an empirical value.",
+  "After fitting, we use $p(\\vartheta\\mid\\phi,E=1)$ for eligible-patient quantities": "Mathematical notation or identity; not an empirical value.",
+  "Thus $r_g\\sim\\mathcal N(0,P_g)$, supported on the omitted subspace, with": "Mathematical notation or identity; not an empirical value.",
+  "$B_g^{\\mathsf T}r_g=0$.  The retained and omitted components are independent": "Mathematical notation or identity; not an empirical value.",
+  "\\multicolumn{4}{l}{Reference population, $n=\\ResultReferenceSmallCohort$} \\\\": "Table column span; layout only.",
+  "\\multicolumn{4}{l}{Reference population, $n=\\ResultReferenceMiddleCohort$} \\\\": "Table column span; layout only.",
+  "\\multicolumn{4}{l}{Perturbed population, $n=\\ResultPerturbedCohort$} \\\\": "Table column span; layout only."
 }
