@@ -17,7 +17,10 @@
 \pic at (12,.18) {compare};
 \node[wftext] at (12,-.9) {\textbf{Gaussian likelihood}\\Evaluate $s_k^{\mathrm{obs}}$};
 \draw[wfarr] (9.5,.18)--(11,.18);
+\begin{scope}
+\colorlet{Teal}{Ochre}
 \pic[scale=.72] at (12,2.08) {papers};
+\end{scope}
 \node[wfsmall,anchor=east] at (11.35,2.08) {Observed cohort $k$\\$n_k$ patients};
-\draw[wfarr] (12,1.55)--(12,.85);
+\draw[wfarr,draw=Ochre] (12,1.55)--(12,.85);
 \end{tikzpicture}

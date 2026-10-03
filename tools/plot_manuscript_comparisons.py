@@ -3,6 +3,9 @@ import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from tools.plot_style import apply_style, save_figure, SLATE, OCHRE, PLUM, RUST, PALE, CONTRACTION
+
+apply_style()
 from matplotlib.colors import TwoSlopeNorm
 import numpy as np
 
@@ -10,11 +13,11 @@ from tools.analyze_small_benchmark import LABELS, PARAMETER_NAMES
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'output'
-BLUE = '#0072B2'
+BLUE = SLATE
 
 
 def save(fig, name):
-    fig.savefig(OUT / name, dpi=220, bbox_inches='tight')
+    save_figure(fig, OUT / name, dpi=220, bbox_inches='tight')
     plt.close(fig)
 
 
@@ -68,13 +71,19 @@ def contraction_panels(rows):
     fig,axes=plt.subplots(1,2,figsize=(7.4,4.6),layout='constrained')
     labels=[r'$c$',r'$a$',r'$r_2$',r'$\mu_2$',r'$p_1$',r'$p_2$',r'$g_2$',r'$g_3$']
     for ax,m,title in zip(axes,matrices,('Population centers','Population log widths')):
-        im=ax.imshow(m,cmap='RdBu',norm=norm,aspect='auto')
+        im=ax.pcolormesh(np.arange(len(sizes)+1)-.5,
+                         np.arange(len(PARAMETER_NAMES)+1)-.5, m,
+                         cmap=CONTRACTION, norm=norm, shading='flat',
+                         rasterized=False)
+        ax.set_ylim(len(PARAMETER_NAMES)-.5, -.5)
         ax.set_title(title); ax.set_xticks(range(len(sizes)),sizes); ax.set_xlabel('Cohort size')
         ax.set_yticks(range(len(labels)),labels)
         for (i,j),value in np.ndenumerate(m):
             ax.text(j,i,f'{value:.2f}' if abs(value)>=.005 else '0.00',ha='center',va='center',fontsize=10,
                     color='white' if value>.65 else 'black')
-    fig.colorbar(im,ax=axes,label='Mean variance contraction',shrink=.85)
+    colorbar = fig.colorbar(im,ax=axes,label='Mean variance contraction',shrink=.85)
+    colorbar.solids.set_rasterized(False)
+    colorbar.solids.set_edgecolor("face")
     save(fig,'small_model_parameter_contraction_finite.png')
 
 
@@ -85,8 +94,8 @@ def vpop_panels():
     fig,axes=plt.subplots(2,2,figsize=(8.5,6.3),layout='constrained')
     for ax,(name,label) in zip(axes.flat,LABELS.items()):
         for offset,(method,title,color,marker) in zip((-.18,0,.18),
-            [('bayes','Bayesian inference',BLUE,'o'),('equal','Equal-weight selection','#009E73','s'),
-             ('weighted','Prevalence-weighted selection','#CC79A7','^')]):
+            [('bayes','Bayesian inference',BLUE,'o'),('equal','Equal-weight selection',OCHRE,'s'),
+             ('weighted','Prevalence-weighted selection',PLUM,'^')]):
             vals=[groups[k]['recovery'][name][method]['rmse'] for k in keys]
             ax.scatter(np.arange(3)+offset,vals,color=color,marker=marker,s=45,label=title)
         ax.set_xticks(range(3),labels); ax.set_title(label)
@@ -110,7 +119,7 @@ def eligibility_panels():
             ax = axes[i, j]
             for offset, (variant, label, color, marker) in zip((-.09, .09), (
                 ('weighted', 'Eligibility-adjusted', BLUE, 'o'),
-                ('unweighted', 'Unadjusted', '#D55E00', 's'),
+                ('unweighted', 'Unadjusted', RUST, 's'),
             )):
                 values = [report['summary'][variant][target][metric][j] for target in targets]
                 ax.scatter(np.arange(2) + offset, values, color=color, marker=marker, s=48, label=label, zorder=3)

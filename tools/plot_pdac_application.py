@@ -9,6 +9,9 @@ import hashlib
 import json
 
 import matplotlib.pyplot as plt
+from tools.plot_style import apply_style, save_figure, SLATE, OCHRE, PLUM, RUST, PALE, CONTRACTION
+
+apply_style()
 from matplotlib.lines import Line2D
 import numpy as np
 
@@ -102,8 +105,7 @@ def plot():
     fig.legend(handles=[Line2D([],[],color=c,marker='o',label=f'Run {i+1}') for i,c in enumerate(colors)],
                loc='outside lower center',ncol=4,frameon=False,fontsize=9)
     out=ROOT/'output';out.mkdir(exist_ok=True)
-    fig.savefig(out/'pdac_application.png',dpi=240)
-    fig.savefig(out/'pdac_application.pdf')
+    save_figure(fig, out/'pdac_application.png',dpi=240)
     plt.close(fig)
     names={
         'vegf_tissue_concentration':'VEGF tissue concentration',
@@ -149,11 +151,11 @@ def plot_inference():
     assert len(order) == len(rows)
     x = np.arange(len(rows))
     ax.vlines(x, ((low-center)/sd)[order], ((high-center)/sd)[order],
-              color='#b5c4ce', lw=2.5)
+              color=PALE, lw=2.5)
     z = ((observed-center)/sd)[order]
     ok = inside[order]
-    ax.scatter(x[ok], z[ok], color='#0072B2', s=18, zorder=3)
-    ax.scatter(x[~ok], z[~ok], color='#D55E00', marker='D', s=24, zorder=3)
+    ax.scatter(x[ok], z[ok], color=SLATE, s=18, zorder=3)
+    ax.scatter(x[~ok], z[~ok], color=RUST, marker='D', s=24, zorder=3)
     ax.axhline(0, color='.5', lw=.8, ls='--')
     ticks, labels, start = [], [], 0
     for key, label in groups:
@@ -167,9 +169,9 @@ def plot_inference():
     ax.set_ylabel('Difference from predictive mean\n(predictive SD)')
     ax.set_title('A  Predicting reported cohort summaries', loc='left', fontweight='bold')
     ax.legend(handles=[
-        Line2D([], [], color='#b5c4ce', lw=3, label='90% posterior predictive interval'),
-        Line2D([], [], color='#0072B2', marker='o', ls='', label='Observed: inside'),
-        Line2D([], [], color='#D55E00', marker='D', ls='', label='Observed: outside'),
+        Line2D([], [], color=PALE, lw=3, label='90% posterior predictive interval'),
+        Line2D([], [], color=SLATE, marker='o', ls='', label='Observed: inside'),
+        Line2D([], [], color=RUST, marker='D', ls='', label='Observed: outside'),
     ], loc='upper center', bbox_to_anchor=(.5, -.12), ncol=3, frameon=False, fontsize=9)
 
     # Baseline collagen fraction: q10, median, q90 in archived output order.
@@ -178,7 +180,7 @@ def plot_inference():
     lower, median, upper = np.quantile(quantiles, [.05, .5, .95], axis=0)
     y = np.arange(3)
     bx.errorbar(median, y, xerr=[median-lower, upper-median], fmt='o',
-                color='#0072B2', capsize=5, lw=2, ms=6)
+                color=SLATE, capsize=5, lw=2, ms=6)
     bx.set_yticks(y, ['10th percentile', 'Median', '90th percentile'])
     bx.invert_yaxis()
     bx.set_xlabel('Baseline collagen fraction')
@@ -191,12 +193,12 @@ def plot_inference():
             ha='center', va='center', fontsize=10)
     bx.set_title('B  Patient variation and uncertainty about its quantiles',
                  loc='left', fontweight='bold')
-    bx.legend(handles=[Line2D([], [], color='#0072B2', marker='o',
+    bx.legend(handles=[Line2D([], [], color=SLATE, marker='o',
                    label='Posterior median and 90% credible interval for each quantile')],
               loc='upper left', frameon=False, fontsize=9)
     for a in (ax, bx):
         a.spines[['top', 'right']].set_visible(False)
     bx.grid(axis='x', alpha=.15)
     out = ROOT/'output'
-    fig.savefig(out/'pdac_inference_uncertainty.png', dpi=240)
+    save_figure(fig, out/'pdac_inference_uncertainty.png', dpi=240)
     plt.close(fig)

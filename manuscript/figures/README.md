@@ -9,5 +9,6 @@ encode sample sizes, and the curves are illustrative rather than fitted densitie
 Cohort sizes are denoted symbolically to avoid importing the presentation's
 illustrative sample size into the methods paper.
 
-The shared styles preserve the presentation's teal palette. The manuscript
-adds the two prediction paths and a joint-summary likelihood description.
+The shared styles use Palatino labels and the muted slate, ochre, and plum
+palette used by the data figures. The manuscript adds the two prediction paths
+and a joint-summary likelihood description.

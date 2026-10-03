@@ -8,6 +8,9 @@ from itertools import combinations
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from tools.plot_style import apply_style, save_figure, SLATE, OCHRE, PLUM, RUST, PALE, CONTRACTION
+
+apply_style()
 import numpy as np
 
 from small_benchmark import ARTIFACT_DIR, FIT_DIR, load_design
@@ -78,7 +81,7 @@ def plot_diagnostics(chosen, exact_chosen, weighted_chosen, output):
     axes[1].set_title("Weight concentration")
     axes[1].grid(alpha=.2)
     fig.tight_layout()
-    fig.savefig(output, dpi=180)
+    save_figure(fig, output, dpi=180)
     plt.close(fig)
 
 
@@ -191,8 +194,8 @@ def main():
     rng = np.random.default_rng(1)
     for ax, (name, values) in zip(axes, plotted.items()):
         bayes_values, vpop_values, weighted_values, truth = values
-        groups = ((0, bayes_values, "#0072B2"), (1, vpop_values, "#009E73"),
-                  (2, weighted_values, "#CC79A7"))
+        groups = ((0, bayes_values, SLATE), (1, vpop_values, OCHRE),
+                  (2, weighted_values, PLUM))
         for x, estimates, color in groups:
             ax.scatter(x + rng.uniform(-.08, .08, len(estimates)),
                        np.asarray(estimates) - truth, s=12, alpha=.55, color=color)
@@ -205,7 +208,7 @@ def main():
     fig.tight_layout()
     output = ROOT / "output/small_model_vpop_comparison_n10.png"
     output.parent.mkdir(exist_ok=True)
-    fig.savefig(output, dpi=180)
+    save_figure(fig, output, dpi=180)
     plt.close(fig)
     plot_diagnostics(
         chosen, exact_chosen, weighted_chosen,

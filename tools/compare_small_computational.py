@@ -5,6 +5,9 @@ import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from tools.plot_style import apply_style, save_figure, SLATE, OCHRE, PLUM, RUST, PALE, CONTRACTION
+
+apply_style()
 import numpy as np
 
 from small_benchmark import ARTIFACT_DIR, FIT_DIR
@@ -59,7 +62,7 @@ def plot_functionals(reports, path):
     ax.legend(frameon=False, ncol=2, loc="upper center",
               bbox_to_anchor=(.5, -.16))
     fig.tight_layout()
-    fig.savefig(path, dpi=180, bbox_inches="tight")
+    save_figure(fig, path, dpi=180, bbox_inches="tight")
     plt.close(fig)
 
 

@@ -136,6 +136,15 @@ Historical fits do not contain full execution manifests. Hashing their current
 artifacts establishes a reproducible manuscript snapshot, not retrospective
 proof of how those fits were executed. That limitation is explicit in the release.
 
+## Figure typography and export
+
+Data figures use Palatino with embedded fonts in vector PDFs, with PNG previews
+generated alongside them. Install Palatino (included with macOS) or its freely
+available relative TeX Gyre Pagella before running `make paper-results`.
+Palatino Linotype and P052 are also accepted; missing fonts cause an explicit
+error. The shared palette and typography are defined in `tools/plot_style.py`.
+TikZ diagrams use LaTeX's Palatino family (`ppl`) and remain vector graphics.
+
 ## Source relocation
 
 The package is now installed from the sibling `bayes-vpop` project. Generated

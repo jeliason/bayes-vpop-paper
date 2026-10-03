@@ -9,9 +9,6 @@
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
-\definecolor{Ink}{HTML}{20313E}
-\definecolor{Teal}{HTML}{167D8D}
-\definecolor{Muted}{HTML}{62717A}
 \input{figures/workflow_graphics.tex}
 \newcommand{\joel}[1]{\textcolor{red}{[Note: #1]}}
 \usepackage{xr-hyper}
@@ -774,7 +771,7 @@ Section~\ref{supp-supp:recovery-results}, reports the numerical comparisons.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.98\linewidth]{small_model_recovery_finite.png}
+\includegraphics[width=0.98\linewidth]{small_model_recovery_finite.pdf}
 \caption{Recovery of held-out population quantities under the reference truth.
 Columns show untreated median, untreated IQR, combination q90, and incremental
 benefit.  Rows show RMSE, mean posterior interval width, and coverage of
@@ -808,7 +805,7 @@ remained weakly constrained by the data.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.98\linewidth]{small_model_parameter_contraction_finite.png}
+\includegraphics[width=0.98\linewidth]{small_model_parameter_contraction_finite.pdf}
 \caption{Mean prior-to-posterior variance contraction for population centers
 (left) and log widths (right) under the reference truth.  Cells average
 \ResultReferenceSmallCount{} independent datasets.  Both panels share a color
@@ -843,7 +840,7 @@ Performance therefore depended on the quantity being estimated.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.98\linewidth]{small_model_vpop_comparison_all.png}
+\includegraphics[width=0.98\linewidth]{small_model_vpop_comparison_all.pdf}
 \caption{RMSE for Bayesian inference, equal-weight selection, and
 prevalence-weighted selection across the reference and perturbed populations.
 Each panel shows one withheld quantity across all three comparison settings.
@@ -948,7 +945,7 @@ could conceal a distorted estimate of the underlying population.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\linewidth]{small_model_eligibility_comparison.png}
+\includegraphics[width=\linewidth]{small_model_eligibility_comparison.pdf}
 \caption{Effect of accounting for eligibility on predictions for eligible
 patients and the population before selection.  Columns show the four withheld
 quantities; rows show RMSE and coverage of nominal \ResultInterval\% posterior
@@ -1068,11 +1065,11 @@ independent clinical observations.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\linewidth]{pdac_inference_uncertainty.png}
+\includegraphics[width=\linewidth]{pdac_inference_uncertainty.pdf}
 \caption{Population inference and uncertainty in PDAC.
 (A) Calibration summaries and \ResultInterval\% posterior predictive intervals,
 centered at the predictive mean and scaled by the predictive SD.  Intervals
-combine population uncertainty and finite-cohort variation.  Orange diamonds
+combine population uncertainty and finite-cohort variation.  Rust-colored diamonds
 mark missed targets.
 (B) Posterior medians and \ResultInterval\% credible intervals for patient
 quantiles of baseline collagen fraction.  Bars show uncertainty about each

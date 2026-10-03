@@ -433,6 +433,7 @@ def build():
     add_extended_vpop_results(record)
     add_pdac_results(record)
     record.source("tools/plot_manuscript_comparisons.py")
+    record.source("tools/plot_style.py")
     for path in ("tools/build_manuscript_results.py", "tools/analyze_small_benchmark.py", "tools/analyze_small_vpop.py", "tools/compare_small_computational.py", "tools/compare_small_samplers.py", "small_model.py", "uv.lock"):
         record.source(path)
     for path in sorted(Path(bayes_vpop.__file__).parent.glob("*.py")):
@@ -615,6 +616,7 @@ FIGURES = (
     "small_model_vpop_comparison_all.png", "small_model_interval_scores.png",
     "small_model_eligibility_comparison.png", "pdac_inference_uncertainty.png",
 )
+FIGURES += tuple(str(Path(name).with_suffix('.pdf')) for name in FIGURES)
 
 
 def add_extended_vpop_results(record):
