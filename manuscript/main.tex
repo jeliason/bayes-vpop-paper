@@ -496,6 +496,7 @@ predictions with the simulator does not correct emulator error in the fitted
 posterior.
 
 \subsection{Reduced-coordinate inference}
+\label{sec:reduced-coordinate-inference}
 
 Emulation reduces the cost of each likelihood evaluation.  Reduced-coordinate
 inference is a further computational approximation that lowers the number of
@@ -678,28 +679,44 @@ Section~\ref{supp-supp:selection}, describes the two selection methods and
 an additional check using ODE outputs during fitting.
 
 \subsection{Inference from eligibility-selected cohorts}
+\label{sec:eligibility-study}
 
 We asked whether a model that describes study participants well also describes
 the population from which they were selected.  We generated
 \ResultEligDatasets{} benchmark datasets with \ResultEligCohort{} patients per
 cohort, using a known eligibility rule that favored faster-growing tumors.
-Each dataset was fitted twice with the same Bayesian population model: once
-accounting for eligibility and once treating the patients as an unrestricted
-sample.  Using a known rule isolates the effect of selection from error in
-estimating eligibility probabilities.
+Each dataset was fitted twice with the same Bayesian population model and
+the same observed cohort summaries.  In the eligibility-adjusted fit, each
+proposed distribution represented the population before selection.  We drew
+candidate patients from that distribution and applied the known eligibility
+rule when sampling simulated study cohorts.  The fit therefore inferred a
+broader population whose eligible subset reproduced the observed summaries.
+The unadjusted fit sampled simulated cohorts directly from its proposed
+patient distribution, treating study participants as an unrestricted sample.
+Using a known rule isolates the effect of selection from error in estimating
+eligibility probabilities.
 
-We evaluated the withheld quantities for eligible patients and for the
-population before selection.  The eligibility-adjusted fit supplied separate
-predictions for these two populations, as described in the eligibility
-methods above.  The unadjusted fit used its fitted patient distribution for
-both targets.  Predictions used the emulator and were compared with
-population-specific reference values from the ODE model.
+After fitting, we evaluated the four withheld quantities for eligible patients
+and for the population before selection.  For each posterior draw from the
+adjusted fit, predictions for eligible patients applied the eligibility rule
+to patients generated from the inferred distribution.  Predictions for the
+broader population instead used patients drawn from that same distribution
+without applying eligibility.  Thus, the broader population was inferred
+during fitting; prediction required no further fit or reversal of selection.
+The unadjusted fit used its inferred patient distribution directly for both
+targets, implicitly treating study participants as representative of the
+broader population.  We predicted patient outcomes with the emulator and
+calculated the withheld quantities from those outcomes for each posterior
+draw.  Estimates and posterior intervals were evaluated against separate
+known values for the eligible and broader populations, calculated using the
+ODE model.
 We assessed agreement across independent sampling runs and retained all
 datasets, including fits with diagnostic warnings.  The eligibility rule,
 fitting settings, and stability checks are in Supporting Material,
 Section~\ref{supp-supp:eligibility-study}.
 
 \subsection{Computational checks}
+\label{sec:computational-methods}
 
 We assessed computational sensitivity using one prespecified benchmark
 dataset.  We compared the full-coordinate fit with a reduced-coordinate fit
@@ -743,13 +760,15 @@ procedures.
 
 \subsection{Prior-predictive behavior and emulator accuracy}
 
+Before evaluating population recovery, we checked simulator behavior under
+the prior and the accuracy of the emulator used for fitting.
 The prior-predictive check simulated \ResultPriorPopulations{} populations
 of \ResultPriorPatients{} patients under each of three treatment scenarios
 without solver failures.  Supporting Material,
 Section~\ref{supp-supp:prior-predictive}, reports the fractions of patients
 reaching low or high tumor burdens.
 
-We assessed patient-level emulator error by comparing predictions with ODE
+We then assessed patient-level emulator error by comparing predictions with ODE
 outputs for held-out patients.  Errors were measured on the
 $\log_{10}(1+x)$ analysis scale and divided by each output's training-set
 standard deviation.  The standardized root mean squared error (RMSE), which
@@ -763,7 +782,7 @@ the threshold below which approximately \ResultEmulatorTailQuantile{}\% of
 held-out errors fell.  These thresholds ranged from
 \ResultEmulatorTailMin{} to \ResultEmulatorTailMax{} across outputs.
 
-To assess error in the quantities used for calibration, we calculated
+To assess how patient-level errors affected the quantities used for calibration, we calculated
 population summaries from emulator and ODE outputs for the same sampled
 patients at the reference and perturbed population truths.  The largest
 absolute discrepancy among the \ResultSummaries{} summaries across both
@@ -771,10 +790,14 @@ populations was \ResultEmulatorSummaryError{}, for the tumor-burden IQR under
 combination treatment in the perturbed population.  This discrepancy is in
 analysis-scale units and was not divided by a standard deviation.  These
 checks assess patient-level and calibration-summary accuracy.  The recovery
-experiments below assess the performance of the inference procedure as a whole.
+experiments in Section~\ref{sec:recovery-results} assess the performance of
+the inference procedure as a whole.
 
 \subsection{Population quantities were recovered more precisely as cohort size increased}
+\label{sec:recovery-results}
 
+We evaluated population recovery first at the reference truth, varying cohort
+size to assess how additional patient data affected accuracy and uncertainty.
 RMSE and mean posterior interval width decreased with cohort size for all four
 held-out quantities (Fig.~\ref{fig:recovery}).  For example, untreated median
 tumor-burden RMSE decreased from \ResultReferenceSmallMedianRMSE{} at
@@ -808,7 +831,8 @@ values should therefore be compared across cohort sizes within each quantity.}
 \label{fig:recovery}
 \end{figure}
 
-Mean biases were small for the untreated median (\ResultReferenceMedianBiasMin{}--\ResultReferenceMedianBiasMax{}) and modest for
+To complement these measures of error and precision, we examined bias and
+interval coverage.  Mean biases were small for the untreated median (\ResultReferenceMedianBiasMin{}--\ResultReferenceMedianBiasMax{}) and modest for
 the other quantities.  Untreated IQR showed persistent negative bias, which
 decreased in magnitude from $\ResultReferenceSmallIQRBias$ at $n=\ResultReferenceSmallCohort$ to $\ResultReferenceLargeIQRBias$ at $n=\ResultReferenceLargeCohort$.
 Empirical \ResultInterval\% coverage ranged from \ResultReferenceCoverageMin{} to \ResultReferenceCoverageMax{} across quantities and cohort
@@ -816,12 +840,13 @@ sizes.  Estimates at each cohort size used only \ResultReferenceSmallCount{}
 datasets.  The binomial confidence intervals in Fig.~\ref{fig:recovery}
 show the uncertainty in these coverage estimates.
 
-The evidence informed the population means more strongly than the standard deviations
+We also examined how strongly the data constrained the population parameters
+underlying these predictions.  The evidence informed the population means more strongly than the standard deviations
 (Fig.~\ref{fig:contraction}).  Centers of $c$, $a$, $r_2$, and $p_2$ showed the
 largest mean contraction, whereas centers of $g_2$ and $g_3$ and most width
 coordinates remained largely prior-determined.  The $r_2$ width was the clear
-exception and became increasingly informed with cohort size.  These population
-quantities were recovered accurately even though some population parameters
+exception and became increasingly informed with cohort size.  The withheld
+population quantities were recovered accurately (Fig.~\ref{fig:recovery}) even though some population parameters
 remained weakly constrained by the data.
 
 \begin{figure}[ht]
@@ -833,7 +858,8 @@ averages \ResultReferenceSmallCount{} independent datasets.}
 \label{fig:contraction}
 \end{figure}
 
-At the perturbed truth, three quantities retained favorable recovery at
+To assess recovery away from the prior center, we repeated the analysis at
+the perturbed truth.  Three quantities retained favorable recovery at
 $n=\ResultPerturbedCohort$: RMSE was \ResultPerturbedMedianRMSE{} for untreated median, \ResultPerturbedUpperRMSE{} for combination q90, and
 \ResultPerturbedBenefitRMSE{} for incremental benefit, with \ResultInterval\% empirical coverage of \ResultPerturbedMedianCoverage{}, \ResultPerturbedUpperCoverage{},
 and \ResultPerturbedBenefitCoverage{}.  Untreated IQR was the exception, with bias $\ResultPerturbedIQRBias$, RMSE \ResultPerturbedIQRRMSE{},
@@ -844,8 +870,8 @@ whereas untreated IQR showed substantial bias and undercoverage.
 
 \subsection{Bayesian inference and direct VPop selection recovered different features}
 
-We compared Bayesian inference with equal-weight selection and prevalence
-weighting using the same datasets and calibration
+Having assessed Bayesian recovery, we compared its point estimates with those
+from equal-weight selection and prevalence weighting using the same datasets and calibration
 summaries.  All methods were evaluated against the known synthetic truth for
 population quantities not used as calibration targets.
 In the reference population at $n=\ResultReferenceSmallCohort$, the Bayesian posterior mean had lower RMSE than both selection methods for
@@ -920,35 +946,52 @@ compared with \ResultPerturbedEqualBenefitRMSE{} for equal-weight selection and
 Comparing Bayesian recovery between populations at this common cohort size
 also showed a mixed pattern.  Untreated median and IQR were recovered more
 accurately in the reference population, while combination q90 and incremental
-benefit were recovered more accurately in the perturbed population.
+benefit were recovered more accurately in the perturbed population
+(Table~\ref{tab:vpop_rmse}).
 
-Selection matched the calibration summaries more closely in all three
-comparisons, using emulator-based population summaries for all methods
+We also compared how closely the fitted populations matched the calibration
+data used by each method.  Selection matched the calibration summaries more closely in all three
+comparisons when population summaries were calculated from emulator
+predictions for all methods
 (Supporting Material, Table~\ref{supp-tab:selection-calibration}).  Selection
 directly minimizes discrepancies from these targets, whereas the Bayesian
 likelihood allows for their cohort sampling variation.
 
-The retained equal-weight populations matched the emulator calibration
-summaries with mean RMSE \ResultSelectionEmulatedCalibration{}, but ODE recalculation increased mean RMSE
-to \ResultSelectionExactCalibration{} in the reference study at
-$n=\ResultReferenceSmallCohort$.  Repeating the entire selection using ODE outputs in the objective
-reduced ODE-based calibration RMSE to \ResultExactSelectionCalibration{} without materially improving held-out
-recovery: RMSE for the four quantities became \ResultExactMedianRMSE{}, \ResultExactIQRRMSE{}, \ResultExactUpperRMSE{}, and
-\ResultExactBenefitRMSE{}.  ODE-based selection did not remove the observed
-point-estimate differences.  This check does not assess emulator error in the
-Bayesian posterior.
+Because this calibration comparison used emulator predictions, we checked
+whether emulator approximation error contributed to the
+selection results by repeating equal-weight selection with the original ODE
+model in the reference study at $n=\ResultReferenceSmallCohort$
+(Supporting Material, Section~\ref{supp-supp:selection}).
+For the populations originally selected using emulator predictions,
+recalculating outcomes with the ODE model increased mean calibration RMSE from
+\ResultSelectionEmulatedCalibration{} to \ResultSelectionExactCalibration{}.
+Repeating the entire selection using ODE outputs in the objective reduced
+mean ODE-based calibration RMSE to \ResultExactSelectionCalibration{}, but did not
+materially improve recovery of the withheld population quantities.  RMSEs
+for untreated median, untreated IQR, combination q90, and incremental benefit
+were \ResultExactMedianRMSE{}, \ResultExactIQRRMSE{}, \ResultExactUpperRMSE{}, and
+\ResultExactBenefitRMSE{}, respectively.  Thus, removing the emulator from
+selection improved calibration agreement but did not resolve the observed
+differences in recovery between selection and Bayesian inference.  This check
+does not assess emulator error in the Bayesian posterior.
 
-For equal-weight selection in the reference study at
+We separately checked whether the selection results depended on optimizer
+initialization.  For equal-weight selection in the reference study at
 $n=\ResultReferenceSmallCohort$, different optimizer starts selected different
 patients but produced similar predictions.  Supporting Material,
 Section~\ref{supp-supp:selection-diagnostics}, reports optimizer sensitivity
 and weight concentration.
 
-Closer agreement with calibration summaries did not consistently improve
-prediction of withheld population quantities.  Relative accuracy depended on
-the quantity and generating population, while Bayesian inference additionally
-provided posterior uncertainty intervals.  Their coverage was assessed in the
-recovery experiments.
+In summary, neither Bayesian inference nor selection had uniformly lower
+RMSE across the withheld population quantities and the two generating
+populations (Table~\ref{tab:vpop_rmse}).  In the reference population,
+Bayesian inference had lower RMSE for all three tumor-burden quantities,
+whereas selection had lower RMSE for incremental benefit.  In the perturbed
+population, selection had lower RMSE for untreated median, Bayesian inference
+had lower RMSE for combination q90 and incremental benefit, and untreated IQR
+errors were nearly equal across methods.  Bayesian inference additionally
+provided posterior uncertainty intervals, with coverage assessed in the
+recovery experiments (Section~\ref{sec:recovery-results}).
 The implemented selection methods returned point estimates and would require
 an additional procedure to quantify uncertainty about those quantities.
 Variation across optimizer starts measured sensitivity to the fitting
@@ -956,10 +999,19 @@ procedure rather than uncertainty about the population quantity.
 
 \subsection{Accounting for eligibility improved inference for the broader population}
 
-Eligibility-adjusted and unadjusted fits recovered the selected-cohort quantities similarly,
-but differed substantially when interpreted as estimates of the unselected
-population (Table~\ref{tab:eligibility}).  Accounting for eligibility reduced
-prediction RMSE for every quantity in the population before selection.
+We next examined whether Bayesian inference could recover the broader
+population when study eligibility favored patients with faster-growing tumors.
+Both Bayesian fits used the same summaries from eligible patients.  The
+adjusted fit inferred a broader population whose eligible subset matched those
+summaries, whereas the unadjusted fit treated the study participants as an
+unrestricted sample (Section~\ref{sec:eligibility-study}).  To predict quantities
+for the broader population, we generated patients from each inferred
+distribution without applying eligibility.
+
+Both fits predicted withheld quantities for eligible patients similarly well.
+For the broader population, however, the adjusted fit had lower RMSE for all
+four withheld quantities relative to their known true values
+(Table~\ref{tab:eligibility}).
 Without this adjustment, the nominal \ResultInterval\% intervals contained
 the truth in \ResultEligUnweightedFullMedianCoveragePct\% of datasets for
 untreated median and \ResultEligUnweightedFullUpperCoveragePct\% for the
@@ -999,29 +1051,37 @@ Incremental benefit & \ResultEligWeightedFullBenefitRMSE & \ResultEligUnweighted
 \end{tabular}
 \end{table}
 
-The improvement in broader-population predictions persisted when we analyzed
-the first and second halves of sampling separately and when we omitted each
-independent sampling ensemble in turn.  Predictions were stable across these
-checks, although some parameter diagnostics indicated incomplete mixing.
-Supporting Material, Section~\ref{supp-supp:eligibility-stability}, reports the
-prediction shifts and sampling diagnostics.
+The predictive advantage of eligibility adjustment was stable across subsets
+of posterior samples, although some parameter diagnostics indicated incomplete
+mixing (Supporting Material, Section~\ref{supp-supp:eligibility-stability}).
 
 \subsection{Computational checks in the synthetic benchmark}
 
-Centering the likelihood at population statistics instead of expected
-finite-cohort summaries produced similar recovery at
+The preceding experiments assessed recovery under different populations and
+eligibility rules.  We next examined sensitivity to likelihood construction
+and the numerical procedures used for fitting.
+First, we replaced the expected summary across repeated cohorts of the observed
+size with the corresponding statistic of the proposed patient population,
+while retaining the same cohort sampling covariance in the likelihood.
+This change in likelihood center produced similar recovery at
 $n=\ResultReferenceSmallCohort$ and nearly identical recovery at
-$n=\ResultReferenceMiddleCohort$.  Accounting for the difference between these
-two centers therefore had little effect in this benchmark.
+$n=\ResultReferenceMiddleCohort$.  The largest absolute RMSE change among the
+three tumor-burden quantities occurred for untreated IQR at
+$n=\ResultReferenceSmallCohort$: RMSE increased from
+\ResultReferenceSmallIQRRMSE{} with the primary likelihood to
+\ResultPopulationCenterSmallIQRRMSE{} with population-statistic centering
+(Supporting Material, Table~\ref{supp-tab:likelihood-centering}).
+Accounting for the difference between these
+two centers therefore had little effect in this benchmark.  The two
+likelihood constructions are described in Section~\ref{sec:computational-methods}.
 
 The remaining computational comparisons used one prespecified benchmark
 dataset.  Dimension reduction lowered sampling cost with modest changes in
-predictions.  The reduced basis retained \ResultReducedCentersText{} center
-and \ResultReducedWidthsText{} width directions, capturing at least
-\ResultReductionFraction\% of the summed squared sensitivities of expected
-cohort summaries to each parameter group near the prior center.  These
-sensitivities were scaled by cohort sampling uncertainty, as described in
-Methods.  After conditional reconstruction of omitted coordinates, the
+predictions.  We sampled \ResultReducedCentersText{} combinations of population
+centers and \ResultReducedWidthsText{} combinations of population widths.
+These combinations were selected by SVD of the Jacobian of expected cohort
+summaries at the prior center, scaled by the cohort sampling covariance
+(Section~\ref{sec:reduced-coordinate-inference}).  After conditional reconstruction of omitted coordinates, the
 largest absolute posterior mean shift across the predicted quantities was
 \ResultReducedMaxShiftSD{} posterior SD under the primary full-coordinate
 fit (Fig.~\ref{fig:computational}).  Sampling wall time fell by
@@ -1029,12 +1089,14 @@ fit (Fig.~\ref{fig:computational}).  Sampling wall time fell by
 many leapfrog integration steps.  These timings exclude posterior
 reconstruction and prediction.
 
-Doubling the patient-bank and bootstrap sample sizes while using independent
-random draws produced a larger maximum shift of \ResultMCMaxShiftSD{}
-posterior SD.  Thus the numerical likelihood approximation still affected
-predictions in this dataset.  These shifts measure differences between
-computational procedures relative to posterior uncertainty, rather than
-errors against the known truth.
+To assess sensitivity to Monte Carlo approximation in the same dataset, we
+doubled the patient-bank and bootstrap sample sizes and used a new set of
+random numbers, held fixed throughout fitting.  Across the four withheld
+quantities, the largest change in posterior mean relative to the original fit
+was \ResultMCMaxShiftSD{} times the original posterior standard deviation
+(Fig.~\ref{fig:computational}).  In this dataset, changing the Monte Carlo
+sample sizes and random-number realization affected posterior means more than
+dimension reduction did.
 
 \begin{figure}[ht]
 \centering
@@ -1046,52 +1108,83 @@ conditional omitted-coordinate reconstruction.}
 \label{fig:computational}
 \end{figure}
 
-The two posterior samplers also produced similar estimates.  On the same
+We then checked agreement between posterior samplers while holding the
+likelihood approximation fixed.  On the same
 smooth posterior target, mean estimates from the affine-invariant ensemble
 sampler (AIES) differed from NUTS by at most \ResultAIESMaxShift{} primary
 posterior SD, and all corresponding \ResultInterval\% intervals overlapped.
 In a separate univariate example, eligibility-weighted resampling agreed with
 the reference moments and quantiles of the known conditioned distribution.
 
-Some fits in the replicated recovery study retained sampler warnings.
+These checks on individual examples were complemented by diagnostics across
+the replicated recovery study (Section~\ref{sec:recovery-results}), where some fits
+retained sampler warnings.
 All recovery fits used one chain, so posterior exploration could not be
 assessed by agreement between independent chains for the same dataset.
 Supporting Material, Section~\ref{supp-supp:computational-results}, reports
 sampler agreement, resampling accuracy, timings, and diagnostics at every
 cohort size.
 
-\subsection{PDAC output stability exceeded parameter-level mixing}
+\subsection{Population inference in a pancreatic cancer QSP model}
 
-For PDAC, \ResultPDACInside{} of \ResultPDACStatistics{} calibration
-statistics lay within their \ResultInterval\% synthetic posterior predictive intervals.
-This is an in-sample fit check, not external validation.  Output summaries agreed
-across independent ensembles, whereas sampled-coordinate diagnostics showed
-residual mixing problems (Table~\ref{tab:pdac_diagnostics}).  Autocorrelation
-estimates for ensemble-mean series remained provisional, and the weakest coordinate had
-approximately \ResultPDACEffectiveIterations{} effective ensemble iterations.
-The diagnostics support stability of the evaluated outputs, not convergence of
-the full population-parameter posterior.
+We next applied the framework to infer a patient population in a pancreatic
+ductal adenocarcinoma (PDAC) QSP model with \ResultPDACParameters{}
+mechanistic parameters.  Inference combined \ResultPDACStatistics{}
+published calibration summaries from \ResultPDACCohorts{} cohorts, covering
+baseline tumor and immune features, tumor growth, and immune measurements
+under treatment.  Eligibility conditioning represented patients reaching
+diagnosis within the modeled time window, while neural emulation and
+dimension reduction supported posterior sampling in this larger model.
 
-\begin{table}[ht]
-\centering
-\caption{PDAC fitting diagnostics.  Output differences and MCSE are divided by
-pooled posterior SD.  Interval overlap is the shared length divided by the
-shorter of each pair of \ResultInterval\% intervals, minimized across outputs
-and ensemble pairs.}
-\label{tab:pdac_diagnostics}
-\begin{tabular}{lr}
-\toprule
-Diagnostic & Value \\
-\midrule
-Mean acceptance fraction & \ResultPDACAcceptance \\
-Maximum sampled-coordinate summary $\widehat R$ & \ResultPDACParameterRhat \\
-Maximum output $\widehat R$ & \ResultPDACOutputRhat \\
-Maximum output mean range (posterior SD) & \ResultPDACOutputRange \\
-Maximum estimated output mean MCSE (posterior SD) & \ResultPDACOutputMCSE \\
-Minimum pairwise output interval overlap & \ResultPDACOutputOverlap \\
-\bottomrule
-\end{tabular}
-\end{table}
+The inferred population distribution supplied estimates of patient variation
+and uncertainty about population quantities.  For each posterior draw, we
+calculated the tenth percentile, median, and ninetieth percentile of patient
+outcomes for baseline immune and stromal features, tumor growth, and
+treatment-related immune outputs.  This yielded posterior distributions for
+\ResultPDACOutputQuantities{} population quantities: the quantiles described
+variation among patients, while their posterior distributions described
+uncertainty about those quantiles.  Unlike the synthetic experiments, this
+application had no known population truth against which to measure recovery.
+We assessed the resulting fit using the observed study summaries and checked
+the numerical consistency of these population estimates across sampling runs.
+
+We first checked how well the fitted model represented the calibration data.
+For each summary, a posterior predictive interval described the range expected
+in another cohort with the same size and study conditions.  The interval
+combined uncertainty about the population with variation from sampling a
+finite cohort, using the Gaussian synthetic-likelihood approximation.
+Of the \ResultPDACStatistics{} observed summaries, \ResultPDACInside{} fell
+within their \ResultInterval\% predictive intervals.  All
+\ResultPDACOutside{} summaries outside these intervals were baseline
+measurements involving immune-cell composition, cytokines, or collagen
+(Supporting Material, Table~\ref{supp-tab:pdac_missed_targets}).  This was a
+check of agreement with the data used for fitting, not an assessment against
+independent clinical observations.
+
+To assess numerical reliability of the inferred quantities, we compared their
+posterior distributions across \ResultPDACEnsembles{} independent sampling
+ensembles.  The largest difference between ensemble posterior means was
+\ResultPDACOutputRange{} pooled posterior standard deviations.  In other
+words, differences between runs were small relative to the inferred
+uncertainty about the population quantities.  The largest estimated Monte
+Carlo standard error was \ResultPDACOutputMCSE{} posterior standard deviations.
+This measures numerical uncertainty in an estimated posterior mean caused
+by finite sampling, rather than uncertainty about the population itself.
+Supporting Material, Section~\ref{supp-supp:pdac-analysis}, describes the
+output diagnostics and their calculation.
+
+Sampling of the population parameters showed less agreement.  The maximum
+$\widehat R$ was \ResultPDACParameterRhat{} for summaries of the sampled
+parameter coordinates, compared with \ResultPDACOutputRhat{} for the output quantities.
+This diagnostic compares variation within and between runs, with values
+closer to one indicating better agreement.  Some parameter combinations
+retained mixing warnings, and estimates of sampling efficiency remained
+provisional (Supporting Material, Table~\ref{supp-tab:pdac_diagnostics}).
+This application extended population inference from synthetic cohorts to
+clinical summary data in a larger QSP model, yielding estimates of patient
+variation in baseline and treatment outcomes together with uncertainty about
+those estimates.  The remaining calibration discrepancies and incomplete
+posterior exploration warrant further assessment.
 
 \section{Discussion}
 
@@ -1217,16 +1310,19 @@ vectors.  The inferred distribution supplies new parameter combinations
 directly.  Their plausibility depends on the specified population family and
 mechanistic model, and generating more patients adds no new clinical evidence.
 
-Eligibility conditioning makes the relationship between study participants and
-the population of interest explicit within the same inferential framework.
+Using these generated patients for prediction also requires specifying whose
+outcomes they represent.  Eligibility conditioning makes the relationship
+between study participants and the population of interest explicit within
+the same inferential framework.
 In the replicated experiment, accounting for eligibility improved predictions
 before selection even though adjusted and unadjusted fits described eligible
 patients similarly well.  This illustrates why the sampling model should
 reflect how patients entered the study.  Its usefulness depends on the accuracy
 of the specified eligibility model.
 
-Neural emulation and dimension reduction address different computational
-costs.  The emulator replaces repeated mechanistic solves with less expensive
+Fitting this population model requires repeated patient simulation and
+posterior exploration.  Neural emulation and dimension reduction address
+these two computational costs.  The emulator replaces repeated mechanistic solves with less expensive
 predictions at each likelihood evaluation.  Dimension reduction lowers the
 number of population coordinates explored by MCMC, while the covariance
 correction and conditional reconstruction approximately propagate uncertainty
@@ -1244,8 +1340,8 @@ support assessing numerical accuracy for the intended predictions as well as
 for population parameters.  Agreement in selected outputs alone does not
 establish exploration of the full posterior.
 
-The population and selection assumptions limit what can be learned from the
-data.  We assumed a Gaussian distribution on transformed patient parameters
+Beyond numerical stability, the population and selection assumptions limit
+what can be learned from the data.  We assumed a Gaussian distribution on transformed patient parameters
 and a fixed between-parameter correlation matrix.  Differences between studies
 beyond the modeled eligibility criteria, and measurement error, are not
 accounted for.  The replicated eligibility

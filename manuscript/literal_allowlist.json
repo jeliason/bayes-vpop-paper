@@ -118,5 +118,17 @@
   "$B_g^{\\mathsf T}r_g=0$.  The retained and omitted components are independent": "Mathematical notation or identity; not an empirical value.",
   "\\multicolumn{4}{l}{Reference population, $n=\\ResultReferenceSmallCohort$} \\\\": "Table column span; layout only.",
   "\\multicolumn{4}{l}{Reference population, $n=\\ResultReferenceMiddleCohort$} \\\\": "Table column span; layout only.",
-  "\\multicolumn{4}{l}{Perturbed population, $n=\\ResultPerturbedCohort$} \\\\": "Table column span; layout only."
+  "\\multicolumn{4}{l}{Perturbed population, $n=\\ResultPerturbedCohort$} \\\\": "Table column span; layout only.",
+  "\\multicolumn{3}{l}{$n=\\ResultReferenceSmallCohort$} \\\\": "Table column count; cohort size is a data-sourced macro.",
+  "\\multicolumn{3}{l}{$n=\\ResultReferenceMiddleCohort$} \\\\": "Table column count; cohort size is a data-sourced macro.",
+  "of CD8 cells to regulatory T cells (Tregs).  Panel C shows tumor-diameter growth.": "Biological marker or cytokine identifier; not a numerical result.",
+  "Panel D shows the paired change in the CD8/Treg ratio between GVAX with nivolumab": "Biological marker or cytokine identifier; not a numerical result.",
+  "Progenitor-exhausted CD8 fraction & Lower quartile & Freed-Pastor & Below \\\\": "Biological marker or cytokine identifier; not a numerical result.",
+  "Progenitor-exhausted CD8 fraction & Median & Freed-Pastor & Below \\\\": "Biological marker or cytokine identifier; not a numerical result.",
+  "Tumor IL-6 concentration & IQR & Ghassemzadeh & Below \\\\": "Biological marker or cytokine identifier; not a numerical result.",
+  "Tumor CCL2 concentration & Median & Ghassemzadeh & Below \\\\": "Biological marker or cytokine identifier; not a numerical result.",
+  "CD8/Treg ratio & Mean & Golesworthy & Below \\\\": "Biological marker or cytokine identifier; not a numerical result.",
+  "CD8 density & SE & Jansen (DOG1-negative) & Below \\\\": "Biological marker or cytokine identifier; not a numerical result.",
+  "CD8 fraction & Upper quartile & Li & Below \\\\": "Biological marker or cytokine identifier; not a numerical result.",
+  "and we summarize the base-two logarithm of the ratio of their CD8/Treg balances.": "Biological marker or cytokine identifier; not a numerical result."
 }

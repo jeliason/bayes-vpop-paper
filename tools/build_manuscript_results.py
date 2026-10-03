@@ -265,6 +265,23 @@ def build():
             add(prefix + label, op([d[key] for d in diagnostics]), fmt, sources, f"{label} of diagnostics.{key}")
         add(prefix + "DivergentFits", sum(d["divergences"] > 0 for d in diagnostics), "int", sources, "count(diagnostics.divergences>0)")
         add(prefix + "PriorInitializations", sum(r["fit"].get("initialization", "default") == "prior_center" for _, r in selected), "int", sources, "count(fit.initialization=prior_center)")
+    population_paths = sorted((SMALL / "fits").glob("population_*_summary.json"))
+    population_reports = [record.json(p) for p in population_paths]
+    for n, size in ((10, "Small"), (30, "Middle")):
+        selected = [(p, r) for p, r in zip(population_paths, population_reports)
+                    if r["fit"]["truth"] == "reference" and r["fit"]["n"] == n]
+        primary_ids = {r["fit"]["corpus_index"] for r in reports
+                       if r["fit"]["truth"] == "reference" and r["fit"]["n"] == n}
+        require(len(selected) == len(primary_ids) and
+                {r["fit"]["corpus_index"] for _, r in selected} == primary_ids,
+                f"Unmatched likelihood-centering comparison at n={n}")
+        rows = recovery([r for _, r in selected])
+        for short, functional in FUNCTIONALS.items():
+            row = next(r for r in rows if r["functional"] == functional)
+            add("PopulationCenter" + size + short + "RMSE", row["rmse"], ".3f",
+                [p for p, _ in selected],
+                f"tools.analyze_small_benchmark.recovery: population, reference, n={n}, {functional}, rmse")
+
     ref_rows = [r for r in recovery_rows if r["truth"] == "reference"]
     for suffix, op in (("Min", min), ("Max", max)):
         add("ReferenceCoverage" + suffix, op(r["coverage"] for r in ref_rows), ".2f", paths, f"{suffix} reference recovery coverage")
@@ -430,6 +447,16 @@ def build():
 
 
 def add_pdac_results(record):
+    from tools.plot_pdac_application import application_data
+    rows, observed, low, high, center, sd, inside, outputs, archives = application_data()
+    sources = ["data/calibration_targets.csv", "tools/plot_pdac_application.py",
+               "calibration_data.py", *archives]
+    for name, value, calculation in (
+        ("PDACCohorts", len({r["cohort_id"] for r in rows}), "distinct calibration cohort IDs"),
+        ("PDACOutside", int((~inside).sum()), "observations outside archived synthetic predictive intervals"),
+        ("PDACOutputQuantities", outputs.shape[-1], "number of evaluated output quantiles"),
+    ):
+        record.add(name, value, "int", sources, calculation)
     settings = "manuscript/pdac_fitting.json"
     selection = record.json(settings)
     manifest = record.json(selection["run_manifest"])

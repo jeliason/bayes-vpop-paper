@@ -613,6 +613,42 @@ $N$-patient bank while retaining $\widehat V_k(\phi)$.  This comparison isolates
 the effect of likelihood centering.  It is separate from the comparison with
 summary-matching virtual-population methods.
 
+Table~\ref{tab:likelihood-centering} compares RMSE for all four withheld
+quantities using the same reference-population datasets at each cohort size.
+The largest absolute change among the tumor-burden quantities was for
+untreated IQR at the smaller cohort size.  Incremental-benefit RMSE also
+increased at that cohort size, while changes at the larger cohort size were
+smaller for every quantity.
+
+\begin{table}[ht]
+\centering
+\caption{Effect of likelihood centering on RMSE across
+\ResultReferenceSmallCount{} reference-population datasets per cohort size.
+Finite-cohort centering uses the expected summary from cohorts of the observed
+size; population centering uses the corresponding patient-bank statistic.
+Both retain the same cohort sampling covariance construction.
+Tumor-burden quantities use the analysis scale; incremental benefit uses
+probability units.}
+\label{tab:likelihood-centering}
+\begin{tabular}{lrr}
+\toprule
+Quantity & Finite-cohort centering & Population centering \\
+\midrule
+\multicolumn{3}{l}{$n=\ResultReferenceSmallCohort$} \\
+Untreated median & \ResultReferenceSmallMedianRMSE & \ResultPopulationCenterSmallMedianRMSE \\
+Untreated IQR & \ResultReferenceSmallIQRRMSE & \ResultPopulationCenterSmallIQRRMSE \\
+Combination q90 & \ResultReferenceSmallUpperRMSE & \ResultPopulationCenterSmallUpperRMSE \\
+Incremental benefit & \ResultReferenceSmallBenefitRMSE & \ResultPopulationCenterSmallBenefitRMSE \\
+\midrule
+\multicolumn{3}{l}{$n=\ResultReferenceMiddleCohort$} \\
+Untreated median & \ResultReferenceMiddleMedianRMSE & \ResultPopulationCenterMiddleMedianRMSE \\
+Untreated IQR & \ResultReferenceMiddleIQRRMSE & \ResultPopulationCenterMiddleIQRRMSE \\
+Combination q90 & \ResultReferenceMiddleUpperRMSE & \ResultPopulationCenterMiddleUpperRMSE \\
+Incremental benefit & \ResultReferenceMiddleBenefitRMSE & \ResultPopulationCenterMiddleBenefitRMSE \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 
 These checks separate the effects of dimension reduction, finite Monte Carlo
 approximation, eligibility resampling, and sampler choice.
@@ -789,6 +825,79 @@ Fitted-summary checks compared each calibration statistic with its marginal
 Gaussian synthetic posterior predictive interval, including omitted-direction
 covariance.  These are checks against the data used for fitting, not an
 assessment of predictions against an independent clinical dataset.
+
+
+\subsection{Calibration discrepancies and output interpretation}
+
+All \ResultPDACOutside{} summaries outside their marginal predictive
+intervals were baseline targets (Table~\ref{tab:pdac_missed_targets}).
+An observation below its interval means that the fitted predictive distribution
+places that reported statistic too high.  The intervals include finite-cohort
+sampling variation and posterior uncertainty and are evaluated on each target's
+analysis scale.  We reproduce the archived predictive calculation with its original random
+seed.  These are marginal checks, not a simultaneous confidence region for
+all calibration summaries.
+
+\begin{table}[ht]
+\centering
+\caption{Baseline calibration summaries outside their
+\ResultInterval\% synthetic posterior predictive intervals.  Direction gives
+the observation's location relative to its interval.  SE denotes the reported
+standard error, SD the standard deviation, and IQR the interquartile range.
+Study names identify source cohorts in the calibration-data table supplied with the code.}
+\label{tab:pdac_missed_targets}
+\small
+\begin{tabular}{llll}
+\toprule
+Measurement & Statistic & Study & Direction \\
+\midrule
+VEGF concentration & SE & Delitto & Above \\
+Progenitor-exhausted CD8 fraction & Lower quartile & Freed-Pastor & Below \\
+Progenitor-exhausted CD8 fraction & Median & Freed-Pastor & Below \\
+Tumor IL-6 concentration & IQR & Ghassemzadeh & Below \\
+Tumor CCL2 concentration & Median & Ghassemzadeh & Below \\
+CD8/Treg ratio & Mean & Golesworthy & Below \\
+CD8 density & SE & Jansen (DOG1-negative) & Below \\
+CD8 fraction & Upper quartile & Li & Below \\
+Collagen I level & SD & Xu & Below \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The output diagnostics assess \ResultPDACOutputQuantities{} quantities:
+the lower decile, median, and upper decile of each baseline and treatment
+output listed in the archived output report.  For the paired treatment
+comparison, the same virtual
+patient parameters are evaluated under GVAX alone and GVAX with nivolumab,
+and we summarize the base-two logarithm of the ratio of their CD8/Treg balances.
+Differences among patient percentiles describe heterogeneity.  Posterior
+intervals for each percentile describe uncertainty in the inferred patient
+distribution, conditional on the model and diagnosis eligibility.
+
+Autocorrelation estimates for ensemble-mean parameter series remained
+provisional.  The weakest coordinate had approximately
+\ResultPDACEffectiveIterations{} effective ensemble iterations.
+
+\begin{table}[ht]
+\centering
+\caption{PDAC fitting diagnostics.  Output differences and MCSE are divided by
+pooled posterior SD.  Interval overlap is the shared length divided by the
+shorter of each pair of \ResultInterval\% intervals, minimized across outputs
+and ensemble pairs.}
+\label{tab:pdac_diagnostics}
+\begin{tabular}{lr}
+\toprule
+Diagnostic & Value \\
+\midrule
+Mean acceptance fraction & \ResultPDACAcceptance \\
+Maximum sampled-coordinate summary $\widehat R$ & \ResultPDACParameterRhat \\
+Maximum output $\widehat R$ & \ResultPDACOutputRhat \\
+Maximum output mean range (posterior SD) & \ResultPDACOutputRange \\
+Maximum estimated output mean MCSE (posterior SD) & \ResultPDACOutputMCSE \\
+Minimum pairwise output interval overlap & \ResultPDACOutputOverlap \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
