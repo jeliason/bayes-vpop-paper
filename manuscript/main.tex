@@ -88,13 +88,14 @@ Accounting for eligibility improved predictions for the broader population,
 even when models that ignored eligibility described study participants
 similarly well.  The method also had limitations: in one test where the true
 population differed from the model's initial expectations, it underestimated
-the spread of untreated tumor burden, and its uncertainty ranges too often
-missed the true value.
+the spread of untreated tumor burden, and its uncertainty ranges contained
+the true value less often than their stated probability implied.
 
 Computational approximations enabled application to a pancreatic cancer model,
 where clinical summaries informed patient distributions and uncertainty about
-them.  Some observations remained poorly reproduced, and computational checks
-did not establish that all plausible populations had been explored.
+them.  Population predictions were consistent across independent runs, while
+remaining discrepancies with the observed data and uncertainty about some
+population parameters warrant further assessment.
 The approach provides virtual populations
 for simulation while carrying uncertainty from limited clinical evidence into
 predictions.
