@@ -132,3 +132,71 @@ def plot():
 
 if __name__=='__main__':
     print(json.dumps(plot(),indent=2))
+
+
+def plot_inference():
+    """Illustrate cohort prediction and uncertainty in patient quantiles."""
+    rows, observed, low, high, center, sd, inside, outputs, _ = application_data()
+    fig, (ax, bx) = plt.subplots(2, 1, figsize=(9, 7.5),
+                                gridspec_kw={'height_ratios': [1.15, 1]},
+                                layout='constrained')
+    groups = [('baseline_no_treatment', 'Baseline'),
+              ('clinical_progression', 'Growth'),
+              ('gvax_neoadjuvant', 'GVAX'),
+              ('gvax_nivo_neoadjuvant', 'GVAX + nivolumab')]
+    order = np.array([i for key, _ in groups for i, r in enumerate(rows)
+                      if r['scenario'] == key])
+    assert len(order) == len(rows)
+    x = np.arange(len(rows))
+    ax.vlines(x, ((low-center)/sd)[order], ((high-center)/sd)[order],
+              color='#b5c4ce', lw=2.5)
+    z = ((observed-center)/sd)[order]
+    ok = inside[order]
+    ax.scatter(x[ok], z[ok], color='#0072B2', s=18, zorder=3)
+    ax.scatter(x[~ok], z[~ok], color='#D55E00', marker='D', s=24, zorder=3)
+    ax.axhline(0, color='.5', lw=.8, ls='--')
+    ticks, labels, start = [], [], 0
+    for key, label in groups:
+        count = sum(r['scenario'] == key for r in rows)
+        if start:
+            ax.axvline(start-.5, color='.85', lw=.8)
+        ticks.append(start+(count-1)/2); labels.append(label)
+        start += count
+    ax.set_xticks(ticks, labels)
+    ax.set_xlim(-1, len(rows))
+    ax.set_ylabel('Difference from predictive mean\n(predictive SD)')
+    ax.set_title('A  Predicting reported cohort summaries', loc='left', fontweight='bold')
+    ax.legend(handles=[
+        Line2D([], [], color='#b5c4ce', lw=3, label='90% posterior predictive interval'),
+        Line2D([], [], color='#0072B2', marker='o', ls='', label='Observed: inside'),
+        Line2D([], [], color='#D55E00', marker='D', ls='', label='Observed: outside'),
+    ], loc='upper center', bbox_to_anchor=(.5, -.12), ncol=3, frameon=False, fontsize=9)
+
+    # Baseline collagen fraction: q10, median, q90 in archived output order.
+    quantiles = outputs[:, :, [5, 13, 21]].reshape(-1, 3)
+    assert np.all(np.diff(quantiles, axis=1) >= 0)
+    lower, median, upper = np.quantile(quantiles, [.05, .5, .95], axis=0)
+    y = np.arange(3)
+    bx.errorbar(median, y, xerr=[median-lower, upper-median], fmt='o',
+                color='#0072B2', capsize=5, lw=2, ms=6)
+    bx.set_yticks(y, ['10th percentile', 'Median', '90th percentile'])
+    bx.invert_yaxis()
+    bx.set_xlabel('Baseline collagen fraction')
+    bx.set_ylabel('Quantile among patients')
+    bx.set_xlim(left=0)
+    bx.set_ylim(2.8, -.7)
+    bx.annotate('', xy=(median[0], 2.55), xytext=(median[2], 2.55),
+                arrowprops={'arrowstyle': '<->', 'color': '#555555'})
+    bx.text((median[0]+median[2])/2, 2.7, 'Estimated 10th–90th percentile range among patients',
+            ha='center', va='center', fontsize=10)
+    bx.set_title('B  Patient variation and uncertainty about its quantiles',
+                 loc='left', fontweight='bold')
+    bx.legend(handles=[Line2D([], [], color='#0072B2', marker='o',
+                   label='Posterior median and 90% credible interval for each quantile')],
+              loc='upper left', frameon=False, fontsize=9)
+    for a in (ax, bx):
+        a.spines[['top', 'right']].set_visible(False)
+    bx.grid(axis='x', alpha=.15)
+    out = ROOT/'output'
+    fig.savefig(out/'pdac_inference_uncertainty.png', dpi=240)
+    plt.close(fig)

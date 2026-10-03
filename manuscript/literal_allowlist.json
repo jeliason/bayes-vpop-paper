@@ -130,5 +130,7 @@
   "CD8/Treg ratio & Mean & Golesworthy & Below \\\\": "Biological marker or cytokine identifier; not a numerical result.",
   "CD8 density & SE & Jansen (DOG1-negative) & Below \\\\": "Biological marker or cytokine identifier; not a numerical result.",
   "CD8 fraction & Upper quartile & Li & Below \\\\": "Biological marker or cytokine identifier; not a numerical result.",
-  "and we summarize the base-two logarithm of the ratio of their CD8/Treg balances.": "Biological marker or cytokine identifier; not a numerical result."
+  "and we summarize the base-two logarithm of the ratio of their CD8/Treg balances.": "Biological marker or cytokine identifier; not a numerical result.",
+  "\\multicolumn{5}{l}{Eligible patients} \\\\": "Table column span; layout only.",
+  "\\multicolumn{5}{l}{Population before selection} \\\\": "Table column span; layout only."
 }

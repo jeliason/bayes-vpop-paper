@@ -18,6 +18,24 @@ trajectory or extraction cache. Fresh simulation/fitting follows the separate
 
 ## Restore
 
+The October 3 likelihood-centering comparison also requires the reports selected
+by `config/likelihood_centering_artifacts.json`. Install this extension before
+regenerating manuscript numbers and figures:
+
+```sh
+python -m tools.pdac_bundle install /path/to/likelihood-centering \
+  --manifest config/likelihood_centering_artifacts.json --profile all
+```
+
+The verified local export is
+`artifacts/releases/2026-10-03/likelihood-centering` (80 reports, approximately
+1.7 MB). Like the other bundles, this directory is outside Git and still needs
+public archival deposit. The source environment also requires the sibling
+`bayes-vpop` checkout configured in `pyproject.toml`; its module hashes are
+recorded in `manuscript/generated/numbers.json`. A Git clone alone does not
+contain all inputs. The manuscript build regenerates figures and numerical
+results from saved analyses, rather than rerunning simulation and inference.
+
 The September 29 VPop comparison additionally requires the extension selected
 by `config/vpop_matched_artifacts.json`. The historical September 15 bundles
 remain unchanged. Install the extension after those bundles and before

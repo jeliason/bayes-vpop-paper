@@ -191,8 +191,8 @@ def main():
     rng = np.random.default_rng(1)
     for ax, (name, values) in zip(axes, plotted.items()):
         bayes_values, vpop_values, weighted_values, truth = values
-        groups = ((0, bayes_values, "C0"), (1, vpop_values, "C2"),
-                  (2, weighted_values, "C4"))
+        groups = ((0, bayes_values, "#0072B2"), (1, vpop_values, "#009E73"),
+                  (2, weighted_values, "#CC79A7"))
         for x, estimates, color in groups:
             ax.scatter(x + rng.uniform(-.08, .08, len(estimates)),
                        np.asarray(estimates) - truth, s=12, alpha=.55, color=color)

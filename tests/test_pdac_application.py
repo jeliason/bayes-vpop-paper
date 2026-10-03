@@ -27,6 +27,9 @@ class PDACApplicationTests(unittest.TestCase):
             rows = list(csv.DictReader(f))
         np.testing.assert_allclose(outputs.mean(axis=(0,1)),
                                    [float(r['long_mean']) for r in rows])
+        self.assertEqual([rows[i]['output'] for i in (5, 13, 21)],
+                         ['Collagen fraction q10', 'Collagen fraction median',
+                          'Collagen fraction q90'])
         self.assertEqual(rows[7]['output'],'Diameter growth (cm/year) q10')
         self.assertEqual(rows[8]['output'],'CD8/Treg balance median')
         self.assertEqual(rows[44]['output'],'Nivolumab effect on CD8/Treg balance q90')

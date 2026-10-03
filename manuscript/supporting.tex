@@ -473,6 +473,17 @@ The corresponding mean interval widths decreased from \ResultReferenceSmallMedia
 apart from similar incremental benefit scores of \ResultReferenceMiddleBenefitScore{} and \ResultReferenceLargeBenefitScore{} at $n=\ResultReferenceMiddleCohort$ and
 $n=\ResultReferenceLargeCohort$.
 
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{small_model_interval_scores.png}
+\caption{Mean interval scores for \ResultInterval\% posterior intervals across
+\ResultReferenceSmallCount{} reference-population datasets per cohort size.
+Scores combine interval width with a penalty for missing the truth; smaller
+values are better.  Tumor-burden quantities use the analysis scale and
+incremental benefit uses probability units.}
+\label{fig:interval-scores}
+\end{figure}
+
 \section{Comparison with summary-matching virtual populations}
 \label{supp:selection}
 
@@ -485,6 +496,40 @@ replications of either published algorithm.  This comparison used cohorts
 without eligibility restrictions: selection here refers to choosing virtual
 patients during fitting, not determining which patients enter a study.
 
+
+\begin{table}[ht]
+\centering
+\caption{RMSE for held-out population quantities across
+\ResultReferenceSmallCount{} reference-population datasets with
+$n=\ResultReferenceSmallCohort$ and $n=\ResultReferenceMiddleCohort$ each,
+and \ResultPerturbedCount{}
+perturbed-population datasets with $n=\ResultPerturbedCohort$.
+Tumor-burden quantities use $\log_{10}(1+T)$.  Incremental benefit is a probability.}
+\label{tab:vpop_rmse}
+\begin{tabular}{lrrr}
+\toprule
+Quantity & Finite-cohort Bayes & Equal-weight VPop & Weighted VPop \\
+\midrule
+\multicolumn{4}{l}{Reference population, $n=\ResultReferenceSmallCohort$} \\
+Untreated median & \ResultReferenceSmallMedianRMSE & \ResultEqualMedianRMSE & \ResultWeightedMedianRMSE \\
+Untreated IQR & \ResultReferenceSmallIQRRMSE & \ResultEqualIQRRMSE & \ResultWeightedIQRRMSE \\
+Combination q90 & \ResultReferenceSmallUpperRMSE & \ResultEqualUpperRMSE & \ResultWeightedUpperRMSE \\
+Incremental benefit & \ResultReferenceSmallBenefitRMSE & \ResultEqualBenefitRMSE & \ResultWeightedBenefitRMSE \\
+\midrule
+\multicolumn{4}{l}{Reference population, $n=\ResultReferenceMiddleCohort$} \\
+Untreated median & \ResultReferenceMiddleMedianRMSE & \ResultReferenceMiddleEqualMedianRMSE & \ResultReferenceMiddleWeightedMedianRMSE \\
+Untreated IQR & \ResultReferenceMiddleIQRRMSE & \ResultReferenceMiddleEqualIQRRMSE & \ResultReferenceMiddleWeightedIQRRMSE \\
+Combination q90 & \ResultReferenceMiddleUpperRMSE & \ResultReferenceMiddleEqualUpperRMSE & \ResultReferenceMiddleWeightedUpperRMSE \\
+Incremental benefit & \ResultReferenceMiddleBenefitRMSE & \ResultReferenceMiddleEqualBenefitRMSE & \ResultReferenceMiddleWeightedBenefitRMSE \\
+\midrule
+\multicolumn{4}{l}{Perturbed population, $n=\ResultPerturbedCohort$} \\
+Untreated median & \ResultPerturbedMedianRMSE & \ResultPerturbedEqualMedianRMSE & \ResultPerturbedWeightedMedianRMSE \\
+Untreated IQR & \ResultPerturbedIQRRMSE & \ResultPerturbedEqualIQRRMSE & \ResultPerturbedWeightedIQRRMSE \\
+Combination q90 & \ResultPerturbedUpperRMSE & \ResultPerturbedEqualUpperRMSE & \ResultPerturbedWeightedUpperRMSE \\
+Incremental benefit & \ResultPerturbedBenefitRMSE & \ResultPerturbedEqualBenefitRMSE & \ResultPerturbedWeightedBenefitRMSE \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Equal-weight selection}
 
@@ -580,6 +625,17 @@ respectively, and \ResultPerturbedCalibrationBankDifference{} in
 the perturbed datasets.  This check addresses patient-bank Monte Carlo
 variation, not uncertainty from finite posterior sampling.
 
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{small_model_vpop_comparison_n10.png}
+\caption{Individual-dataset point-estimate errors in the reference population
+at $n=\ResultReferenceSmallCohort$.  Each dot represents one of
+\ResultReferenceSmallCount{} calibration datasets; zero denotes the true
+population quantity.  Tumor-burden errors use the analysis scale and
+incremental-benefit errors use probability units.}
+\label{fig:vpop-errors}
+\end{figure}
 
 \subsection{Weight concentration and optimizer sensitivity}
 \label{supp:selection-diagnostics}
@@ -680,6 +736,17 @@ comparing the two halves of the retained draws.  Walkers were initialized in a
 small neighborhood of the reference population.
 
 
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.90\linewidth]{small_model_computational_checks.png}
+\caption{Posterior means and \ResultInterval\% intervals in one prespecified $n=\ResultReferenceMiddleCohort$ dataset.
+Each quantity is centered at the primary posterior mean and divided by its
+primary posterior standard deviation.  Bars show posterior credible intervals, not uncertainty in the estimated
+mean shifts.  Reduced-fit predictions include
+conditional omitted-coordinate reconstruction.}
+\label{fig:computational}
+\end{figure}
+
 \subsection{Numerical results and sampling diagnostics}
 \label{supp:computational-results}
 
@@ -765,6 +832,34 @@ second halves of retained sampling and from subsets omitting each independent
 ensemble in turn.  All datasets were retained, including fits with diagnostic
 warnings.  We did not test sensitivity to the number of candidate patients
 used for eligibility-weighted resampling.
+
+\begin{table}[ht]
+\centering
+\caption{Eligibility study across \ResultEligDatasets{} datasets.  Adjusted fits
+account for study eligibility; unadjusted fits treat participants as an
+unrestricted sample.  Coverage is the
+fraction of nominal \ResultInterval\% intervals containing the truth.
+Tumor-burden quantities use the analysis scale.  Benefit is a probability.}
+\label{tab:eligibility}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{RMSE} & \multicolumn{2}{c}{Coverage} \\
+Quantity & Adjusted & Unadjusted & Adjusted & Unadjusted \\
+\midrule
+\multicolumn{5}{l}{Eligible patients} \\
+Untreated median & \ResultEligWeightedSelectedMedianRMSE & \ResultEligUnweightedSelectedMedianRMSE & \ResultEligWeightedSelectedMedianCoverage & \ResultEligUnweightedSelectedMedianCoverage \\
+Untreated IQR & \ResultEligWeightedSelectedIQRRMSE & \ResultEligUnweightedSelectedIQRRMSE & \ResultEligWeightedSelectedIQRCoverage & \ResultEligUnweightedSelectedIQRCoverage \\
+Combination q90 & \ResultEligWeightedSelectedUpperRMSE & \ResultEligUnweightedSelectedUpperRMSE & \ResultEligWeightedSelectedUpperCoverage & \ResultEligUnweightedSelectedUpperCoverage \\
+Incremental benefit & \ResultEligWeightedSelectedBenefitRMSE & \ResultEligUnweightedSelectedBenefitRMSE & \ResultEligWeightedSelectedBenefitCoverage & \ResultEligUnweightedSelectedBenefitCoverage \\
+\midrule
+\multicolumn{5}{l}{Population before selection} \\
+Untreated median & \ResultEligWeightedFullMedianRMSE & \ResultEligUnweightedFullMedianRMSE & \ResultEligWeightedFullMedianCoverage & \ResultEligUnweightedFullMedianCoverage \\
+Untreated IQR & \ResultEligWeightedFullIQRRMSE & \ResultEligUnweightedFullIQRRMSE & \ResultEligWeightedFullIQRCoverage & \ResultEligUnweightedFullIQRCoverage \\
+Combination q90 & \ResultEligWeightedFullUpperRMSE & \ResultEligUnweightedFullUpperRMSE & \ResultEligWeightedFullUpperCoverage & \ResultEligUnweightedFullUpperCoverage \\
+Incremental benefit & \ResultEligWeightedFullBenefitRMSE & \ResultEligUnweightedFullBenefitRMSE & \ResultEligWeightedFullBenefitCoverage & \ResultEligUnweightedFullBenefitCoverage \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Prediction stability and sampling diagnostics}
 \label{supp:eligibility-stability}

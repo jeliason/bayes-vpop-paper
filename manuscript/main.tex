@@ -453,7 +453,7 @@ and the sources of variation they include.
 \caption{Patient heterogeneity, population uncertainty, and prediction.
 (A) Each posterior draw defines one plausible patient distribution.
 Differences among patients within a distribution represent heterogeneity.
-Differences across posterior distributions represent uncertainty about the
+Differences across these patient distributions represent uncertainty about the
 population.  The illustrated populations are alternative posterior draws,
 not patient subgroups, and the curves are schematic.
 (B) A population quantity is calculated separately for each posterior draw.
@@ -518,7 +518,7 @@ covariance at the prior reference.  Scaling by $L_0^{-1}$ expresses changes in
 expected summaries relative to their cohort sampling uncertainty, accounting
 for correlations among summaries.  This puts summaries with different units
 on a common scale and gives greater weight to changes that are large relative
-to sampling noise.  The singular-value decomposition
+to sampling noise.  The singular-value decomposition (SVD)
 \begin{equation*}
  W_g=U_gD_gQ_g^{\mathsf T},
  \qquad d_{g1}\geq d_{g2}\geq\cdots\geq0,
@@ -644,9 +644,11 @@ the model family and fitting prior unchanged.
 
 Each recovery fit used one MCMC chain.  We compared posterior estimates of
 the withheld quantities with their known generating values using bias and root mean squared error (RMSE).  We assessed
-interval width and coverage (how often intervals contained the known value),
-and reduction in uncertainty about population parameters.  Predictions were
-evaluated with the original ODE model.  The population settings, sampling
+interval width, coverage (how often intervals contained the known value), and
+interval score, which combines interval width with a penalty for missing the
+known value.  We also assessed reduction in uncertainty about population
+parameters.  Predictions were evaluated with the original ODE model.
+The population settings, sampling
 protocol, and scoring definitions are in Supporting Material,
 Section~\ref{supp-supp:recovery}.
 
@@ -663,8 +665,8 @@ calibration summaries as the Bayesian method, using the
 \ResultReferenceSmallCount{} reference-population datasets at each of
 $n=\ResultReferenceSmallCohort$ and $n=\ResultReferenceMiddleCohort$, and the
 \ResultPerturbedCount{} perturbed-population datasets at
-$n=\ResultPerturbedCohort$.  All comparisons used the same candidate pool and
-optimization settings.  The shared cohort size permits a direct comparison
+$n=\ResultPerturbedCohort$.  Both selection methods used the same candidate pool and optimization
+settings across the reference and perturbed comparisons.  The shared cohort size permits a direct comparison
 between the reference and perturbed populations.
 
 We compared estimation error for the withheld quantities across these datasets.
@@ -690,7 +692,7 @@ the same observed cohort summaries.  In the eligibility-adjusted fit, each
 proposed distribution represented the population before selection.  We drew
 candidate patients from that distribution and applied the known eligibility
 rule when sampling simulated study cohorts.  The fit therefore inferred a
-broader population whose eligible subset reproduced the observed summaries.
+broader population whose eligible subset could account for the observed summaries.
 The unadjusted fit sampled simulated cohorts directly from its proposed
 patient distribution, treating study participants as an unrestricted sample.
 Using a known rule isolates the effect of selection from error in estimating
@@ -702,7 +704,7 @@ adjusted fit, predictions for eligible patients applied the eligibility rule
 to patients generated from the inferred distribution.  Predictions for the
 broader population instead used patients drawn from that same distribution
 without applying eligibility.  Thus, the broader population was inferred
-during fitting; prediction required no further fit or reversal of selection.
+during fitting, and prediction required no further fit or reversal of selection.
 The unadjusted fit used its inferred patient distribution directly for both
 targets, implicitly treating study participants as representative of the
 broader population.  We predicted patient outcomes with the emulator and
@@ -718,11 +720,17 @@ Section~\ref{supp-supp:eligibility-study}.
 \subsection{Computational checks}
 \label{sec:computational-methods}
 
-We assessed computational sensitivity using one prespecified benchmark
-dataset.  We compared the full-coordinate fit with a reduced-coordinate fit
+We assessed likelihood centering across the reference-population datasets at
+$n=\ResultReferenceSmallCohort$ and $n=\ResultReferenceMiddleCohort$, replacing
+the expected finite-cohort summary with the corresponding patient-bank
+statistic while retaining the same covariance estimate.
+
+Dimension reduction, Monte Carlo sensitivity, and sampler agreement were
+assessed using one prespecified benchmark dataset.  We compared the
+full-coordinate fit with a reduced-coordinate fit
 and with a full-coordinate fit using doubled patient-bank and bootstrap
-sample sizes and an independent set of fixed random draws.  The latter
-comparison assessed the combined effect of Monte Carlo sample size and
+sample sizes and a new set of random numbers held fixed throughout fitting.
+The latter comparison assessed the combined effect of Monte Carlo sample size and
 random-number realization.  We compared posterior means and intervals for
 the withheld quantities, expressing mean shifts relative to the posterior
 standard deviation under the primary fit.  For dimension reduction, we also
@@ -732,9 +740,7 @@ conditional reconstruction of omitted coordinates.
 We assessed sampler agreement by comparing NUTS with the affine-invariant
 ensemble sampler on the same posterior target.  Separately, we checked
 eligibility resampling against a distribution with known moments and
-quantiles, and examined likelihood centering by replacing the expected
-finite-cohort summary with the corresponding patient-bank statistic while
-retaining the same covariance estimate.  Supporting Material,
+quantiles.  Supporting Material,
 Section~\ref{supp-supp:checks}, provides settings and diagnostic procedures.
 These checks assess numerical sensitivity in the tested examples.
 
@@ -747,8 +753,8 @@ published summaries of baseline tumor and immune features, tumor growth, and
 immune features under treatment.  A trained eligibility model represented
 patients reaching diagnosis within the modeled time window.
 
-This application examines whether the computation remains practical and
-produces consistent estimates in a larger model.  We assessed agreement with
+This application examines how clinical summaries inform patient population
+distributions and uncertainty in a larger model.  We assessed agreement with
 calibration summaries and consistency of parameter and outcome estimates
 across independent sampling runs.  Biological interpretation of the model
 and its treatment predictions is addressed in the companion manuscript.
@@ -811,23 +817,16 @@ Section~\ref{supp-supp:recovery-results}, reports the numerical comparisons.
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.98\linewidth]{small_model_recovery_finite.png}
-\caption{Recovery of four held-out population quantities under the reference
-truth.  Each panel shows the same four quantities as cohort size increases:
-untreated median, untreated IQR, combination q90, and incremental benefit.
-Top left: RMSE of posterior means relative to the known truth.
-Top right: mean width of \ResultInterval\% posterior intervals.
-Bottom left: interval score, which combines interval width with a penalty
-when the interval misses the truth.  Lower RMSE and interval scores indicate
-better recovery, while narrower intervals indicate greater precision.
-Bottom right: coverage, the fraction of intervals containing the truth.
-Points summarize \ResultReferenceSmallCount{} independently generated datasets per cohort size.
-In the coverage panel, error bars show uncertainty in the estimated coverage
-across simulated datasets, and the dashed line marks the nominal
-\ResultInterval\% level.  Combination q90 is the \ResultUpperQuantile{}
-quantile of tumor burden at day \ResultLateDay{} under combination treatment.
-Tumor-burden quantities are measured on the log-transformed analysis scale,
-whereas incremental benefit is a probability.  Error and interval-width
-values should therefore be compared across cohort sizes within each quantity.}
+\caption{Recovery of held-out population quantities under the reference truth.
+Columns show untreated median, untreated IQR, combination q90, and incremental
+benefit.  Rows show RMSE, mean posterior interval width, and coverage of
+\ResultInterval\% posterior intervals as cohort size increases.  Each point
+summarizes \ResultReferenceSmallCount{} independently generated datasets.
+Coverage error bars are binomial confidence intervals; dashed lines mark
+nominal coverage.  Each quantity has its own error and width scales.
+Tumor-burden quantities use the analysis scale; incremental benefit is a
+probability.  Interval scores are shown in Supporting Material,
+Fig.~\ref{supp-fig:interval-scores}.}
 \label{fig:recovery}
 \end{figure}
 
@@ -852,9 +851,11 @@ remained weakly constrained by the data.
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.98\linewidth]{small_model_parameter_contraction_finite.png}
-\caption{Mean prior-to-posterior variance contraction for population-center
-(top) and log-width (bottom) coordinates under the reference truth.  Each panel
-averages \ResultReferenceSmallCount{} independent datasets.}
+\caption{Mean prior-to-posterior variance contraction for population centers
+(left) and log widths (right) under the reference truth.  Cells average
+\ResultReferenceSmallCount{} independent datasets.  Both panels share a color
+scale: values near zero indicate little change from prior variance, positive
+values indicate contraction, and negative values indicate increased variance.}
 \label{fig:contraction}
 \end{figure}
 
@@ -876,67 +877,35 @@ summaries.  All methods were evaluated against the known synthetic truth for
 population quantities not used as calibration targets.
 In the reference population at $n=\ResultReferenceSmallCohort$, the Bayesian posterior mean had lower RMSE than both selection methods for
 three distributional quantities, whereas selection performed better for
-incremental benefit (Table~\ref{tab:vpop_rmse};
-Fig.~\ref{fig:vpop}).  Compared with equal-weight selection, the Bayesian
+incremental benefit (Fig.~\ref{fig:vpop}).  Compared with equal-weight selection, the Bayesian
 estimate had the smaller absolute error in
 \ResultBayesWinsMedian{} of \ResultReferenceSmallCount{} datasets for untreated median, \ResultBayesWinsIQR{} of \ResultReferenceSmallCount{} for untreated IQR, \ResultBayesWinsUpper{} of \ResultReferenceSmallCount{} for
 combination q90, and \ResultBayesWinsBenefit{} of \ResultReferenceSmallCount{} for incremental benefit.
 Performance therefore depended on the quantity being estimated.
 
-\begin{table}[ht]
-\centering
-\caption{RMSE for held-out population quantities across
-\ResultReferenceSmallCount{} reference-population datasets with
-$n=\ResultReferenceSmallCohort$ and $n=\ResultReferenceMiddleCohort$ each,
-and \ResultPerturbedCount{}
-perturbed-population datasets with $n=\ResultPerturbedCohort$.
-Tumor-burden quantities use $\log_{10}(1+T)$.  Incremental benefit is a probability.}
-\label{tab:vpop_rmse}
-\begin{tabular}{lrrr}
-\toprule
-Quantity & Finite-cohort Bayes & Equal-weight VPop & Weighted VPop \\
-\midrule
-\multicolumn{4}{l}{Reference population, $n=\ResultReferenceSmallCohort$} \\
-Untreated median & \ResultReferenceSmallMedianRMSE & \ResultEqualMedianRMSE & \ResultWeightedMedianRMSE \\
-Untreated IQR & \ResultReferenceSmallIQRRMSE & \ResultEqualIQRRMSE & \ResultWeightedIQRRMSE \\
-Combination q90 & \ResultReferenceSmallUpperRMSE & \ResultEqualUpperRMSE & \ResultWeightedUpperRMSE \\
-Incremental benefit & \ResultReferenceSmallBenefitRMSE & \ResultEqualBenefitRMSE & \ResultWeightedBenefitRMSE \\
-\midrule
-\multicolumn{4}{l}{Reference population, $n=\ResultReferenceMiddleCohort$} \\
-Untreated median & \ResultReferenceMiddleMedianRMSE & \ResultReferenceMiddleEqualMedianRMSE & \ResultReferenceMiddleWeightedMedianRMSE \\
-Untreated IQR & \ResultReferenceMiddleIQRRMSE & \ResultReferenceMiddleEqualIQRRMSE & \ResultReferenceMiddleWeightedIQRRMSE \\
-Combination q90 & \ResultReferenceMiddleUpperRMSE & \ResultReferenceMiddleEqualUpperRMSE & \ResultReferenceMiddleWeightedUpperRMSE \\
-Incremental benefit & \ResultReferenceMiddleBenefitRMSE & \ResultReferenceMiddleEqualBenefitRMSE & \ResultReferenceMiddleWeightedBenefitRMSE \\
-\midrule
-\multicolumn{4}{l}{Perturbed population, $n=\ResultPerturbedCohort$} \\
-Untreated median & \ResultPerturbedMedianRMSE & \ResultPerturbedEqualMedianRMSE & \ResultPerturbedWeightedMedianRMSE \\
-Untreated IQR & \ResultPerturbedIQRRMSE & \ResultPerturbedEqualIQRRMSE & \ResultPerturbedWeightedIQRRMSE \\
-Combination q90 & \ResultPerturbedUpperRMSE & \ResultPerturbedEqualUpperRMSE & \ResultPerturbedWeightedUpperRMSE \\
-Incremental benefit & \ResultPerturbedBenefitRMSE & \ResultPerturbedEqualBenefitRMSE & \ResultPerturbedWeightedBenefitRMSE \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.98\linewidth]{small_model_vpop_comparison_n10.png}
-\caption{Point-estimate errors for finite-cohort Bayesian inference,
-equal-weight selection, and prevalence-weighted selection in the reference
-population at $n=\ResultReferenceSmallCohort$.  Each dot represents one of
-\ResultReferenceSmallCount{} independently generated calibration datasets.  Zero denotes the true
-population quantity.  The first three panels use $\log_{10}(1+T)$ units.
-The fourth uses probability units.}
+\includegraphics[width=0.98\linewidth]{small_model_vpop_comparison_all.png}
+\caption{RMSE for Bayesian inference, equal-weight selection, and
+prevalence-weighted selection across the reference and perturbed populations.
+Each panel shows one withheld quantity across all three comparison settings.
+Reference settings use \ResultReferenceSmallCount{} datasets each; the
+perturbed setting uses \ResultPerturbedCount{} datasets.  Tumor-burden
+quantities use the analysis scale; incremental benefit is a probability.
+Exact RMSE values are reported in Supporting Material,
+Table~\ref{supp-tab:vpop_rmse}.  Individual-dataset errors for the smaller reference cohort are shown in
+Supporting Material, Fig.~\ref{supp-fig:vpop-errors}.}
 \label{fig:vpop}
 \end{figure}
 
 Increasing the reference cohort size to $n=\ResultReferenceMiddleCohort$
 reduced RMSE for all four quantities under all three methods while preserving
-their ranking (Table~\ref{tab:vpop_rmse}).  Bayesian inference retained lower
+their ranking (Fig.~\ref{fig:vpop}).  Bayesian inference retained lower
 RMSE for the three tumor-burden quantities, while selection retained lower
 RMSE for incremental benefit.
 
 At the same cohort size, relative performance changed in the perturbed population
-(Table~\ref{tab:vpop_rmse}).  Both selection methods had lower RMSE for
+(Fig.~\ref{fig:vpop}).  Both selection methods had lower RMSE for
 untreated median, while untreated IQR errors were nearly equal across methods.
 Bayesian inference had lower RMSE for combination q90 and incremental benefit.
 For incremental benefit, Bayesian RMSE was \ResultPerturbedBenefitRMSE{},
@@ -947,7 +916,7 @@ Comparing Bayesian recovery between populations at this common cohort size
 also showed a mixed pattern.  Untreated median and IQR were recovered more
 accurately in the reference population, while combination q90 and incremental
 benefit were recovered more accurately in the perturbed population
-(Table~\ref{tab:vpop_rmse}).
+(Fig.~\ref{fig:vpop}).
 
 We also compared how closely the fitted populations matched the calibration
 data used by each method.  Selection matched the calibration summaries more closely in all three
@@ -984,12 +953,7 @@ and weight concentration.
 
 In summary, neither Bayesian inference nor selection had uniformly lower
 RMSE across the withheld population quantities and the two generating
-populations (Table~\ref{tab:vpop_rmse}).  In the reference population,
-Bayesian inference had lower RMSE for all three tumor-burden quantities,
-whereas selection had lower RMSE for incremental benefit.  In the perturbed
-population, selection had lower RMSE for untreated median, Bayesian inference
-had lower RMSE for combination q90 and incremental benefit, and untreated IQR
-errors were nearly equal across methods.  Bayesian inference additionally
+populations (Fig.~\ref{fig:vpop}).  Bayesian inference additionally
 provided posterior uncertainty intervals, with coverage assessed in the
 recovery experiments (Section~\ref{sec:recovery-results}).
 The implemented selection methods returned point estimates and would require
@@ -1011,11 +975,11 @@ distribution without applying eligibility.
 Both fits predicted withheld quantities for eligible patients similarly well.
 For the broader population, however, the adjusted fit had lower RMSE for all
 four withheld quantities relative to their known true values
-(Table~\ref{tab:eligibility}).
+(Fig.~\ref{fig:eligibility}).
 Without this adjustment, the nominal \ResultInterval\% intervals contained
 the truth in \ResultEligUnweightedFullMedianCoveragePct\% of datasets for
 untreated median and \ResultEligUnweightedFullUpperCoveragePct\% for the
-combination upper quantile.  Accounting for eligibility increased these
+combination q90.  Accounting for eligibility increased these
 fractions to \ResultEligWeightedFullMedianCoveragePct\% and
 \ResultEligWeightedFullUpperCoveragePct\%, respectively.
 The estimated population mean of log growth rate had bias
@@ -1024,32 +988,19 @@ The estimated population mean of log growth rate had bias
 units.  Thus selected-cohort agreement
 could conceal a distorted estimate of the underlying population.
 
-\begin{table}[ht]
+\begin{figure}[ht]
 \centering
-\caption{Eligibility study across \ResultEligDatasets{} datasets.  A denotes
-eligibility-adjusted inference and U denotes unadjusted inference.  Coverage is the
-fraction of nominal \ResultInterval\% intervals containing the truth.
-Tumor-burden quantities use the analysis scale.  Benefit is a probability.}
-\label{tab:eligibility}
-\begin{tabular}{lrrrr}
-\toprule
- & \multicolumn{2}{c}{RMSE} & \multicolumn{2}{c}{Coverage} \\
-Quantity & A & U & A & U \\
-\midrule
-\multicolumn{5}{l}{Selected-cohort recovery} \\
-Untreated median & \ResultEligWeightedSelectedMedianRMSE & \ResultEligUnweightedSelectedMedianRMSE & \ResultEligWeightedSelectedMedianCoverage & \ResultEligUnweightedSelectedMedianCoverage \\
-Untreated IQR & \ResultEligWeightedSelectedIQRRMSE & \ResultEligUnweightedSelectedIQRRMSE & \ResultEligWeightedSelectedIQRCoverage & \ResultEligUnweightedSelectedIQRCoverage \\
-Combination upper quantile & \ResultEligWeightedSelectedUpperRMSE & \ResultEligUnweightedSelectedUpperRMSE & \ResultEligWeightedSelectedUpperCoverage & \ResultEligUnweightedSelectedUpperCoverage \\
-Incremental benefit & \ResultEligWeightedSelectedBenefitRMSE & \ResultEligUnweightedSelectedBenefitRMSE & \ResultEligWeightedSelectedBenefitCoverage & \ResultEligUnweightedSelectedBenefitCoverage \\
-\midrule
-\multicolumn{5}{l}{Prediction before selection} \\
-Untreated median & \ResultEligWeightedFullMedianRMSE & \ResultEligUnweightedFullMedianRMSE & \ResultEligWeightedFullMedianCoverage & \ResultEligUnweightedFullMedianCoverage \\
-Untreated IQR & \ResultEligWeightedFullIQRRMSE & \ResultEligUnweightedFullIQRRMSE & \ResultEligWeightedFullIQRCoverage & \ResultEligUnweightedFullIQRCoverage \\
-Combination upper quantile & \ResultEligWeightedFullUpperRMSE & \ResultEligUnweightedFullUpperRMSE & \ResultEligWeightedFullUpperCoverage & \ResultEligUnweightedFullUpperCoverage \\
-Incremental benefit & \ResultEligWeightedFullBenefitRMSE & \ResultEligUnweightedFullBenefitRMSE & \ResultEligWeightedFullBenefitCoverage & \ResultEligUnweightedFullBenefitCoverage \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=\linewidth]{small_model_eligibility_comparison.png}
+\caption{Effect of accounting for eligibility on predictions for eligible
+patients and the population before selection.  Columns show the four withheld
+quantities; rows show RMSE and coverage of nominal \ResultInterval\% posterior
+intervals across \ResultEligDatasets{} datasets.  Both fits use the same
+selected-cohort evidence.  Dashed lines mark nominal coverage.  RMSE scales
+vary by quantity; tumor-burden quantities use the analysis scale and
+incremental benefit uses probability units.  Exact values are reported in
+Supporting Material, Table~\ref{supp-tab:eligibility}.}
+\label{fig:eligibility}
+\end{figure}
 
 The predictive advantage of eligibility adjustment was stable across subsets
 of posterior samples, although some parameter diagnostics indicated incomplete
@@ -1078,13 +1029,13 @@ likelihood constructions are described in Section~\ref{sec:computational-methods
 The remaining computational comparisons used one prespecified benchmark
 dataset.  Dimension reduction lowered sampling cost with modest changes in
 predictions.  We sampled \ResultReducedCentersText{} combinations of population
-centers and \ResultReducedWidthsText{} combinations of population widths.
+centers and \ResultReducedWidthsText{} combinations of population log widths.
 These combinations were selected by SVD of the Jacobian of expected cohort
 summaries at the prior center, scaled by the cohort sampling covariance
 (Section~\ref{sec:reduced-coordinate-inference}).  After conditional reconstruction of omitted coordinates, the
 largest absolute posterior mean shift across the predicted quantities was
 \ResultReducedMaxShiftSD{} posterior SD under the primary full-coordinate
-fit (Fig.~\ref{fig:computational}).  Sampling wall time fell by
+fit (Supporting Material, Fig.~\ref{supp-fig:computational}).  Sampling wall time fell by
 \ResultWallReduction\%, and retained sampling required approximately half as
 many leapfrog integration steps.  These timings exclude posterior
 reconstruction and prediction.
@@ -1094,19 +1045,9 @@ doubled the patient-bank and bootstrap sample sizes and used a new set of
 random numbers, held fixed throughout fitting.  Across the four withheld
 quantities, the largest change in posterior mean relative to the original fit
 was \ResultMCMaxShiftSD{} times the original posterior standard deviation
-(Fig.~\ref{fig:computational}).  In this dataset, changing the Monte Carlo
+(Supporting Material, Fig.~\ref{supp-fig:computational}).  In this dataset, changing the Monte Carlo
 sample sizes and random-number realization affected posterior means more than
 dimension reduction did.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.90\linewidth]{small_model_computational_checks.png}
-\caption{Posterior means and \ResultInterval\% intervals in one prespecified $n=\ResultReferenceMiddleCohort$ dataset.
-Each quantity is centered at the primary posterior mean and divided by its
-primary posterior standard deviation.  Reduced-fit predictions include
-conditional omitted-coordinate reconstruction.}
-\label{fig:computational}
-\end{figure}
 
 We then checked agreement between posterior samplers while holding the
 likelihood approximation fixed.  On the same
@@ -1148,6 +1089,12 @@ application had no known population truth against which to measure recovery.
 We assessed the resulting fit using the observed study summaries and checked
 the numerical consistency of these population estimates across sampling runs.
 
+Figure~\ref{fig:pdac-inference} illustrates the distinction between predicting
+cohort summaries and estimating variation among patients.  For baseline
+collagen fraction, the separation between patient quantiles describes
+heterogeneity, while the credible interval around each quantile describes
+uncertainty about that feature of the population.
+
 We first checked how well the fitted model represented the calibration data.
 For each summary, a posterior predictive interval described the range expected
 in another cohort with the same size and study conditions.  The interval
@@ -1161,13 +1108,28 @@ measurements involving immune-cell composition, cytokines, or collagen
 check of agreement with the data used for fitting, not an assessment against
 independent clinical observations.
 
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{pdac_inference_uncertainty.png}
+\caption{Population inference and uncertainty in PDAC.
+(A) Calibration summaries and \ResultInterval\% posterior predictive intervals,
+centered at the predictive mean and scaled by the predictive SD.  Intervals
+combine population uncertainty and finite-cohort variation.  Orange diamonds
+mark missed targets.
+(B) Posterior medians and \ResultInterval\% credible intervals for patient
+quantiles of baseline collagen fraction.  Bars show uncertainty about each
+quantile, while the arrow spans the estimated lower and upper quantiles to illustrate
+patient variation.  Quantiles are calculated within each posterior population.}
+\label{fig:pdac-inference}
+\end{figure}
+
 To assess numerical reliability of the inferred quantities, we compared their
 posterior distributions across \ResultPDACEnsembles{} independent sampling
 ensembles.  The largest difference between ensemble posterior means was
 \ResultPDACOutputRange{} pooled posterior standard deviations.  In other
 words, differences between runs were small relative to the inferred
 uncertainty about the population quantities.  The largest estimated Monte
-Carlo standard error was \ResultPDACOutputMCSE{} posterior standard deviations.
+Carlo standard error was \ResultPDACOutputMCSE{} pooled posterior standard deviations.
 This measures numerical uncertainty in an estimated posterior mean caused
 by finite sampling, rather than uncertainty about the population itself.
 Supporting Material, Section~\ref{supp-supp:pdac-analysis}, describes the

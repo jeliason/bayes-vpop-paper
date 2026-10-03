@@ -432,6 +432,7 @@ def build():
         add_eligibility_results(record, release, eligibility, elig_emulator_path)
     add_extended_vpop_results(record)
     add_pdac_results(record)
+    record.source("tools/plot_manuscript_comparisons.py")
     for path in ("tools/build_manuscript_results.py", "tools/analyze_small_benchmark.py", "tools/analyze_small_vpop.py", "tools/compare_small_computational.py", "tools/compare_small_samplers.py", "small_model.py", "uv.lock"):
         record.source(path)
     for path in sorted(Path(bayes_vpop.__file__).parent.glob("*.py")):
@@ -611,6 +612,8 @@ def macros(result):
 FIGURES = (
     "small_model_recovery_finite.png", "small_model_parameter_contraction_finite.png",
     "small_model_vpop_comparison_n10.png", "small_model_computational_checks.png",
+    "small_model_vpop_comparison_all.png", "small_model_interval_scores.png",
+    "small_model_eligibility_comparison.png", "pdac_inference_uncertainty.png",
 )
 
 
@@ -647,14 +650,19 @@ def add_extended_vpop_results(record):
 
 
 def generate_figures():
-    from tools.analyze_small_benchmark import parameter_summary, plot_parameters, plot_recovery
+    from tools.analyze_small_benchmark import parameter_summary
+    from tools.plot_manuscript_comparisons import recovery_panels, contraction_panels, vpop_panels, eligibility_panels
     from tools.analyze_small_vpop import main as vpop
     from tools.compare_small_computational import main as computational
+    from tools.plot_pdac_application import plot_inference
     reports = [json.loads(p.read_text()) for p in sorted((SMALL / "fits").glob("finite_*_summary.json"))]
     rows = recovery(reports)
-    plot_recovery([r for r in rows if r["truth"] == "reference"], ROOT / "output" / FIGURES[0])
+    recovery_panels(rows)
     parameters = parameter_summary(reports)
-    plot_parameters([r for r in parameters if r["truth"] == "reference"], ROOT / "output" / FIGURES[1])
+    contraction_panels(parameters)
+    vpop_panels()
+    eligibility_panels()
+    plot_inference()
     with contextlib.redirect_stdout(io.StringIO()):
         vpop()
         computational()

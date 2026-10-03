@@ -34,7 +34,7 @@ def plot_functionals(reports, path):
         ("AIES", "C3", "D"),
     )
     y = np.arange(len(LABELS))
-    fig, ax = plt.subplots(figsize=(8, 4.5))
+    fig, ax = plt.subplots(figsize=(10, 4.8))
     for offset, (method, color, marker) in zip(np.linspace(-.3, .3, 4), methods):
         means, lower, upper = [], [], []
         for functional in LABELS:
@@ -47,13 +47,14 @@ def plot_functionals(reports, path):
         means, lower, upper = map(np.asarray, (means, lower, upper))
         ax.errorbar(
             means, y + offset, xerr=(means - lower, upper - means),
-            fmt=marker, color=color, capsize=3, label=method,
+            fmt=marker, color=color, capsize=3, label=("Larger MC samples + new random numbers"
+                             if method == "Doubled independent MC" else method),
         )
     ax.axvline(0, color="0.5", ls="--", lw=1)
     ax.set_yticks(y, LABELS.values())
     ax.invert_yaxis()
     ax.set_xlabel("Difference from primary posterior mean (primary posterior SD)")
-    ax.set_title("Computational checks of posterior functionals")
+    ax.set_title("Posterior means and credible intervals")
     ax.grid(axis="x", alpha=.2)
     ax.legend(frameon=False, ncol=2, loc="upper center",
               bbox_to_anchor=(.5, -.16))

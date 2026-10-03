@@ -1,0 +1,407 @@
+{
+  "files": {
+    "artifacts/small_model/fits/population_000_summary.json": {
+      "profile": "reports",
+      "sha256": "dbf79688507c4e151ef214ecc4dc131751bcacb2b74d74f39e56522f50b95347",
+      "size": 20910
+    },
+    "artifacts/small_model/fits/population_001_summary.json": {
+      "profile": "reports",
+      "sha256": "392b9bd940009ae81d2d1c0840b9d6a37e9b25a9af14bf98262cd194a0e4374e",
+      "size": 20975
+    },
+    "artifacts/small_model/fits/population_002_summary.json": {
+      "profile": "reports",
+      "sha256": "d7af3a5008d2e7828e7c34979f7335e914817d316e191011bf2ed623b34bc17c",
+      "size": 20972
+    },
+    "artifacts/small_model/fits/population_003_summary.json": {
+      "profile": "reports",
+      "sha256": "065d5f09346a631ef6d2b2bae0296fe03085be6db93673363223ec7a2355e93a",
+      "size": 20973
+    },
+    "artifacts/small_model/fits/population_004_summary.json": {
+      "profile": "reports",
+      "sha256": "aa3c437e6f95fbf674047c0c2243ce7ac38ffce4cf20f679731feabf6f3e6361",
+      "size": 20969
+    },
+    "artifacts/small_model/fits/population_005_summary.json": {
+      "profile": "reports",
+      "sha256": "9fa0f7794556e96f470d35966305c345b86a3c58b5dbe37408b68500384e70f0",
+      "size": 20975
+    },
+    "artifacts/small_model/fits/population_006_summary.json": {
+      "profile": "reports",
+      "sha256": "e59c9f93d3377ffd67d41f91ba7b37c186dbf9607a94c2960cd0649920a4cb6e",
+      "size": 20949
+    },
+    "artifacts/small_model/fits/population_007_summary.json": {
+      "profile": "reports",
+      "sha256": "ff2ffc9ad1ab7401dc82d866e0afc4e86fd574b6cc17a9dbf4fbd2a6bbde8141",
+      "size": 21006
+    },
+    "artifacts/small_model/fits/population_008_summary.json": {
+      "profile": "reports",
+      "sha256": "5bcefd74812475cc5898b9f0066fb0b72d299a566f846b09865ca949192873aa",
+      "size": 20946
+    },
+    "artifacts/small_model/fits/population_009_summary.json": {
+      "profile": "reports",
+      "sha256": "1fcabee1fbedd52513b8c1cf8ac828f7d1b04d3ecca127587b685ac80381d459",
+      "size": 20948
+    },
+    "artifacts/small_model/fits/population_010_summary.json": {
+      "profile": "reports",
+      "sha256": "621bbb39787c7b3ec7ea6a041295f0a34f67d01dcc9ca52a2c4c88cffbf27e86",
+      "size": 20982
+    },
+    "artifacts/small_model/fits/population_011_summary.json": {
+      "profile": "reports",
+      "sha256": "33ef133b047cb26d90e73061e1610f513ddf1f7b47feb1394cdacb2bd4b932ef",
+      "size": 20968
+    },
+    "artifacts/small_model/fits/population_012_summary.json": {
+      "profile": "reports",
+      "sha256": "78a21f999e4813505b9c62b4a915ed29b38702ad596578f995203e3b9057b5d5",
+      "size": 20992
+    },
+    "artifacts/small_model/fits/population_013_summary.json": {
+      "profile": "reports",
+      "sha256": "d75894d2ade3fb63dc5f9613417e956861c60089b62bd8df320edd33ad8434a3",
+      "size": 21040
+    },
+    "artifacts/small_model/fits/population_014_summary.json": {
+      "profile": "reports",
+      "sha256": "c0e6a5ab516cd30f9c2a5d1e6fc374c8a60461b7013297cf19ae885ef3f50f4e",
+      "size": 21027
+    },
+    "artifacts/small_model/fits/population_015_summary.json": {
+      "profile": "reports",
+      "sha256": "e770477614b9aa14c32a0e04e11a5c99eb7a186736a4455b3fdfe7117588ffc9",
+      "size": 20930
+    },
+    "artifacts/small_model/fits/population_016_summary.json": {
+      "profile": "reports",
+      "sha256": "64833b8a4de2d6337ce561270e34de63bb616b6af6766358241c38946ff5b3aa",
+      "size": 20998
+    },
+    "artifacts/small_model/fits/population_017_summary.json": {
+      "profile": "reports",
+      "sha256": "0e9aa5dfc7898a4256f40d52064d55ee3f70486c963593941b7bc5c2910599c2",
+      "size": 21007
+    },
+    "artifacts/small_model/fits/population_018_summary.json": {
+      "profile": "reports",
+      "sha256": "3b8ce6826741467e8bbb894cd6bff97bbe316a44e54014543571584cf86d25b3",
+      "size": 20964
+    },
+    "artifacts/small_model/fits/population_019_summary.json": {
+      "profile": "reports",
+      "sha256": "05b3a87cd3398432e13709f14c1fccc88a2f2d43cc2e9a28ed6ea6b20e43c6d7",
+      "size": 20994
+    },
+    "artifacts/small_model/fits/population_020_summary.json": {
+      "profile": "reports",
+      "sha256": "c962824f219918260141ab1dcaf34f22aad05a27d630e9006f18c45f75336eae",
+      "size": 20958
+    },
+    "artifacts/small_model/fits/population_021_summary.json": {
+      "profile": "reports",
+      "sha256": "73fdea9158cb6929402c04762ddb1fc2623d1c293a9abd131222f792de480fc7",
+      "size": 20982
+    },
+    "artifacts/small_model/fits/population_022_summary.json": {
+      "profile": "reports",
+      "sha256": "37e5a394e8cfeda6dc2d10b6b08de9f55a1c839cac6de643b8818e085a2575ec",
+      "size": 20976
+    },
+    "artifacts/small_model/fits/population_023_summary.json": {
+      "profile": "reports",
+      "sha256": "190cbfe0cd1be22e291da8806d2eae4ee4bac4e72dfded92956ae13509eb4c8c",
+      "size": 21009
+    },
+    "artifacts/small_model/fits/population_024_summary.json": {
+      "profile": "reports",
+      "sha256": "6fb63779747104325dff0333c51f3f66463194d2356d9348102eadbb301c26d2",
+      "size": 20958
+    },
+    "artifacts/small_model/fits/population_025_summary.json": {
+      "profile": "reports",
+      "sha256": "fc4743f1714d7ab5e29555dc0d449b696127279c7ff6bae938ad06cbf8d4c872",
+      "size": 20959
+    },
+    "artifacts/small_model/fits/population_026_summary.json": {
+      "profile": "reports",
+      "sha256": "014f062c3bb2c069972e838bfbb852b5d70e72abb5728f6c46db908b7957ba1c",
+      "size": 20956
+    },
+    "artifacts/small_model/fits/population_027_summary.json": {
+      "profile": "reports",
+      "sha256": "4bbd30e2f641378e41487b1f67acef9e9a3e784baad23e2fddf7b80ecd02868b",
+      "size": 20989
+    },
+    "artifacts/small_model/fits/population_028_summary.json": {
+      "profile": "reports",
+      "sha256": "d4702f98294847a0cf8ac35a0992edecfe95af870aedf4cac454f77520dd193a",
+      "size": 21002
+    },
+    "artifacts/small_model/fits/population_029_summary.json": {
+      "profile": "reports",
+      "sha256": "1493371ab69701548b53ceda22d9366ea250e89b99219dd37c5554d9199ebc0a",
+      "size": 20993
+    },
+    "artifacts/small_model/fits/population_030_summary.json": {
+      "profile": "reports",
+      "sha256": "2b54f8c814dc35e26bdc77d9d130a36f659040dddfd1fdd75d762248a96ff3bb",
+      "size": 20997
+    },
+    "artifacts/small_model/fits/population_031_summary.json": {
+      "profile": "reports",
+      "sha256": "f82085695be3b3cd63e2d25ee78ee87f08fad0967ab3ff9731a331ea5a89fe1c",
+      "size": 20911
+    },
+    "artifacts/small_model/fits/population_032_summary.json": {
+      "profile": "reports",
+      "sha256": "3e34aa40530d3425d485498b787d6054ff7f223a05d7754ae435fc9f1e572a72",
+      "size": 20985
+    },
+    "artifacts/small_model/fits/population_033_summary.json": {
+      "profile": "reports",
+      "sha256": "73d1005702997583ac22b5dffbe2a67561a0093cd13d052f607581c1f2a3001b",
+      "size": 20987
+    },
+    "artifacts/small_model/fits/population_034_summary.json": {
+      "profile": "reports",
+      "sha256": "cbd75afefb6297cdd5cb16e1d80bafdf66532c9900a6f3a9b9cf6941b8b9686b",
+      "size": 20982
+    },
+    "artifacts/small_model/fits/population_035_summary.json": {
+      "profile": "reports",
+      "sha256": "784d3efcc4b283086cc38a8a7c72ec3be1678da81e1f63d2e15676b08ad70d49",
+      "size": 21015
+    },
+    "artifacts/small_model/fits/population_036_summary.json": {
+      "profile": "reports",
+      "sha256": "6bd41a8b74da425748dd8409260d9b169160d6ee1ec4196d60a8979a422d731b",
+      "size": 20968
+    },
+    "artifacts/small_model/fits/population_037_summary.json": {
+      "profile": "reports",
+      "sha256": "5df8f93071f793dcea9d87ba7d2f43ee5b35f2ddafa59f5e07d76bca4818f1d9",
+      "size": 20910
+    },
+    "artifacts/small_model/fits/population_038_summary.json": {
+      "profile": "reports",
+      "sha256": "eeeacbd410dbf30532de466709dd6689eddcdfd92d99a4333d150e43e34a1349",
+      "size": 20969
+    },
+    "artifacts/small_model/fits/population_039_summary.json": {
+      "profile": "reports",
+      "sha256": "f901992188d24703d20304e1c9bb736de3cfc2ff03e0975af035b64f7fd33a0a",
+      "size": 20974
+    },
+    "artifacts/small_model/fits/population_040_summary.json": {
+      "profile": "reports",
+      "sha256": "5e00a43f80046ce756f3a00408f4b2b950099fa4231d3fc6f613804dfde20559",
+      "size": 20971
+    },
+    "artifacts/small_model/fits/population_041_summary.json": {
+      "profile": "reports",
+      "sha256": "0c685606391655fe855243842bce2a5302cdacd330c288674cb004b19328305f",
+      "size": 20993
+    },
+    "artifacts/small_model/fits/population_042_summary.json": {
+      "profile": "reports",
+      "sha256": "a5389cf529dcd95030179d572ed44c03e156cbe2e391f61c71c8cec65b00dcbf",
+      "size": 20906
+    },
+    "artifacts/small_model/fits/population_043_summary.json": {
+      "profile": "reports",
+      "sha256": "8b0b8db0a27c831b4710efc4a00c23914dff3b8c0757cd7d950218e7bccecd26",
+      "size": 20983
+    },
+    "artifacts/small_model/fits/population_044_summary.json": {
+      "profile": "reports",
+      "sha256": "017b2922a55823194e6c4edbd573cadb6a3218e8764395becb364f0612b312db",
+      "size": 20979
+    },
+    "artifacts/small_model/fits/population_045_summary.json": {
+      "profile": "reports",
+      "sha256": "0a857f7f13e0735f388bde493f385a24d1f0158a7a53bdca1d36d76ab060798a",
+      "size": 20946
+    },
+    "artifacts/small_model/fits/population_046_summary.json": {
+      "profile": "reports",
+      "sha256": "49a8ed20831c7f1d3b84f2a4a89091771240da500e113c921985c8b5dd5356de",
+      "size": 20998
+    },
+    "artifacts/small_model/fits/population_047_summary.json": {
+      "profile": "reports",
+      "sha256": "69dd3c42e924247dc8504f56174fae1fea65ae5c58cfee7a5ee8440ec6f4abed",
+      "size": 20991
+    },
+    "artifacts/small_model/fits/population_048_summary.json": {
+      "profile": "reports",
+      "sha256": "1314810373cfff515545ae75699e8103f3ad81595e578715f1d8f27637a75f85",
+      "size": 20967
+    },
+    "artifacts/small_model/fits/population_049_summary.json": {
+      "profile": "reports",
+      "sha256": "d9694ee5ab1bfba9bff01d546b0accf53d5cb785a53871ee318d5a6ff96ce4fd",
+      "size": 20974
+    },
+    "artifacts/small_model/fits/population_050_summary.json": {
+      "profile": "reports",
+      "sha256": "e820712b883caa84207ba0870523362da5aa3a556c7ac2f59737d8c764cc2e3a",
+      "size": 20988
+    },
+    "artifacts/small_model/fits/population_051_summary.json": {
+      "profile": "reports",
+      "sha256": "e2801ad37abd232ed56ab5958ee3fde312a6191f244eae30c8df119618109b21",
+      "size": 20973
+    },
+    "artifacts/small_model/fits/population_052_summary.json": {
+      "profile": "reports",
+      "sha256": "75a900e6c1fb538dc8a879dd5c448ad442f9866f8efe85e1a8bfe7dea7f24085",
+      "size": 20984
+    },
+    "artifacts/small_model/fits/population_053_summary.json": {
+      "profile": "reports",
+      "sha256": "0b09a343a2411cafaa5db620a779a104b9a53663edadd1f39571d0737c6bce97",
+      "size": 20961
+    },
+    "artifacts/small_model/fits/population_054_summary.json": {
+      "profile": "reports",
+      "sha256": "0e328522c07932c41abff79058ac66c947f114ea2669730fda41f3f02c1ea36e",
+      "size": 20982
+    },
+    "artifacts/small_model/fits/population_055_summary.json": {
+      "profile": "reports",
+      "sha256": "0e400b6dfc500993dfa71753d7e675b9b5d7b491d1cc21cce437c442c37860df",
+      "size": 20995
+    },
+    "artifacts/small_model/fits/population_056_summary.json": {
+      "profile": "reports",
+      "sha256": "d8184eeb8914c7f5521c83b1a494896b624a49e29178db57051eea4b771141a8",
+      "size": 20976
+    },
+    "artifacts/small_model/fits/population_057_summary.json": {
+      "profile": "reports",
+      "sha256": "a38bcf475ade7222a70cadf80e2630125f89c24dd12fde12f986a8015bd15c88",
+      "size": 21006
+    },
+    "artifacts/small_model/fits/population_058_summary.json": {
+      "profile": "reports",
+      "sha256": "b26f73b7f1bc3642d07db0cd32f55f3cbe78719dc882168fa6b9861abac3117e",
+      "size": 20993
+    },
+    "artifacts/small_model/fits/population_059_summary.json": {
+      "profile": "reports",
+      "sha256": "2ce809b597b806d99ebf4148f6595a97a01d4775a02e664573bd25f17a08cbdf",
+      "size": 21019
+    },
+    "artifacts/small_model/fits/population_090_summary.json": {
+      "profile": "reports",
+      "sha256": "0aae1b3e6ea9d7315b774e18fcb81e38d1f9be807c3cc131624308b79d6a814f",
+      "size": 20914
+    },
+    "artifacts/small_model/fits/population_091_summary.json": {
+      "profile": "reports",
+      "sha256": "a274f69d00b79399fcf45465ff6d9adc0750c17c4ab80823dec3d072123b1ff8",
+      "size": 20901
+    },
+    "artifacts/small_model/fits/population_092_summary.json": {
+      "profile": "reports",
+      "sha256": "ad121ad8961fc0e21454562c55591c42f1a357e2c2c48f98582acbcba8a286c8",
+      "size": 20919
+    },
+    "artifacts/small_model/fits/population_093_summary.json": {
+      "profile": "reports",
+      "sha256": "bd5d2946b3b248dc4ac3f6ebd96ff40b7dbfc1fc5142b11b1d007f0089c3f14f",
+      "size": 20885
+    },
+    "artifacts/small_model/fits/population_094_summary.json": {
+      "profile": "reports",
+      "sha256": "7bcaae149292fe10d24025ec13eb6cbb381185ae969a3ce77b83c2abdc4208b6",
+      "size": 20894
+    },
+    "artifacts/small_model/fits/population_095_summary.json": {
+      "profile": "reports",
+      "sha256": "b0fd23f59dd67aea02cf5972836d2409362d451b55936735ef460fdd58edb417",
+      "size": 20911
+    },
+    "artifacts/small_model/fits/population_096_summary.json": {
+      "profile": "reports",
+      "sha256": "60bda66d7d77ddac36df963d63b685b71e0ea11aeca641e999543215205ce6bb",
+      "size": 20926
+    },
+    "artifacts/small_model/fits/population_097_summary.json": {
+      "profile": "reports",
+      "sha256": "6d4be021bee71e1d43018aa0699a528a0edcfde96e65b7168395e0e76d036e34",
+      "size": 20895
+    },
+    "artifacts/small_model/fits/population_098_summary.json": {
+      "profile": "reports",
+      "sha256": "82bd9099f1df05d4cf5806e281f3befcb3035bbed4e21e6995db50bfecc3bd4f",
+      "size": 20889
+    },
+    "artifacts/small_model/fits/population_099_summary.json": {
+      "profile": "reports",
+      "sha256": "73b37f3eb5ea93738fa89c38146756fdec1be10c31acfdfa3b17d4bab30c0c6c",
+      "size": 20906
+    },
+    "artifacts/small_model/fits/population_100_summary.json": {
+      "profile": "reports",
+      "sha256": "880d348e2e967ea8ded514f1c4f97c25f9d4e5f506b38ebd4c9734ce403a7191",
+      "size": 20894
+    },
+    "artifacts/small_model/fits/population_101_summary.json": {
+      "profile": "reports",
+      "sha256": "1c88134e6294a117af21530c93065eb15a88dcad419f36554c6b3c077d18ebfb",
+      "size": 20925
+    },
+    "artifacts/small_model/fits/population_102_summary.json": {
+      "profile": "reports",
+      "sha256": "66c7400f67093f8a299946d0891977d0b124f01c7860fc49969b9304474bf524",
+      "size": 20872
+    },
+    "artifacts/small_model/fits/population_103_summary.json": {
+      "profile": "reports",
+      "sha256": "bec94c10ee807cc1c603621c1a13d55bfe429c6c96b7288d432db834421fc671",
+      "size": 20883
+    },
+    "artifacts/small_model/fits/population_104_summary.json": {
+      "profile": "reports",
+      "sha256": "83ac90debde9aa3b39ca877f26391dc009fcf21e1a37880d2e982c38a91fa2a5",
+      "size": 20933
+    },
+    "artifacts/small_model/fits/population_105_summary.json": {
+      "profile": "reports",
+      "sha256": "a649c378ef479bb7072a1cc5ebdb84ab563aa2fa0c2d0a1ce2b402d381ed37e9",
+      "size": 20874
+    },
+    "artifacts/small_model/fits/population_106_summary.json": {
+      "profile": "reports",
+      "sha256": "77d78eead40317cec68021c61ec6197c4fda487fc9596862b589064aaa0cf30e",
+      "size": 20914
+    },
+    "artifacts/small_model/fits/population_107_summary.json": {
+      "profile": "reports",
+      "sha256": "d7a69f4a9a5509da9643c18126162ba7bbc822060b57dc4cb61670e34f38059f",
+      "size": 20880
+    },
+    "artifacts/small_model/fits/population_108_summary.json": {
+      "profile": "reports",
+      "sha256": "44a54efe1053a3f8bf330c3a1d7e9ed9c9923586e316c57b5a75644faee8f6c7",
+      "size": 20893
+    },
+    "artifacts/small_model/fits/population_109_summary.json": {
+      "profile": "reports",
+      "sha256": "d79de38ecc4cd1cb71862d742712f8659a574372498edb98eed7914145c924dc",
+      "size": 20877
+    }
+  },
+  "release": "methods-likelihood-centering-2026-10-03",
+  "schema_version": 1,
+  "scope": "Archived population-centered fit summaries required by the manuscript numerical provenance record. These are analysis reports, not raw posterior chains."
+}
