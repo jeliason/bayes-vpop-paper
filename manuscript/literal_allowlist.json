@@ -132,5 +132,8 @@
   "CD8 fraction & Upper quartile & Li & Below \\\\": "Biological marker or cytokine identifier; not a numerical result.",
   "and we summarize the base-two logarithm of the ratio of their CD8/Treg balances.": "Biological marker or cytokine identifier; not a numerical result.",
   "\\multicolumn{5}{l}{Eligible patients} \\\\": "Table column span; layout only.",
-  "\\multicolumn{5}{l}{Population before selection} \\\\": "Table column span; layout only."
+  "\\multicolumn{5}{l}{Population before selection} \\\\": "Table column span; layout only.",
+  "Let $s_e^2$ be the sample variance within ensemble $e$, and let": "Mathematical definition of pooled-mean Monte Carlo standard error; not an empirical value.",
+  "=\\frac{1}{M}\\left(\\sum_{e=1}^{M}": "Mathematical definition of pooled-mean Monte Carlo standard error; not an empirical value.",
+  "\\frac{s_e^2\\widehat\\tau_e}{D}\\right)^{1/2}.": "Mathematical definition of pooled-mean Monte Carlo standard error; not an empirical value."
 }

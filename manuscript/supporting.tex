@@ -200,8 +200,7 @@ When eligibility-conditioned inverse-CDF sampling makes this map nonsmooth, we
 construct the local basis from a smooth reference approximation using fixed
 draws from the eligible population at $q=0$.  The reference approximation is
 used only to construct the basis and the omitted-direction covariance below.
-The final likelihood retains the eligibility weighting in
-the eligibility-weighted sampling rule in Eq.~\eqref{eq:weighted_inverse_cdf}.
+The final likelihood uses the eligibility-weighted sampling rule in Eq.~\eqref{eq:weighted_inverse_cdf}.
 Let $V_0$ be the block-diagonal finite-cohort covariance at $q=0$, and let
 $L_0L_0^\mathsf T=V_0$.  We scale changes in the mean by their sampling
 uncertainty and form
@@ -376,30 +375,6 @@ posterior under the local Jacobian and Gaussian likelihood.  Predictions are
 evaluated with the nonlinear forward model.
 
 
-\section{Diagnosis eligibility emulator}
-\label{supp:eligibility}
-
-The pancreatic cancer application requires an eligibility probability for each
-candidate patient's parameters.  We train this predictor before population
-inference, using simulator runs that determine whether the patient can reach
-diagnosis within the specified time window.
-
-For each simulated patient, the training data contain lower and upper bounds
-on the initial tumor diameter compatible with diagnosis in that window.  We
-calculate the distance from the patient's log initial diameter to each bound
-on the log scale and retain the smaller signed distance.  This quantity,
-called the eligibility margin, is positive inside the permitted interval and
-negative outside it.  It provides a continuous training target that indicates
-how close the patient is to the eligibility boundary.
-
-A neural network predicts the inverse hyperbolic sine of this margin from
-patient parameters.  A separate logistic regression then converts the network
-prediction into a probability of eligibility.  This second step is fitted using
-network predictions and eligible/ineligible labels from the validation set.
-Both the network and logistic regression are fixed during population inference.
-Uncertainty in these fitted components is not inferred jointly with population
-parameters.
-
 \section{Synthetic recovery study}
 \label{supp:recovery}
 
@@ -463,15 +438,43 @@ one indicates strong reduction.
 \subsection{Numerical recovery results}
 \label{supp:recovery-results}
 
-RMSE and mean posterior interval width decreased with cohort size for all four
-held-out quantities (shown in the main recovery figure).  From $n=\ResultReferenceSmallCohort$ to $n=\ResultReferenceLargeCohort$, RMSE
-decreased from \ResultReferenceSmallMedianRMSE{} to \ResultReferenceLargeMedianRMSE{} for untreated median tumor burden, from \ResultReferenceSmallIQRRMSE{} to
-\ResultReferenceLargeIQRRMSE{} for untreated IQR, from \ResultReferenceSmallUpperRMSE{} to \ResultReferenceLargeUpperRMSE{} for the combination-treatment
-\ResultUpperQuantile{} quantile, and from \ResultReferenceSmallBenefitRMSE{} to \ResultReferenceLargeBenefitRMSE{} for incremental benefit.
-The corresponding mean interval widths decreased from \ResultReferenceSmallMedianWidth{} to \ResultReferenceLargeMedianWidth{}, \ResultReferenceSmallIQRWidth{} to
-\ResultReferenceLargeIQRWidth{}, \ResultReferenceSmallUpperWidth{} to \ResultReferenceLargeUpperWidth{}, and \ResultReferenceSmallBenefitWidth{} to \ResultReferenceLargeBenefitWidth{}.  Interval scores also improved,
-apart from similar incremental benefit scores of \ResultReferenceMiddleBenefitScore{} and \ResultReferenceLargeBenefitScore{} at $n=\ResultReferenceMiddleCohort$ and
+Table~\ref{tab:recovery-detail} gives RMSE and mean posterior interval width
+for the reference-population recovery experiment.  Figure~\ref{fig:interval-scores}
+adds interval scores, which combine precision and coverage in a single measure.
+Scores improved with cohort size, apart from similar incremental-benefit
+scores of \ResultReferenceMiddleBenefitScore{} and
+\ResultReferenceLargeBenefitScore{} at $n=\ResultReferenceMiddleCohort$ and
 $n=\ResultReferenceLargeCohort$.
+
+\begin{table}[ht]
+\centering
+\caption{Reference-population recovery across \ResultReferenceSmallCount{}
+datasets per cohort size.  Width is the mean width of the nominal
+\ResultInterval\% posterior interval.  Tumor-burden quantities use the analysis
+scale; incremental benefit uses probability units.}
+\label{tab:recovery-detail}
+\begin{tabular}{lrrr}
+\toprule
+Quantity & Cohort size & RMSE & Width \\
+\midrule
+Untreated median & \ResultReferenceSmallCohort & \ResultReferenceSmallMedianRMSE & \ResultReferenceSmallMedianWidth \\
+ & \ResultReferenceMiddleCohort & \ResultReferenceMiddleMedianRMSE & \ResultReferenceMiddleMedianWidth \\
+ & \ResultReferenceLargeCohort & \ResultReferenceLargeMedianRMSE & \ResultReferenceLargeMedianWidth \\
+\addlinespace
+Untreated IQR & \ResultReferenceSmallCohort & \ResultReferenceSmallIQRRMSE & \ResultReferenceSmallIQRWidth \\
+ & \ResultReferenceMiddleCohort & \ResultReferenceMiddleIQRRMSE & \ResultReferenceMiddleIQRWidth \\
+ & \ResultReferenceLargeCohort & \ResultReferenceLargeIQRRMSE & \ResultReferenceLargeIQRWidth \\
+\addlinespace
+Combination q90 & \ResultReferenceSmallCohort & \ResultReferenceSmallUpperRMSE & \ResultReferenceSmallUpperWidth \\
+ & \ResultReferenceMiddleCohort & \ResultReferenceMiddleUpperRMSE & \ResultReferenceMiddleUpperWidth \\
+ & \ResultReferenceLargeCohort & \ResultReferenceLargeUpperRMSE & \ResultReferenceLargeUpperWidth \\
+\addlinespace
+Incremental benefit & \ResultReferenceSmallCohort & \ResultReferenceSmallBenefitRMSE & \ResultReferenceSmallBenefitWidth \\
+ & \ResultReferenceMiddleCohort & \ResultReferenceMiddleBenefitRMSE & \ResultReferenceMiddleBenefitWidth \\
+ & \ResultReferenceLargeCohort & \ResultReferenceLargeBenefitRMSE & \ResultReferenceLargeBenefitWidth \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[ht]
 \centering
@@ -483,6 +486,17 @@ values are better.  Tumor-burden quantities use the analysis scale and
 incremental benefit uses probability units.}
 \label{fig:interval-scores}
 \end{figure}
+
+\subsection{Sampling diagnostics across recovery fits}
+\label{supp:recovery-diagnostics}
+
+Across the \ResultReferenceSmallCount{} reference fits at $n=\ResultReferenceSmallCohort$, \ResultReferenceMiddleCohort{}, and \ResultReferenceLargeCohort{}, total divergences were \ResultReferenceSmallDivergences{},
+\ResultReferenceMiddleDivergences{}, and \ResultReferenceLargeDivergences{}.  The $n=\ResultReferenceLargeCohort$ divergences occurred in \ResultReferenceLargeDivergentFits{} fits.  Minimum
+effective sample sizes were \ResultReferenceSmallMinESS{}, \ResultReferenceMiddleMinESS{}, and \ResultReferenceLargeMinESS{}, maximum split $\widehat R$ values
+were \ResultReferenceSmallMaxRhat{}, \ResultReferenceMiddleMaxRhat{}, and \ResultReferenceLargeMaxRhat{}, and no fit reached maximum tree depth.  Median
+wall times were \ResultReferenceSmallMedianMinutes{}, \ResultReferenceMiddleMedianMinutes{}, and \ResultReferenceLargeMedianMinutes{} minutes.  \ResultReferenceLargePriorInitializationsTextCap{} $n=\ResultReferenceLargeCohort$ fits whose random
+initializations caused pathological adaptation completed without divergences
+when repeated from the prior center.
 
 \section{Comparison with summary-matching virtual populations}
 \label{supp:selection}
@@ -575,14 +589,12 @@ For each withheld quantity, we compared the RMSE of estimates from the selected
 populations with that of Bayesian posterior means across the same datasets.
 Each selected population supplied a single estimate, without a posterior
 interval.  The comparison evaluates these fitting procedures as a whole:
-they differ in how populations are represented and fitted, so differences in
-accuracy cannot be attributed to Bayesian inference alone.  The generating
-populations belonged to the Bayesian model's assumed family.  The reference
-population was at its prior center, a favorable setting for that method.
-The perturbed comparison used the same candidate pool, original benchmark
-emulator, optimizer settings, and lowest-loss selection rule.  Comparing the
-reference and perturbed populations at $n=\ResultReferenceMiddleCohort$
-holds cohort size fixed.
+they differ in population representation and fitting objective.  The reference
+population was at the Bayesian prior center, while the perturbed population
+tested recovery away from that center within the same assumed family.  The
+candidate pool, benchmark emulator, optimizer settings, and lowest-loss
+selection rule were unchanged.  Comparing these populations at
+$n=\ResultReferenceMiddleCohort$ holds cohort size fixed.
 
 For a common calibration-fit diagnostic, we computed the RMSE between the
 observed summaries and fitted population summaries on the analysis scale,
@@ -659,6 +671,9 @@ units.  These comparisons assess sensitivity to optimizer initialization.
 
 \section{Computational checks}
 \label{supp:checks}
+\label{supp:computational-results}
+
+\subsection{Likelihood centering}
 
 We tested whether centering the likelihood at the expected finite-cohort
 summary affects inference.  For nonlinear statistics such as standard
@@ -706,8 +721,8 @@ Incremental benefit & \ResultReferenceMiddleBenefitRMSE & \ResultPopulationCente
 \end{table}
 
 
-These checks separate the effects of dimension reduction, finite Monte Carlo
-approximation, eligibility resampling, and sampler choice.
+\subsection{Dimension reduction and Monte Carlo sensitivity}
+
 For one prespecified reference dataset at $n=\ResultReferenceMiddleCohort$, we compared the \ResultCoordinates{}-coordinate
 fit, which samples all population centers and log widths, with a \ResultReductionFraction\% reduced basis and with a full-coordinate fit using an
 independent frozen-random-number set and doubled Monte Carlo sizes
@@ -721,20 +736,18 @@ warm-up and was not interpreted as an exact total number of gradient
 evaluations.  Reduced-fit predictions used one conditional omitted-coordinate
 draw per retained draw, with the same exact-ODE prediction settings as the full fit.
 
-To verify that the eligibility resampling rule reproduces a known conditioned
-distribution, we checked weighted inverse-CDF sampling in a univariate example with candidate
-density $\mathcal N(0,1)$ and eligibility probability
-$\operatorname{logit}^{-1}\{\ResultResamplingSlope(x-\ResultResamplingOffset)\}$.  Reference moments and quantiles of
-the conditioned density were calculated by numerical integration.  We compared
-them with \ResultResamplingBanks{} independently generated banks of $N=\ResultResamplingCandidates$ candidates, drawing
-\ResultResamplingDraws{} weighted samples from each bank.  Finally, to check the gradient-free
-sampler on a target for which NUTS was available, we refit the prespecified
-$n=\ResultReferenceMiddleCohort$ benchmark dataset with \ResultAIESWalkers{} AIES walkers, \ResultAIESWarmup{} discarded iterations, and
-\ResultAIESDraws{} retained iterations per walker.  Posterior functional summaries were
-compared with the matched primary NUTS fit, and AIES stability was assessed by
-comparing the two halves of the retained draws.  Walkers were initialized in a
-small neighborhood of the reference population.
+Across the withheld quantities, the largest absolute posterior mean shifts
+were \ResultReducedMaxShiftSD{} primary posterior SD for the reduced fit and
+\ResultMCMaxShiftSD{} for the fit with larger Monte Carlo samples and new
+random numbers (Fig.~\ref{fig:computational}).  These shifts quantify
+sensitivity to the computational procedure in this dataset.
 
+The full fit required \ResultPrimaryMinutes{} minutes and \ResultPrimaryLeapfrogs{} retained-sampling leapfrog steps.
+The reduced fit required \ResultReducedMinutes{} minutes and \ResultReducedLeapfrogs{} steps.  The basis therefore
+reduced sampling wall time by \ResultWallReduction\% and approximately halved leapfrog steps during retained sampling.  These timings exclude posterior reconstruction and prediction.  The
+doubled-Monte-Carlo fit required \ResultMCMinutes{} minutes and \ResultMCLeapfrogs{} steps.  The fits
+had \ResultComputationalDivergences{} divergences in total, minimum effective sample sizes of \ResultComputationalMinESS{} or greater, and
+maximum split $\widehat R$ of \ResultComputationalMaxRhat{} or less.
 
 \begin{figure}[ht]
 \centering
@@ -747,8 +760,15 @@ conditional omitted-coordinate reconstruction.}
 \label{fig:computational}
 \end{figure}
 
-\subsection{Numerical results and sampling diagnostics}
-\label{supp:computational-results}
+\subsection{Agreement between posterior samplers}
+
+To check the gradient-free
+sampler on a target for which NUTS was available, we refit the prespecified
+$n=\ResultReferenceMiddleCohort$ benchmark dataset with \ResultAIESWalkers{} AIES walkers, \ResultAIESWarmup{} discarded iterations, and
+\ResultAIESDraws{} retained iterations per walker.  Posterior functional summaries were
+compared with the matched primary NUTS fit, and AIES stability was assessed by
+comparing the two halves of the retained draws.  Walkers were initialized in a
+small neighborhood of the reference population.
 
 On the same smooth posterior, mean estimates from AIES differed from NUTS by at
 most \ResultAIESMaxShift{} primary posterior SD, and all corresponding \ResultInterval\% intervals overlapped.
@@ -760,6 +780,16 @@ agreement rather than relative efficiency: the AIES run retained \ResultAIESDraw
 iterations for each of \ResultAIESWalkers{} interacting walkers, whereas the NUTS run retained
 \ResultDraws{} draws from one chain.
 
+\subsection{Accuracy of eligibility resampling}
+
+To verify that the eligibility resampling rule reproduces a known conditioned
+distribution, we checked weighted inverse-CDF sampling in a univariate example with candidate
+density $\mathcal N(0,1)$ and eligibility probability
+$\operatorname{logit}^{-1}\{\ResultResamplingSlope(x-\ResultResamplingOffset)\}$.  Reference moments and quantiles of
+the conditioned density were calculated by numerical integration.  We compared
+them with \ResultResamplingBanks{} independently generated banks of $N=\ResultResamplingCandidates$ candidates, drawing
+\ResultResamplingDraws{} weighted samples from each bank.
+
 The inverse-CDF check also agreed with the known eligibility-conditioned
 density.  Across the mean, SD, and \ResultResamplingLowerQuantile{}, \ResultResamplingMedianQuantile{}, and \ResultResamplingUpperQuantile{} quantiles, mean absolute
 errors over \ResultResamplingBanks{} candidate banks ranged from \ResultResamplingErrorMin{} to \ResultResamplingErrorMax{} standardized units.
@@ -767,21 +797,6 @@ The largest absolute error was \ResultResamplingWorstError{}.  Thus a bank of \R
 accurately represented this smooth one-dimensional conditioning example,
 although application-specific Monte Carlo sensitivity remains necessary in
 higher dimensions.
-
-The full fit required \ResultPrimaryMinutes{} minutes and \ResultPrimaryLeapfrogs{} retained-sampling leapfrog steps.
-The reduced fit required \ResultReducedMinutes{} minutes and \ResultReducedLeapfrogs{} steps.  The basis therefore
-reduced sampling wall time by \ResultWallReduction\% and approximately halved leapfrog steps during retained sampling.  These timings exclude posterior reconstruction and prediction.  The
-doubled-Monte-Carlo fit required \ResultMCMinutes{} minutes and \ResultMCLeapfrogs{} steps.  The fits
-had \ResultComputationalDivergences{} divergences in total, minimum effective sample sizes of \ResultComputationalMinESS{} or greater, and
-maximum split $\widehat R$ of \ResultComputationalMaxRhat{} or less.
-
-Across the \ResultReferenceSmallCount{} reference fits at $n=\ResultReferenceSmallCohort$, \ResultReferenceMiddleCohort{}, and \ResultReferenceLargeCohort{}, total divergences were \ResultReferenceSmallDivergences{},
-\ResultReferenceMiddleDivergences{}, and \ResultReferenceLargeDivergences{}.  The $n=\ResultReferenceLargeCohort$ divergences occurred in \ResultReferenceLargeDivergentFits{} fits.  Minimum
-effective sample sizes were \ResultReferenceSmallMinESS{}, \ResultReferenceMiddleMinESS{}, and \ResultReferenceLargeMinESS{}, maximum split $\widehat R$ values
-were \ResultReferenceSmallMaxRhat{}, \ResultReferenceMiddleMaxRhat{}, and \ResultReferenceLargeMaxRhat{}, and no fit reached maximum tree depth.  Median
-wall times were \ResultReferenceSmallMedianMinutes{}, \ResultReferenceMiddleMedianMinutes{}, and \ResultReferenceLargeMedianMinutes{} minutes.  \ResultReferenceLargePriorInitializationsTextCap{} $n=\ResultReferenceLargeCohort$ fits whose random
-initializations caused pathological adaptation completed without divergences
-when repeated from the prior center.
 
 \section{Replicated eligibility-conditioned validation}
 \label{supp:eligibility-study}
@@ -797,8 +812,8 @@ rule, $a(\theta)=\operatorname{logit}^{-1}[\ResultEligSlope\{\log(r_2/\ResultEli
 selects patients preferentially at higher tumor growth rates.  This isolates
 the effect of conditioning without introducing error from a learned
 eligibility model.  Both fits used the same selected-cohort evidence and
-Bayesian population model.  The eligibility-weighted fit applied the known rule
-when simulating cohorts.  The unweighted fit treated the observed patients as
+Bayesian population model.  The eligibility-adjusted fit applied the known rule
+when simulating cohorts.  The unadjusted fit treated the observed patients as
 an unrestricted sample from its population.  This comparison therefore tests
 whether accounting for selection changes inference, rather than comparing
 Bayesian inference with virtual-patient selection algorithms.
@@ -807,7 +822,7 @@ Each full-coordinate fit used \ResultEligEnsemblesText{} independent AIES ensemb
 $N=\ResultEligPatients$ candidate patients, and $B=\ResultEligBootstraps$ resampled cohorts.
 Sampling used stretch moves.  Ensembles started
 from saved states with high posterior density in preliminary fits to the same
-datasets under the corresponding weighted or unweighted model.  Those states
+datasets under the corresponding adjusted or unadjusted model.  Those states
 were used only for initialization, not as retained draws.  A separate
 emulator with two hidden layers of \ResultEligHidden{} units each, trained on
 \ResultEligTraining{} patients, was used for this study.
@@ -816,15 +831,15 @@ Emulator-based predictions used \ResultEligPredictionDraws{} draws per ensemble 
 \ResultEligTruthPatients{} exact-ODE patients.  The recovery study and
 selection-method comparison used the benchmark emulator described in Section~\ref{supp:emulator}.
 
-We evaluated the same withheld functionals for two target populations.  For
-eligible-patient recovery, the weighted fit generated eligibility-conditioned
-patients, while the unweighted fit used its fitted Gaussian distribution
+We evaluated the same withheld population quantities for two target populations.  For
+eligible-patient recovery, the adjusted fit generated eligibility-conditioned
+patients, while the unadjusted fit used its fitted Gaussian distribution
 directly.  Both were compared with the true eligible-patient quantities.
-For inference about the population before selection (called transfer below),
+For inference about the population before selection,
 we generated patients from each fitted Gaussian distribution without applying
-eligibility and compared their functionals with the true pre-selection values.
-The unweighted fit therefore used the same patient distribution for both
-targets, whereas the weighted fit distinguished them.
+eligibility and compared their population quantities with the true values before selection.
+The unadjusted fit therefore used the same patient distribution for both
+targets, whereas the adjusted fit distinguished them.
 
 We also assessed recovery of the generating population centers and widths.
 To assess numerical stability, we compared predictions from the first and
@@ -881,13 +896,15 @@ prediction comparisons were stable despite residual mixing warnings in the
 parameter diagnostics.
 
 
-\section{PDAC fitting and diagnostics}
+\section{PDAC population inference and diagnostics}
 \label{supp:pdac-analysis}
 
 We applied the framework to a pancreatic ductal adenocarcinoma (PDAC) QSP model
 with \ResultPDACParameters{} mechanistic parameters.  The model structure and
 biological interpretation are described in a companion manuscript
-\cite{pdaccompanion}.  Here we assess fitting and numerical stability.  A fixed
+\cite{pdaccompanion}.  Here we describe how clinical summaries inform patient heterogeneity and
+uncertainty about population quantities, together with the numerical checks
+used to assess those estimates.  A fixed
 neural eligibility model represents diagnosis-window selection, conditioning
 on patients whose simulated disease reaches diagnosis within the modeled time
 window.  The eligibility model is trained on simulator-generated eligibility
@@ -905,17 +922,68 @@ ensembles of \ResultPDACWalkers{} walkers, with \ResultPDACWarmup{} warm-up and
 its corresponding preliminary run's final saved walker positions, with fresh random
 seeds and a new warm-up.  Earlier draws were not appended.
 
+\subsection{Diagnosis eligibility emulator}
+\label{supp:eligibility}
+
+The pancreatic cancer application requires an eligibility probability for each
+candidate patient's parameters.  We train this predictor before population
+inference, using simulator runs that determine whether the patient can reach
+diagnosis within the specified time window.
+
+For each simulated patient, the training data contain lower and upper bounds
+on the initial tumor diameter compatible with diagnosis in that window.  We
+calculate the distance from the patient's log initial diameter to each bound
+on the log scale and retain the smaller signed distance.  This quantity,
+called the eligibility margin, is positive inside the permitted interval and
+negative outside it.  It provides a continuous training target that indicates
+how close the patient is to the eligibility boundary.
+
+A neural network predicts the inverse hyperbolic sine of this margin from
+patient parameters.  A separate logistic regression then converts the network
+prediction into a probability of eligibility.  This second step is fitted using
+network predictions and eligible/ineligible labels from the validation set.
+Both the network and logistic regression are fixed during population inference.
+Uncertainty in these fitted components is not inferred jointly with population
+parameters.
+
+\subsection{Posterior outputs and diagnostic calculations}
+
 We assessed whether independent sampling runs agreed both on population
 parameters and on predicted patient outcomes.  Parameter diagnostics used
 ensemble mean, median, and SD time series of the sampled coordinates.
-For output diagnostics, \ResultPDACOutputDraws{} time-ordered population draws
-per ensemble were reconstructed and evaluated with the emulator, summarizing
-patient quantiles of baseline and treatment outputs.  We compared rank-normalized
+For output diagnostics, we selected \ResultPDACOutputDraws{} evenly spaced
+retained iterations per ensemble and one randomly chosen walker at each
+iteration.  These time-ordered population draws were reconstructed and
+evaluated with the emulator, summarizing patient quantiles of baseline and
+treatment outputs.  We compared rank-normalized
 split $\widehat R$, ensemble means, estimated Monte Carlo standard errors (MCSE),
 and pairwise interval overlap.  MCSE estimates the numerical uncertainty caused
 by finite posterior sampling, distinct from posterior uncertainty about the
 population.  Agreement of evaluated outputs does not establish agreement over
 all population parameters.
+
+For one output quantity, let $x_{ed}$ be its value at evaluated draw $d$ in
+ensemble $e$, with $D$ evaluated draws in each of $M$ independent ensembles.
+Let $s_e^2$ be the sample variance within ensemble $e$, and let
+$\widehat\tau_e$ be its estimated integrated autocorrelation time in units
+of evaluated draws.  We estimate the MCSE of the mean pooled across ensembles as
+\begin{equation*}
+ \widehat{\operatorname{MCSE}}(\bar x)
+ =\frac{1}{M}\left(\sum_{e=1}^{M}
+       \frac{s_e^2\widehat\tau_e}{D}\right)^{1/2}.
+\end{equation*}
+Autocorrelation times are calculated from the time-ordered output series
+using an adaptively truncated sum of autocorrelations.  The reported relative
+MCSE divides this estimate by the sample SD of all $MD$ pooled output values.
+That pooled SD describes posterior uncertainty about the population quantity;
+the MCSE describes numerical uncertainty in its estimated posterior mean.
+The output mean range is the largest minus the smallest ensemble mean,
+divided by the same pooled SD.  For each pair of ensembles, interval overlap
+is the shared length of their nominal \ResultInterval\% posterior intervals
+divided by the shorter interval's length.  Table~\ref{tab:pdac_diagnostics}
+reports the largest relative MCSE and mean range across outputs, and the
+smallest overlap across outputs and ensemble pairs.
+
 Fitted-summary checks compared each calibration statistic with its marginal
 Gaussian synthetic posterior predictive interval, including omitted-direction
 covariance.  These are checks against the data used for fitting, not an
@@ -968,6 +1036,15 @@ and we summarize the base-two logarithm of the ratio of their CD8/Treg balances.
 Differences among patient percentiles describe heterogeneity.  Posterior
 intervals for each percentile describe uncertainty in the inferred patient
 distribution, conditional on the model and diagnosis eligibility.
+
+The baseline collagen panel in the main manuscript uses these same output
+draws.  Each draw supplies a lower decile, median, and upper decile of collagen
+fraction among eligible patients.  For each of these patient quantiles, the
+plotted point is its posterior median and the bar is its nominal
+\ResultInterval\% posterior interval.  The arrow spans the posterior medians
+of the lower and upper deciles, showing the estimated central range among
+patients.  The bars instead describe uncertainty about the locations of those
+patient quantiles.
 
 Autocorrelation estimates for ensemble-mean parameter series remained
 provisional.  The weakest coordinate had approximately
