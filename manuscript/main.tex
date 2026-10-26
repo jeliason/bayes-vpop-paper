@@ -11,6 +11,7 @@
 \usetikzlibrary{arrows.meta,positioning}
 \input{figures/workflow_graphics.tex}
 \newcommand{\joel}[1]{\textcolor{red}{[Note: #1]}}
+\newcommand{\sasharevision}{\textcolor{blue}}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
 \externaldocument[supp-]{supporting}
@@ -107,6 +108,10 @@ parameterizations, and collections of them are calibrated to reproduce clinical
 observations.  Such virtual populations (VPops) are used to explore response
 heterogeneity, trial outcomes, and uncertainty in nonlinear QSP
 models~\cite{allen2016,rieger2018,cheng2022}.
+\sasharevision{Recent guidance on virtual trials and QSP model evaluation
+emphasizes that calibration, uncertainty analysis, and evaluation should be
+tied to the intended context of
+use~\cite{craig2023,cucurull2019,braakman2022,singh2024}.}
 
 Calibration often relies on published cohort summaries rather than individual
 patient records.  Means, standard deviations, medians, and quantiles may come
@@ -119,14 +124,27 @@ the evidence used for calibration.
 
 Many established virtual-population workflows generate a plausible patient
 pool and select or weight patients to match target
-summaries~\cite{allen2016,rieger2018}.  Their usual output is one fitted
+\sasharevision{summaries~\cite{klinke2008,schmidt2013,allen2016,rieger2018,braniff2025,huang2025,schirru2025}.}  Their usual output is one fitted
 empirical population.  Differences among optimization runs describe sensitivity
 to the fitting procedure but do not by themselves quantify uncertainty about
 the population generating the evidence.  This distinction matters because
-multiple mechanistic parameterizations can reproduce calibration data while
-implying different predictions~\cite{duffull2020}.  An inference method should
+\sasharevision{multiple mechanistic parameterizations can reproduce calibration
+data while implying different predictions, particularly when parameters are
+weakly identified by the available data~\cite{duffull2020,sher2022}.}  An inference method should
 represent both variation among patients and uncertainty about population
 quantities, such as the fraction of patients benefiting from treatment.
+
+\sasharevision{Related likelihood-free population-calibration methods infer distributions of
+simulator inputs from population-level observations and quantify uncertainty in
+those distributions~\cite{drovandi2022}.  Bayesian synthetic likelihood provides
+a general approximate-inference construction when a model can be simulated but
+the likelihood of chosen summaries is unavailable~\cite{wood2010,price2018,frazier2023}.
+Complementary work uses simulation-based inference to learn patient-specific
+parameter distributions from individual-level QSP data~\cite{paul2024}.  Here,
+the inferential target is instead a population distribution learned from
+aggregate cohort summaries.
+Building on these foundations, we adapt likelihood-free population inference to
+the structure of virtual-population evidence in QSP.}
 
 Study eligibility introduces a further distinction between the patients
 represented in the evidence and the population of interest.  Patients who are
@@ -136,15 +154,14 @@ while giving inaccurate predictions for patients before eligibility selection.
 Inferring that broader population requires specifying how selection links it
 to the observed cohorts.
 
-We formulate virtual-population construction as Bayesian inference on the
-parameters of a patient distribution.  For each proposed population, we simulate
-cohorts of the reported sizes, calculate their summaries, and approximate the
-joint sampling distribution with a Gaussian synthetic
-likelihood~\cite{wood2010,price2018}.  This construction represents finite-cohort
-variation and dependence among summaries from the same patients.  When a
-specified eligibility model is available, we apply it during cohort simulation
-so that inference concerns the population whose eligible patients could have
-produced the observations.
+\sasharevision{We formulate virtual-population construction as Bayesian inference on the
+parameters of a patient distribution, so each posterior draw defines a
+distribution of virtual patients.  The likelihood is constructed from simulated
+cohorts that match the reported study sizes and preserves dependence among
+summaries calculated from the same patients.  When a specified eligibility model
+is available, cohort simulation represents how the population before selection
+gives rise to the observed participants.  Posterior uncertainty in the inferred
+population is then propagated to population quantities and new virtual trials.}
 
 All calibration summaries inform population centers and between-patient widths
 jointly.  The posterior retains uncertainty and dependence among these
@@ -163,7 +180,11 @@ The emulator approximates mechanistic model outputs, while dimension reduction
 focuses sampling on influential combinations of population parameters and
 approximately propagates uncertainty in omitted directions.  These tools
 support application to larger models, with their effects assessed through
-computational checks.
+computational checks.  \sasharevision{Prior work has shown that machine-learning
+surrogates can accelerate plausible-patient screening and optimization-based
+VPop calibration in QSP~\cite{myers2023,pawlowski2024}.
+We similarly use emulation to make repeated model evaluation feasible within
+posterior inference.}
 
 We evaluate the framework in a tumor--immune benchmark with known population
 truth, examining recovery of withheld quantities, interval coverage, cohort
@@ -1177,9 +1198,11 @@ population was at the Bayesian prior center, but the perturbed population
 tested recovery away from that center.  Bayesian inference retained lower
 RMSE for combination q90 and achieved lower RMSE for incremental benefit in
 the perturbed case, showing that its favorable comparisons were not confined
-to the prior-centered setting.  Both generating populations nevertheless
+to the prior-centered setting.  \sasharevision{Both generating populations nevertheless
 belonged to the assumed population family, so these experiments do not test
-robustness to misspecification of that family.
+robustness to misspecification of that family.  This is consequential because
+synthetic-likelihood posteriors can behave nonstandardly when the simulator
+cannot reproduce the observed summaries~\cite{frazier2025misspecified}.}
 
 These predictions can be informative even when individual population
 parameters remain uncertain.
@@ -1188,6 +1211,9 @@ little reduction in marginal variance, while recovery of the withheld
 quantities improved with cohort size (Figs.~\ref{fig:recovery}
 and~\ref{fig:contraction}).  Evidence can constrain combinations of parameters
 that determine a prediction without identifying each parameter separately.
+\sasharevision{This distinction between parameter identification and prediction is important
+for complex QSP models, in which weakly identified parameters need not imply
+that every context-specific output is equally uncertain~\cite{sher2022,braakman2022}.}
 For QSP applications, this makes the intended prediction a useful focus for
 assessing what has been learned.  Reporting parameter contraction alongside
 uncertainty in population quantities shows where the evidence supports a
@@ -1245,7 +1271,9 @@ are possible extensions when the evidence supports them.
 
 Numerical approximations and the scope of validation impose further limits.
 The synthetic likelihood approximates cohort summaries as multivariate normal
-using finite Monte Carlo samples.  Emulator error is assessed externally rather
+using finite Monte Carlo samples.  \sasharevision{Its inferential calibration depends on the
+behavior of the chosen summaries and the adequacy of the working sampling
+distribution~\cite{frazier2023}.}  Emulator error is assessed externally rather
 than inferred jointly, and dimension reduction and reconstruction rely on local
 approximations.  Under the tested population shift, untreated IQR showed
 substantial bias and only \ResultPerturbedIQRCoveragePct\% coverage by nominal
