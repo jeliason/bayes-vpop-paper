@@ -84,6 +84,21 @@ transformed as $\log_{10}(1+x)$ before cohort summaries were calculated.
 We refer to this transformed scale as the analysis scale.  Throughout the
 benchmark, combination treatment means adoptive-cell therapy plus IL-2.
 
+\begin{table}[ht]
+\centering
+\caption{Calibration dataset for the Kirschner--Panetta benchmark.}
+\label{tab:small_dataset}
+\begin{tabular}{llp{0.50\linewidth}}
+\toprule
+Scenario & Readout & Reported summaries \\
+\midrule
+Untreated & day \ResultEarlyDay{} & tumor mean and SD; effector median \\
+Adoptive-cell & day \ResultLateDay{} & tumor quartiles; effector median \\
+Adoptive-cell plus IL-2 & day \ResultLateDay{} & tumor median and IQR; IL-2 median and IQR \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Prior-predictive check}
 \label{supp:prior-predictive}
 
