@@ -21,13 +21,19 @@
 \doublespacing
 \linenumbers
 
-\title{Bayesian virtual-population inference from cohort summaries in quantitative systems pharmacology}
-\author{Joel Eliason\textsuperscript{1} \quad
-Aleksander Popel\textsuperscript{1,*}\\[0.5em]
+\title{\textcolor{red}{Bayesian inference over virtual-patient populations for QSP models from finite-cohort summary data}}
+\author{\parbox{0.95\textwidth}{\centering\textcolor{red}{%
+Joel Eliason\textsuperscript{1,*} \quad Chase Christenson\textsuperscript{2} \quad
+Elizabeth M. Jaffee\textsuperscript{2,3,4}\\
+Atul Deshpande\textsuperscript{2,3,4} \quad Aleksander S. Popel\textsuperscript{1,2}}}\\[0.5em]
 \parbox{0.85\textwidth}{\centering\small
-\textsuperscript{1}Department of Biomedical Engineering, Johns Hopkins University,
-Baltimore, Maryland, United States of America\\
-\textsuperscript{*}Corresponding author}}
+\textsuperscript{1}Department of Biomedical Engineering, Johns Hopkins University, Baltimore, MD 21205\\
+\textcolor{red}{\textsuperscript{2}Department of Oncology, Sidney Kimmel Comprehensive Cancer Center, Johns Hopkins University School of Medicine, Baltimore, MD 21205\\
+\textsuperscript{3}Convergence Institute, Johns Hopkins University, Baltimore, MD 21205\\
+\textsuperscript{4}Bloomberg-Kimmel Institute for Cancer Immunotherapy, Johns Hopkins University School of Medicine, Baltimore, MD 21205}\\
+\textcolor{red}{Address for correspondence:\\
+Joel Eliason, PhD\\
+Email: \href{mailto:joel.eliason119@gmail.com}{joel.eliason119@gmail.com}}}}
 \date{}
 
 \begin{document}
@@ -57,7 +63,7 @@ Bayesian inference and summary-matching selection each had lower point-estimate
 error for different targets, while Bayesian inference also supplied uncertainty
 intervals.  Across \ResultEligDatasets{} datasets, accounting for eligibility
 improved predictions for the population before selection despite similar
-accuracy for eligible patients.  In a pancreatic cancer model, clinical cohort
+accuracy for eligible patients.  In a pancreatic cancer \textcolor{red}{QSP} model, clinical cohort
 summaries informed patient distributions and uncertainty in population
 quantities, although calibration discrepancies and incomplete parameter-level
 mixing remained.  The framework thus propagates uncertainty from aggregate
@@ -160,13 +166,15 @@ patient-selection and weighting methods assess point-estimate accuracy under
 the same calibration evidence.  A pancreatic cancer application then uses
 clinical cohort summaries to infer patient distributions and illustrate the
 distinction between patient heterogeneity and uncertainty about population
-quantities.  Together, these studies assess the inferential contribution and
-the modeling and computational limitations of the approach.
+quantities.  \sasharevision{Together, these studies examine the modeling and
+computational limitations of the approach while showing how aggregate clinical
+evidence can support population predictions and carry forward uncertainty about
+the populations that generated it.}
 
 \section{Methods}
 
-A virtual patient is one set of mechanistic parameters.  A population is a
-distribution over those parameter sets.  A cohort is a finite sample from that
+\textcolor{red}{In a QSP model, a virtual patient is defined by one set of mechanistic
+parameters.  A virtual population is a distribution over those parameter sets.}  A cohort is a finite sample from that
 population, subject to any study eligibility criteria.  Given reported cohort
 summaries and sample sizes, we infer the parameters of the population distribution.
 Figure~\ref{fig:inference_workflow} summarizes the inference workflow and the
@@ -417,10 +425,11 @@ approximates simulator output $F(\theta_i)$ as
 \begin{equation*}
  \widehat y_i=f_{\widehat\eta}(\vartheta_i)\approx F(\theta_i),
 \end{equation*}
-where $\vartheta_i=h(\theta_i)$.  We held fitted weights fixed during inference
-and assessed error against held-out simulations and, where feasible, ODE-based
-population predictions.  The likelihood does not model emulator uncertainty.
-Post-fit ODE recalculation therefore cannot correct its effect on the posterior.
+where $\vartheta_i=h(\theta_i)$.  We held fitted weights fixed during inference.
+The likelihood does not model emulator uncertainty, so post-fit ODE
+recalculation cannot correct its effect on the posterior.  We assessed emulator
+error against held-out simulations and, where feasible, ODE-based population
+predictions.
 
 \subsection{Reduced-coordinate inference}
 \label{sec:reduced-coordinate-inference}
@@ -437,13 +446,15 @@ approximately propagates prior uncertainty in omitted directions.
 For prediction, omitted coordinates are reconstructed conditionally on the
 observed summaries and retained posterior draw.  The approximation is local:
 it neglects curvature and changes in cohort sampling covariance along omitted
-directions.  For eligibility-adjusted fits, derivatives hold cohort membership
-fixed only when defining the reduced coordinates.  Eligibility weights are
-updated during posterior sampling.  Supporting Material,
+directions.  We compare reduced- and full-coordinate fits in one unrestricted
+benchmark dataset but have not made this comparison for eligibility-adjusted
+fits.  For eligibility-adjusted fits, derivatives hold cohort membership fixed
+only when defining the reduced coordinates, while eligibility weights are
+updated during posterior sampling.  \textcolor{red}{For eligibility-conditioned ensemble
+sampling, the smooth approximation also provides starting parameter values for
+the individual samplers (walkers).}  Supporting Material,
 Section~\ref{supp-app:reduction}, gives the projection, covariance correction,
-and reconstruction formulas.  We compare reduced- and full-coordinate fits in
-one unrestricted benchmark dataset but have not made this comparison for
-eligibility-adjusted fits.
+and reconstruction formulas.
 
 \subsection{Synthetic benchmark and prediction targets}
 
@@ -533,7 +544,8 @@ coordinates, doubled Monte Carlo sample sizes with new fixed random numbers,
 and NUTS with an affine-invariant ensemble sampler.  We also checked eligibility
 resampling against a known distribution.  Supporting Material,
 Section~\ref{supp-supp:checks}, gives settings and diagnostics.  These checks
-assess sensitivity only in the tested examples.
+assess sensitivity only in the tested examples and quantify how the numerical
+choices affect the reported predictions.
 
 }
 \subsection{Numerical assessment in a pancreatic cancer model}
@@ -571,16 +583,17 @@ standardized absolute error ranged from \ResultEmulatorTailMin{} to
 \ResultEmulatorTailMax{}.  Across both population truths, the largest absolute
 emulator--ODE discrepancy among the \ResultSummaries{} calibration summaries
 was \ResultEmulatorSummaryError{} analysis-scale units, for combination-treatment
-tumor-burden IQR in the perturbed population.
+tumor-burden IQR in the perturbed population.  These comparisons assessed
+emulator accuracy at both patient and calibration-summary scales.
 
 \subsection{Population quantities were recovered more precisely as cohort size increased}
 \label{sec:recovery-results}
 
 We evaluated population recovery first at the reference truth, varying cohort
-size.  RMSE and posterior interval width decreased for all four held-out
-quantities (Fig.~\ref{fig:recovery}).  Interval scores also improved except for
-similar incremental-benefit scores at the two larger sizes (Supporting
-Material, Section~\ref{supp-supp:recovery-results}).
+size.  Incremental-benefit interval scores were similar at the two larger sizes.
+Otherwise interval scores improved, while RMSE and posterior interval width
+decreased for all four held-out quantities (Fig.~\ref{fig:recovery}).  Supporting
+Material, Section~\ref{supp-supp:recovery-results}, reports the numerical values.
 
 {\color{black}
 \begin{figure}[ht]
@@ -632,8 +645,8 @@ At the perturbed truth, untreated median, combination q90, and incremental
 benefit retained favorable recovery at $n=\ResultPerturbedCohort$.  Untreated
 IQR was the exception, with bias $\ResultPerturbedIQRBias$, RMSE
 \ResultPerturbedIQRRMSE{}, and only \ResultPerturbedIQRCoverage{} coverage.
-Thus, three quantities recovered well under this single shift, whereas IQR
-showed substantial bias and undercoverage.
+Thus, although IQR showed substantial bias and undercoverage, the other three
+quantities recovered well under this population shift.
 
 \subsection{Bayesian inference and direct VPop selection recovered different features}
 
@@ -672,10 +685,11 @@ minimizing their discrepancies rather than modeling cohort sampling variation
 equal-weight selection with ODE rather than emulator outputs improved
 calibration agreement but not recovery of withheld quantities (Supporting
 Material, Section~\ref{supp-supp:selection}).  Different optimizer starts also
-gave similar predictions.  Neither approach was uniformly superior, but
-Bayesian inference additionally provided uncertainty intervals whose coverage
-was evaluated in the recovery study.  Optimizer sensitivity is not equivalent
-to uncertainty about a population quantity.
+gave similar predictions, although variation across starts measures fitting
+sensitivity rather than uncertainty about a population quantity.  Neither
+approach was uniformly superior.  Bayesian inference additionally provided
+uncertainty intervals whose empirical coverage could be evaluated in the
+recovery study.
 
 \subsection{Accounting for eligibility improved inference for the broader population}
 
@@ -688,8 +702,9 @@ the truth in \ResultEligUnweightedFullMedianCoveragePct\% of datasets for
 untreated median and \ResultEligUnweightedFullUpperCoveragePct\% for the
 combination q90.  Accounting for eligibility increased these
 fractions to \ResultEligWeightedFullMedianCoveragePct\% and
-\ResultEligWeightedFullUpperCoveragePct\%, respectively.  Thus, agreement within
-the selected cohort could conceal distortion of the source population.
+\ResultEligWeightedFullUpperCoveragePct\%, respectively.  Agreement within the
+selected cohort could therefore conceal distortion of the source population,
+while eligibility adjustment recovered its withheld quantities more accurately.
 
 {\color{black}
 \begin{figure}[ht]
@@ -707,9 +722,10 @@ Supporting Material, Table~\ref{supp-tab:eligibility}.}
 \end{figure}
 }
 
-The predictive advantage of eligibility adjustment was stable across subsets
-of posterior samples, although some parameter diagnostics indicated incomplete
-mixing (Supporting Material, Section~\ref{supp-supp:eligibility-stability}).
+Although some parameter diagnostics indicated incomplete mixing, the predictive
+advantage of eligibility adjustment was stable across subsets of posterior
+samples (Supporting Material,
+Section~\ref{supp-supp:eligibility-stability}).
 
 \subsection{Computational checks in the synthetic benchmark}
 
@@ -725,7 +741,8 @@ Fig.~\ref{supp-fig:computational}).  AIES and NUTS posterior means differed by
 at most \ResultAIESMaxShift{} posterior SD, with overlapping intervals, and a
 univariate eligibility-resampling check recovered the reference distribution.
 Some replicated fits retained warnings, and single-chain recovery fits could
-not test agreement across independent chains.  Supporting Material,
+not test agreement across independent chains.  Together, these checks quantify
+the numerical sensitivity of the reported predictions.  Supporting Material,
 Sections~\ref{supp-supp:checks} and~\ref{supp-supp:recovery-diagnostics}, gives
 full diagnostics and timings.
 
@@ -747,13 +764,14 @@ quantities.  Figure~\ref{fig:pdac-inference} illustrates how separation between
 patient quantiles describes heterogeneity, whereas each quantile's credible
 interval describes uncertainty about the population.
 
-Of the \ResultPDACStatistics{} observed summaries, \ResultPDACInside{} fell
+This comparison assesses calibration rather than validation against independent
+data.  Of the \ResultPDACStatistics{} observed summaries, \ResultPDACInside{} fell
 within their \ResultInterval\% predictive intervals.  All
 \ResultPDACOutside{} summaries outside these intervals were baseline
 measurements involving immune-cell composition, cytokines, or collagen
-(Supporting Material, Table~\ref{supp-tab:pdac_missed_targets}).  These
-intervals combine population uncertainty and finite-cohort variation, but this
-is a calibration check rather than validation against independent data.
+(Supporting Material, Table~\ref{supp-tab:pdac_missed_targets}).  The predictive
+intervals combine population uncertainty with finite-cohort variation and
+represented most of the reported summaries.
 
 {\color{black}
 \begin{figure}[ht]
@@ -772,14 +790,16 @@ patient variation.  Quantiles are calculated within each posterior population.}
 \end{figure}
 }
 
-Across \ResultPDACEnsembles{} sampling ensembles, posterior means of these
-quantities differed by at most \ResultPDACOutputRange{} pooled posterior SD,
-and the largest Monte Carlo standard error was \ResultPDACOutputMCSE{} pooled
-SD.  Parameter coordinates mixed less well: maximum $\widehat R$ was
+Parameter coordinates mixed less well: maximum $\widehat R$ was
 \ResultPDACParameterRhat{}, compared with \ResultPDACOutputRhat{} for output
-quantities.  Thus, output estimates were stable across runs, but remaining
-calibration discrepancies and incomplete parameter exploration warrant further
-assessment (Supporting Material, Sections~\ref{supp-supp:pdac-analysis} and
+quantities, and the remaining calibration discrepancies and incomplete
+parameter exploration warrant further assessment.  Across
+\ResultPDACEnsembles{} sampling ensembles, however, posterior means of the
+population quantities differed by at most \ResultPDACOutputRange{} pooled
+posterior SD, and the largest Monte Carlo standard error was
+\ResultPDACOutputMCSE{} pooled SD.  The reported output estimates were therefore
+stable across runs (Supporting Material,
+Sections~\ref{supp-supp:pdac-analysis} and
 Table~\ref{supp-tab:pdac_diagnostics}).
 
 }
@@ -811,17 +831,17 @@ recovered the source population (Fig.~\ref{fig:eligibility}).  When predictions
 extend beyond enrolled patients, the selection process is therefore part of
 the estimand rather than a nuisance detail.
 
-The comparison with selection methods was deliberately balanced.  Accuracy
-favored different methods for different targets and generating populations
-(Fig.~\ref{fig:vpop}).  Selection matched calibration summaries more closely,
-but this did not ensure better withheld predictions, even when selection used
-ODE outputs.  Bayesian inference additionally quantified uncertainty about
-population quantities.  Variation across optimizer starts does not provide the
-same assessment.  \sasharevision{Both generating populations nevertheless
-belonged to the assumed population family, so these experiments do not test
-robustness to misspecification.  This matters because synthetic-likelihood
-posteriors can behave nonstandardly when the simulator cannot reproduce the
-observed summaries~\cite{frazier2025misspecified}.}
+The comparison with selection methods was deliberately balanced.
+\sasharevision{Both generating populations belonged to the assumed population
+family, so these experiments do not test robustness to misspecification.  This
+matters because synthetic-likelihood posteriors can behave nonstandardly when
+the simulator cannot reproduce the observed summaries~\cite{frazier2025misspecified}.}
+Within the tested setting, accuracy favored different methods for different
+targets and generating populations (Fig.~\ref{fig:vpop}).  Selection matched
+calibration summaries more closely, but this did not ensure better withheld
+predictions, even when selection used ODE outputs.  Bayesian inference also
+quantified uncertainty about population quantities, an inferential output not
+provided by variation across optimizer starts.
 
 Prediction also need not require identification of every mechanistic parameter.
 Several centers and most widths remained weakly constrained even as withheld
@@ -877,7 +897,9 @@ evidence.
 
 \section*{Funding}
 
-[Funding sources and grant numbers to be completed by the authors.]
+\textcolor{red}{This work was supported by the Lustgarten Foundation, the National Institutes
+of Health (R21CA299548), and the National Science Foundation (2527296).
+[Funding statement and grant details to be confirmed by the authors.]}
 
 \section*{Competing interests}
 
