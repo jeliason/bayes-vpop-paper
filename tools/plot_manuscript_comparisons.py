@@ -88,23 +88,8 @@ def contraction_panels(rows):
 
 
 def vpop_panels():
-    groups=json.loads((ROOT/'artifacts/small_model/vpop_extended_comparison_matched.json').read_text())['groups']
-    keys=('reference','reference_middle','perturbed')
-    labels=[f"{'Perturbed' if k=='perturbed' else 'Reference'}\nn = {groups[k]['n']}" for k in keys]
-    fig,axes=plt.subplots(2,2,figsize=(8.5,6.3),layout='constrained')
-    for ax,(name,label) in zip(axes.flat,LABELS.items()):
-        for offset,(method,title,color,marker) in zip((-.18,0,.18),
-            [('bayes','Bayesian inference',BLUE,'o'),('equal','Equal-weight selection',OCHRE,'s'),
-             ('weighted','Prevalence-weighted selection',PLUM,'^')]):
-            vals=[groups[k]['recovery'][name][method]['rmse'] for k in keys]
-            ax.scatter(np.arange(3)+offset,vals,color=color,marker=marker,s=45,label=title)
-        ax.set_xticks(range(3),labels); ax.set_title(label)
-        ax.set_ylabel('RMSE (probability)' if name==list(LABELS)[-1] else 'RMSE (log tumor burden)')
-        ax.set_ylim(bottom=0); ax.margins(x=.18); ax.grid(axis='y',alpha=.2)
-        ax.spines[['top','right']].set_visible(False)
-    handles,legend=axes[0,0].get_legend_handles_labels()
-    fig.legend(handles,legend,loc='outside lower center',ncol=3,frameon=False,fontsize=9)
-    save(fig,'small_model_vpop_comparison_all.png')
+    from tools.plot_vpop_errors import main as plot_vpop_errors
+    plot_vpop_errors(OUT)
 
 
 def eligibility_panels():

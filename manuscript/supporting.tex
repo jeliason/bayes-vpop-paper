@@ -7,6 +7,7 @@
 \usepackage{lineno}
 \usepackage{xcolor}
 \newcommand{\joel}[1]{[Note: #1]}
+\newcommand{\chaserevision}[1]{\textcolor{blue}{#1}}
 \usepackage[hidelinks]{hyperref}
 \input{generated/results_macros.tex}
 
@@ -121,6 +122,21 @@ as its denominator.  At day \ResultLateDay{}, the fractions with fewer than
 The corresponding fractions with more than $\ResultCapacityThreshold$ tumor
 cells were \ResultPriorUntreatedCapacity{}, \ResultPriorAdoptiveCapacity{},
 and \ResultPriorCombinationCapacity{}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{cohort_variability_demo.pdf}
+\caption{\chaserevision{Patient variability and cohort sampling variability.
+(A) Untreated tumor trajectories for \ResultDemoShownPatients{} virtual patients
+from the reference population. (B) Distributions of mean
+day-\ResultDemoDay{} tumor burden across \ResultDemoReplicates{} simulated
+cohorts of \ResultDemoSmallCohort{} or \ResultDemoLargeCohort{} patients,
+sampled with replacement from the same bank of \ResultDemoPatients{} patients.
+Tumor burden is expressed as $\log_{10}(1+\text{tumor cells})$ in both panels.
+Larger cohorts reduce sampling variability while the underlying patient
+population remains fixed.}}
+\label{fig:cohort-variability}
+\end{figure}
 
 \section{Benchmark emulator}\label{supp:emulator}
 
@@ -631,24 +647,7 @@ agreement with calibration targets.  It is not the Bayesian fitting objective,
 which accounts for finite-cohort sampling variation and covariance among
 summaries.  It does not use held-out observations or ODE recalculation.
 
-\begin{table}[ht]
-\centering
-\caption{Mean calibration RMSE across datasets, evaluated with the same
-emulator for all methods.  Bayesian predictions are posterior means of
-population summaries.  Selection predictions are summaries of the fitted
-empirical populations.  Smaller values indicate closer agreement with the
-observed calibration targets on the analysis scale.}
-\label{tab:selection-calibration}
-\begin{tabular}{lrrr}
-\toprule
-Population & Bayes & Equal-weight VPop & Weighted VPop \\
-\midrule
-Reference, $n=\ResultReferenceSmallCohort$ & \ResultReferenceBayesCalibrationRMSE & \ResultReferenceEqualCalibrationRMSE & \ResultReferenceWeightedCalibrationRMSE \\
-Reference, $n=\ResultReferenceMiddleCohort$ & \ResultReferenceMiddleBayesCalibrationRMSE & \ResultReferenceMiddleEqualCalibrationRMSE & \ResultReferenceMiddleWeightedCalibrationRMSE \\
-Perturbed, $n=\ResultPerturbedCohort$ & \ResultPerturbedBayesCalibrationRMSE & \ResultPerturbedEqualCalibrationRMSE & \ResultPerturbedWeightedCalibrationRMSE \\
-\bottomrule
-\end{tabular}
-\end{table}
+
 
 Using the two independent patient banks separately changed Bayesian
 calibration RMSE by at most \ResultReferenceCalibrationBankDifference{} and
@@ -659,16 +658,57 @@ the perturbed datasets.  This check addresses patient-bank Monte Carlo
 variation, not uncertainty from finite posterior sampling.
 
 
-\begin{figure}[ht]
+\chaserevision{Individual-dataset prediction errors for all three comparison
+settings are shown in the main paper's VPop comparison figure.}
+
+\subsection{\chaserevision{Paired comparisons of prediction error}}
+\label{supp:paired-comparisons}
+
+\chaserevision{We compared Bayesian inference with each selection method on
+the same independently generated calibration datasets.  For each withheld
+population quantity, we squared the difference between its fitted prediction
+and its known population value.  Predictions used the original ODE model.
+We then calculated Bayesian squared error minus selection squared error for
+each matched dataset and averaged these differences.  Negative values favor
+Bayesian inference, and positive values favor selection.  Comparing mean
+squared errors evaluates the same ordering as RMSE.}
+
+\chaserevision{We calculated pointwise \ResultPairedInterval\% percentile
+bootstrap confidence intervals using \ResultPairedBootstrapReplicates{}
+resamples of the dataset indices within each setting.  Each resample retained
+the paired predictions from all methods.  We resampled the existing predictions
+without refitting the models.  These intervals describe uncertainty in a
+between-method error difference across datasets, rather than posterior
+uncertainty about a population quantity within one dataset.}
+
+\chaserevision{Separately, we used two-sided paired t-tests on squared errors
+to test whether the mean paired difference was zero.  We applied the Holm
+step-down correction across all \ResultPairedComparisons{} comparisons of
+methods, targets, and settings, using a familywise significance level of
+\ResultPairedAlpha{}.  The tests use variation in the paired differences across
+independent datasets, with degrees of freedom equal to the dataset count minus
+one.  The bootstrap intervals are pointwise and are not adjusted for multiple
+comparisons, so an interval may exclude zero when the corresponding adjusted
+test is not significant.  Optimizer starts were used to select each fitted
+population and were not treated as independent datasets.  Table~\ref{tab:vpop-paired}
+reports the estimated differences, bootstrap intervals, and adjusted p-values.}
+
+\begin{table}[p]
 \centering
-\includegraphics[width=\linewidth]{small_model_vpop_comparison_n10.pdf}
-\caption{Individual-dataset point-estimate errors in the reference population
-at $n=\ResultReferenceSmallCohort$.  Each dot represents one of
-\ResultReferenceSmallCount{} calibration datasets; zero denotes the true
-population quantity.  Tumor-burden errors use the analysis scale and
-incremental-benefit errors use probability units.}
-\label{fig:vpop-errors}
-\end{figure}
+\singlespacing
+\small
+\color{blue}
+\caption{Paired comparisons of squared prediction errors for withheld
+population quantities.  $\Delta$MSE is Bayesian mean squared error minus
+selection mean squared error.  Negative values favor Bayesian inference.
+Intervals are pointwise \ResultPairedInterval\% paired-bootstrap confidence
+intervals, and p-values are from two-sided paired t-tests with a Holm
+correction across all \ResultPairedComparisons{} comparisons.
+Tumor-burden differences use squared analysis-scale units, and
+incremental-benefit differences use squared probability units.}
+\label{tab:vpop-paired}
+\input{generated/vpop_paired_table.tex}
+\end{table}
 
 \subsection{Weight concentration and optimizer sensitivity}
 \label{supp:selection-diagnostics}

@@ -160,5 +160,6 @@
   "\\textsuperscript{2}Department of Oncology, Sidney Kimmel Comprehensive Cancer Center, Johns Hopkins University School of Medicine, Baltimore, MD 21205\\\\": "LaTeX command arguments, front matter, or layout; not a numerical result.",
   "\\textsuperscript{4}Bloomberg-Kimmel Institute for Cancer Immunotherapy, Johns Hopkins University School of Medicine, Baltimore, MD 21205\\\\": "LaTeX command arguments, front matter, or layout; not a numerical result.",
   "Email: \\href{mailto:joel.eliason119@gmail.com}{joel.eliason119@gmail.com}}}": "LaTeX command arguments, front matter, or layout; not a numerical result.",
-  "\\title{Supporting material\\\\[0.5em] Bayesian inference over virtual-patient populations for QSP models from finite-cohort summary data}": "LaTeX command arguments, front matter, or layout; not a numerical result."
+  "\\title{Supporting material\\\\[0.5em] Bayesian inference over virtual-patient populations for QSP models from finite-cohort summary data}": "LaTeX command arguments, front matter, or layout; not a numerical result.",
+  "Tumor burden is expressed as $\\log_{10}(1+\\text{tumor cells})$ in both panels.": "Definition of the analysis transform; not an empirical value."
 }

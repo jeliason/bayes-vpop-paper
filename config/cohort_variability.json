@@ -1,0 +1,8 @@
+{
+  "seed": 20261117,
+  "patients": 3000,
+  "replicates": 5000,
+  "shown_patients": 40,
+  "cohort_sizes": [10, 100],
+  "day": 15
+}

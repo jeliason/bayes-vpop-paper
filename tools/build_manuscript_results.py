@@ -431,8 +431,31 @@ def build():
     if release["eligibility"]["status"] == "ready":
         add_eligibility_results(record, release, eligibility, elig_emulator_path)
     add_extended_vpop_results(record)
+    from tools.compare_vpop_paired import analyze as paired_analysis, CONFIG as paired_config
+    paired = paired_analysis()
+    for source in paired['source_sha256']:
+        record.source(source)
+    for name, value, fmt in (
+        ('PairedBootstrapReplicates', paired['settings']['bootstrap_replicates'], 'comma'),
+        ('PairedInterval', paired['settings']['interval_level'], 'pct'),
+        ('PairedAlpha', paired['settings']['alpha'], '.2f'),
+        ('PairedComparisons', paired['comparisons'], 'int'),
+    ):
+        add(name, value, fmt, [paired_config, 'tools/compare_vpop_paired.py'], 'paired comparison analysis setting: ' + name)
     add_pdac_results(record)
+    demo_path = ROOT / 'config/cohort_variability.json'
+    demo = record.json(demo_path)
+    for name, value in (
+        ('Patients', demo['patients']), ('Replicates', demo['replicates']),
+        ('ShownPatients', demo['shown_patients']), ('Day', demo['day']),
+        ('SmallCohort', demo['cohort_sizes'][0]),
+        ('LargeCohort', demo['cohort_sizes'][1]),
+    ):
+        add('Demo' + name, value, 'comma', [demo_path], 'simulation illustration setting: ' + name)
+    record.source('tools/preview_cohort_variability.py')
+    record.source('small_benchmark.py')
     record.source("tools/plot_manuscript_comparisons.py")
+    record.source("tools/plot_vpop_errors.py")
     record.source("tools/plot_style.py")
     for path in ("tools/build_manuscript_results.py", "tools/analyze_small_benchmark.py", "tools/analyze_small_vpop.py", "tools/compare_small_computational.py", "tools/compare_small_samplers.py", "small_model.py", "uv.lock"):
         record.source(path)
@@ -445,6 +468,7 @@ def build():
         for suffix, fmt in (("Text", "words"), ("TextCap", "Words")):
             add(name + suffix, item["value"], fmt, item["sources"], item["calculation"])
     return {"schema_version": 1, "release": release, "numbers": record.numbers,
+            "paired_comparisons": paired,
             "source_sha256": dict(sorted(record.sources.items()))}
 
 
@@ -615,6 +639,7 @@ FIGURES = (
     "small_model_vpop_comparison_n10.png", "small_model_computational_checks.png",
     "small_model_vpop_comparison_all.png", "small_model_interval_scores.png",
     "small_model_eligibility_comparison.png", "pdac_inference_uncertainty.png",
+    "cohort_variability_demo.png",
 )
 FIGURES += tuple(str(Path(name).with_suffix('.pdf')) for name in FIGURES)
 
@@ -652,6 +677,7 @@ def add_extended_vpop_results(record):
 
 
 def generate_figures():
+    from tools.preview_cohort_variability import main as cohort_variability
     from tools.analyze_small_benchmark import parameter_summary
     from tools.plot_manuscript_comparisons import recovery_panels, contraction_panels, vpop_panels, eligibility_panels
     from tools.analyze_small_vpop import main as vpop
@@ -665,6 +691,7 @@ def generate_figures():
     vpop_panels()
     eligibility_panels()
     plot_inference()
+    cohort_variability(ROOT / 'output')
     with contextlib.redirect_stdout(io.StringIO()):
         vpop()
         computational()
@@ -726,6 +753,9 @@ def main():
         PAPER / "generated/numbers.json": json.dumps(result, indent=2, sort_keys=True) + "\n",
         PAPER / "generated/results_macros.tex": macros(result),
     }
+    from tools.compare_vpop_paired import render_table as paired_table
+    outputs[PAPER / 'generated/vpop_paired_comparisons.json'] = json.dumps(result['paired_comparisons'], indent=2, sort_keys=True)+'\n'
+    outputs[PAPER / 'generated/vpop_paired_table.tex'] = paired_table(result['paired_comparisons'])
     for path, content in outputs.items():
         if args.check:
             require(path.exists() and path.read_text() == content, f"Stale manuscript record: {path.relative_to(ROOT)}")

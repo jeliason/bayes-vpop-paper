@@ -533,7 +533,11 @@ repeated selection, with frequency determining weight.  Both matched the same
 summaries from reference datasets at $n=\ResultReferenceSmallCohort$ and
 $n=\ResultReferenceMiddleCohort$ and perturbed datasets at
 $n=\ResultPerturbedCohort$.  We compared errors in withheld quantities and
-calibration agreement.  This evaluates complete procedures with different
+calibration agreement.  \chaserevision{We compared squared prediction errors
+on matched datasets using paired-bootstrap confidence intervals and two-sided
+paired tests, with a Holm correction across comparisons (Supporting Material,
+Section~\ref{supp-supp:paired-comparisons}).}
+This evaluates complete procedures with different
 population representations and objectives.  Supporting Material,
 Section~\ref{supp-supp:selection}, gives settings and an ODE-based check.
 
@@ -587,6 +591,9 @@ procedures.
 
 \subsection{Prior-predictive behavior and emulator accuracy}
 
+\chaserevision{Supporting Material, Fig.~\ref{supp-fig:cohort-variability},
+illustrates patient variability and the sampling variability of cohort means
+using simulations from one fixed reference population.}
 Before evaluating population recovery, we checked simulator behavior under
 the prior and emulator accuracy.  Simulations of \ResultPriorPopulations{}
 populations with \ResultPriorPatients{} patients under each treatment had no
@@ -668,44 +675,79 @@ quantities recovered well under this population shift.
 
 Having assessed Bayesian recovery, we compared its point estimates with those
 from equal-weight and prevalence-weighted selection using the same datasets and
-summaries.  At the reference truth, Bayesian posterior means had lower RMSE for
-the three tumor-burden quantities, whereas selection performed better for
-incremental benefit (Fig.~\ref{fig:vpop}).
+summaries.  \chaserevision{At the reference truth, Bayesian posterior means
+had lower RMSE for the three tumor-burden quantities, whereas selection had
+lower RMSE for incremental benefit (Fig.~\ref{fig:vpop}).}
 
 {\color{black}
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.98\linewidth]{small_model_vpop_comparison_all.pdf}
-\caption{RMSE for Bayesian inference, equal-weight selection, and
-prevalence-weighted selection across the reference and perturbed populations.
-Each panel shows one withheld quantity across all three comparison settings.
-Reference settings use \ResultReferenceSmallCount{} datasets each; the
-perturbed setting uses \ResultPerturbedCount{} datasets.  Tumor-burden
-quantities use the analysis scale; incremental benefit is a probability.
-Exact RMSE values are reported in Supporting Material,
-Table~\ref{supp-tab:vpop_rmse}.  Individual-dataset errors for the smaller reference cohort are shown in
-Supporting Material, Fig.~\ref{supp-fig:vpop-errors}.}
+\caption{\chaserevision{Individual-dataset prediction errors for Bayesian
+inference, equal-weight selection, and prevalence-weighted selection.
+Rows show the four withheld quantities, and columns show the three comparison
+settings.  Each point is a fitted prediction minus the true population value
+for one calibration dataset.  Reference settings use
+\ResultReferenceSmallCount{} datasets each, and the perturbed setting uses
+\ResultPerturbedCount{} datasets.  Zero indicates agreement with the truth.
+Tumor-burden errors use the analysis scale, and incremental-benefit errors use
+probability units.  Bayesian predictions are posterior means.  Selection
+predictions use the lowest-loss fit across optimizer starts.  Exact RMSE
+values are reported in Supporting Material, Table~\ref{supp-tab:vpop_rmse}.}}
 \label{fig:vpop}
 \end{figure}
 }
 
-Increasing reference cohort size reduced RMSE for every method without changing
-this ranking.  Under the population shift, selection was better for untreated
-median, methods were similar for IQR, and Bayesian inference was better for
-combination q90 and incremental benefit.  Performance was therefore
-target- and population-dependent.
+\chaserevision{Increasing reference cohort size reduced RMSE for every method
+without changing this ranking.  Under the population shift, selection had lower
+RMSE for untreated median, methods had similar RMSE for IQR, and Bayesian
+inference had lower RMSE for combination q90 and incremental benefit.
+Paired comparisons after correction supported lower squared error for Bayesian
+inference for untreated median in the smaller reference cohorts and for
+incremental benefit in the perturbed population.  Both selection methods had
+lower squared error for incremental benefit in the reference population at
+both cohort sizes.  The remaining RMSE differences were descriptive comparisons
+(Supporting Material, Table~\ref{supp-tab:vpop-paired}).  These supported
+differences show that predictive accuracy depends on the target and population.}
 
 Selection matched calibration summaries more closely, consistent with directly
 minimizing their discrepancies rather than modeling cohort sampling variation
-(Supporting Material, Table~\ref{supp-tab:selection-calibration}).  Repeating
+\chaserevision{(Table~\ref{tab:selection-calibration})}.  Repeating
 equal-weight selection with ODE rather than emulator outputs improved
 calibration agreement but not recovery of withheld quantities (Supporting
 Material, Section~\ref{supp-supp:selection}).  Different optimizer starts also
 gave similar predictions, although variation across starts measures fitting
 sensitivity rather than uncertainty about a population quantity.  Neither
-approach was uniformly superior.  Bayesian inference additionally provided
-uncertainty intervals whose empirical coverage could be evaluated in the
-recovery study.
+approach was uniformly superior.
+
+\begin{table}[ht]
+\centering
+\color{blue}
+\caption{Mean calibration RMSE across datasets, evaluated with the same
+emulator for all methods.  Bayesian predictions are posterior means of
+population summaries.  Selection predictions are summaries of the fitted
+empirical populations.  Smaller values indicate closer agreement with the
+observed calibration targets on the analysis scale.}
+\label{tab:selection-calibration}
+\begin{tabular}{lrrr}
+\toprule
+Population & Bayes & Equal-weight VPop & Weighted VPop \\
+\midrule
+Reference, $n=\ResultReferenceSmallCohort$ & \ResultReferenceBayesCalibrationRMSE & \ResultReferenceEqualCalibrationRMSE & \ResultReferenceWeightedCalibrationRMSE \\
+Reference, $n=\ResultReferenceMiddleCohort$ & \ResultReferenceMiddleBayesCalibrationRMSE & \ResultReferenceMiddleEqualCalibrationRMSE & \ResultReferenceMiddleWeightedCalibrationRMSE \\
+Perturbed, $n=\ResultPerturbedCohort$ & \ResultPerturbedBayesCalibrationRMSE & \ResultPerturbedEqualCalibrationRMSE & \ResultPerturbedWeightedCalibrationRMSE \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chaserevision{The spread of points in Fig.~\ref{fig:vpop}
+shows how predictions change when the study is
+repeated with different patients.  Each point is one fitted prediction from one
+dataset, expressed as its error relative to the true population quantity.
+A Bayesian interval instead accompanies a single fitted prediction and
+describes the range of population values supported by that dataset and the
+model.  Thus, it provides an uncertainty estimate for the particular study
+being analyzed.}
 
 \subsection{Accounting for eligibility improved inference for the broader population}
 
@@ -863,13 +905,20 @@ The comparison with selection methods was deliberately balanced.
 Within the tested setting, accuracy favored different methods for different
 targets and generating populations (Fig.~\ref{fig:vpop}).  Selection matched
 calibration summaries more closely, but this did not ensure better withheld
-predictions, even when selection used ODE outputs.  Bayesian inference also
-quantified uncertainty about population quantities, an inferential output not
-provided by variation across optimizer starts.
+predictions, even when selection used ODE outputs.
+\chaserevision{Beyond point-estimate accuracy, Bayesian inference provides an
+explicit model of how patient populations generate cohort observations and
+quantifies uncertainty about population quantities.  The selection procedures
+evaluated here provide fitted populations without that posterior uncertainty.}
 
 Prediction also need not require identification of every mechanistic parameter.
 Several centers and most widths remained weakly constrained even as withheld
 predictions improved (Figs.~\ref{fig:recovery} and~\ref{fig:contraction}).
+\chaserevision{The data provided little information about variability in most
+patient parameters.  Different combinations of parameter variability may
+produce similar cohort summaries.  Variability in tumor growth rate was better
+constrained, showing that the summaries were informative about some sources
+of patient heterogeneity.}
 \sasharevision{This distinction is important in complex QSP models, where weak
 parameter identification need not make every context-specific output equally
 uncertain~\cite{sher2022,braakman2022}.}  Reporting parameter contraction with
