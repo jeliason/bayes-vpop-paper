@@ -7,11 +7,13 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib import font_manager
 
 INK = '#30383B'
-SLATE = '#3E5965'
-OCHRE = '#A17B38'
-PLUM = '#796077'
-RUST = '#A4533B'
-SAGE = '#6F7E69'
+# Okabe--Ito categorical colors. Preserve legacy constant names so existing
+# plots retain their method assignments: blue, orange, and green respectively.
+SLATE = '#0072B2'
+OCHRE = '#E69F00'
+PLUM = '#009E73'
+RUST = '#D55E00'
+SAGE = '#CC79A7'
 PALE = '#BBC4C5'
 CONTRACTION = LinearSegmentedColormap.from_list(
     'manuscript_contraction', [RUST, '#F7F5F0', SLATE])
@@ -44,7 +46,7 @@ def apply_style():
         'axes.linewidth': .7,
         'axes.spines.top': False,
         'axes.spines.right': False,
-        'axes.prop_cycle': cycler(color=[SLATE, OCHRE, SAGE, PLUM, RUST]),
+        'axes.prop_cycle': cycler(color=[SLATE, OCHRE, PLUM, SAGE, RUST]),
         'text.color': INK,
         'xtick.color': INK,
         'ytick.color': INK,

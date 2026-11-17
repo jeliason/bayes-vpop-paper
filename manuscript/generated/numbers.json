@@ -1,21 +1,21 @@
 {
   "figure_sha256": {
-    "pdac_inference_uncertainty.pdf": "936134de8d37552e69b3a0137c011cbe7ece8255074ba915104f06a03685e88a",
-    "pdac_inference_uncertainty.png": "61474f8d93cfdfeb12cfa55b814219a74c8cf1024be0b95ac9a05a59ab8cb367",
-    "small_model_computational_checks.pdf": "d9128e8255f9375cfaef33b424baffc7ede002dfc975740f5d0624fb5b9010c2",
-    "small_model_computational_checks.png": "da86b696026a71f153c0dcbfd62464b5babda968fa9fb69ea0b479a641c3eea2",
-    "small_model_eligibility_comparison.pdf": "ce728c8ea5639ff6722ae5ac7d90979744bf16e901e845f5e65683e0a88e4f55",
-    "small_model_eligibility_comparison.png": "c8cd32ce735f0af418f0c0c8bed43158bc2dfafd949a36e22c813c656a8bd7d6",
-    "small_model_interval_scores.pdf": "af9516dba2dfce7b8ebe8bc7942bb0b27e9aa68c10e8cc9f17c264c1dbe137c5",
-    "small_model_interval_scores.png": "b61f18510100cc9022a16fcafc0bd77520e1c2abe91f44230768a27797eab976",
-    "small_model_parameter_contraction_finite.pdf": "5513640c38e87ad3731ecaa5fe43ce4854d904525976888dab0453d6ae83d4cb",
-    "small_model_parameter_contraction_finite.png": "ee7d8f48fea0df9303a95d2d70202607058696f0c32716035c28b1e1005eba7e",
-    "small_model_recovery_finite.pdf": "018ab805bb0eab990724e44910d508b8606e683feda87f0a041b059f9e41834d",
-    "small_model_recovery_finite.png": "282b7dccdb308f0c91ce73bc8d6456350fc97384a5db65d46c58380cad48c26f",
-    "small_model_vpop_comparison_all.pdf": "6b6ac1c1cd7703d68a4a44082aaf7fe434d7e0528171fafa094ce5ae4e8c645d",
-    "small_model_vpop_comparison_all.png": "27cc0d8cffca8ed27d745b8400865156471cbacd4d3da0f4e8a709806fdae4ed",
-    "small_model_vpop_comparison_n10.pdf": "5a3e47cb6cc892b7330f228ff0cbd485044cdc0df9d8f54350f29fd3bff56b71",
-    "small_model_vpop_comparison_n10.png": "c24e1741613a3ec8dabe734449137652f9de25acbbc971198fe7c8e48a987015"
+    "pdac_inference_uncertainty.pdf": "8518eb1056605a3332556f890ee30667d74fd97d6c0183965ef7c92fe21974ad",
+    "pdac_inference_uncertainty.png": "d1e9952cfcd567da690b1c12385b538e97f7472a97c61918c8191b3c73e1e4d8",
+    "small_model_computational_checks.pdf": "143ab022399cad07bdb21b48fd065d4c26eaa74baf9aa9f57e4bfa63abdc6247",
+    "small_model_computational_checks.png": "6c7d9ed41b4b0570ffcd951e75334096014ca33d432bfc634d4b41e1ee936b52",
+    "small_model_eligibility_comparison.pdf": "560fb76f7c003d447248dc29bad5e3d4419693529d896e43c38f4635836ab15f",
+    "small_model_eligibility_comparison.png": "a14cc52c9eea46b23a53279095a31478bf5986bc10d64a49ad3ab9ee8dc2a6ec",
+    "small_model_interval_scores.pdf": "2a312debfd533e22b6c20e10e10e0135417832fa3a3e194bd4efad63a8a6f0a6",
+    "small_model_interval_scores.png": "8321d99db9d20424f3fccbb55a3bb9b7fbc517e372e477da5d5767f1be78aa26",
+    "small_model_parameter_contraction_finite.pdf": "bbdfa93affd8cb3bc17933d79dd89c0f97ad2187eddb73151955de4c20e43006",
+    "small_model_parameter_contraction_finite.png": "d75ae7ddd19e538e350a78030b84e2ea40ede784aeaabe34dd7ddbae968a4667",
+    "small_model_recovery_finite.pdf": "9f8f76ca98da5f805c5465a914a5a2605b63f6130fcf0e5720abd72c330ccd2c",
+    "small_model_recovery_finite.png": "5ebd4f27b15244a9008df931ef7b3281af400472c142dff9e5fa79ce1074332f",
+    "small_model_vpop_comparison_all.pdf": "770d8252344627a3442b28bc6cae48eed672daf066b6ed6a89861f76e8a383fb",
+    "small_model_vpop_comparison_all.png": "f0866ea39e11ab2e4202ba8674a068907c4eecb1d90eab6ed5a4cf5c57c96410",
+    "small_model_vpop_comparison_n10.pdf": "fc2e044ae1e3b8870bb262fbe56e2c308a9bc1e680575bb2867e26b45b4a43c3",
+    "small_model_vpop_comparison_n10.png": "0e011eaaf451090e2119accd7b772e5ae85acef06a5ea42d26cd75f6da0fb463"
   },
   "numbers": {
     "AIESAcceptance": {
@@ -21821,7 +21821,7 @@
   },
   "schema_version": 1,
   "source_sha256": {
-    "../bayes-vpop/src/bayes_vpop/__init__.py": "dfe310c6d4994b4d8d250e3f24343ce9b5eadeb6cb9df113057d77dab2897cfe",
+    "../bayes-vpop/src/bayes_vpop/__init__.py": "1a53cb3efcc0a9e2854651a68be1d0cc29fe710c0ebb866340e507b17f65cf58",
     "../bayes-vpop/src/bayes_vpop/cohorts.py": "a909f923a80c5d792e38bf15599444388ae7790dd827ab18efcb4272a850a6ee",
     "../bayes-vpop/src/bayes_vpop/likelihood.py": "a4027df5f8dd405bcebb0c28105179e7fea21050ea4b1a1b2514edbcc9f8934f",
     "../bayes-vpop/src/bayes_vpop/model.py": "3f5b86a3c87b340bc8345349a3341509ded401f4fab06fc5503530475e4c2d7b",
@@ -21829,6 +21829,7 @@
     "../bayes-vpop/src/bayes_vpop/population.py": "e0dfb5559033baae78f6c391eb797aabb911ac8fc0183028eda691131e197733",
     "../bayes-vpop/src/bayes_vpop/reconstruction.py": "a0688d9e7a761e12bef157ca705d06edf6428cd2aa6f9fb5db0fa60a5e4b2643",
     "../bayes-vpop/src/bayes_vpop/reduction.py": "82a3cc948c4900af9d57cde8eb7a5709ed3142f6206eb1ec94b5c24214a05af1",
+    "../bayes-vpop/src/bayes_vpop/synthetic.py": "67a2fffbcbd396d8dca13c8e3f1a3ab502f5181c34a4fb955b5f66b2d2e5da0e",
     "artifacts/emulator_diagnosis_screen.npz": "53da2e580735e62f2911716985fa9e301c693e3f3224084b83d0df15a16df1bb",
     "artifacts/emulator_shared.npz": "a33e65c78acac6f16e4de6552318385715329f2375a118b7d56da49cc5ee1153",
     "artifacts/pdac_long_analysis/ensemble_0.json": "ffad7b239bb39da35ef233a002c382611f86a6b1816eae1953e9e157ba1f37a2",
@@ -23407,7 +23408,7 @@
     "tools/pdac_numpy.py": "991b6ebfae2565df178e37b51382c8f8ea4b3bd1f2d94e55e1bf20661725a83c",
     "tools/plot_manuscript_comparisons.py": "523e58ff477f25dd16340bd151714c66542b9b0dcf268d764906a8bd741b9c71",
     "tools/plot_pdac_application.py": "f8db2bea1383ee96bb95da0ae9fb1e6c0ee3225b15e0a0642447b6dfdcc9d714",
-    "tools/plot_style.py": "00198a05941529cd2096de69b7c9c46dd42d6353611fe7d8bcefc93d83705468",
+    "tools/plot_style.py": "ba35c751ba6db59adb96f27bf518e72a2334c420d39db590fa68cca441fde8b2",
     "tools/train_small_emulator.py": "3e1ab880201c111116179c8b30680720d31681df039e56ea3e3c05caa2851a2f",
     "uv.lock": "675b98e7d89ff9758dabd457ccd146efd32ed34ded461951acada52a8d76b880"
   }

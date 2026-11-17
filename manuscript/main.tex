@@ -10,8 +10,9 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \input{figures/workflow_graphics.tex}
-\newcommand{\joel}[1]{\textcolor{red}{[Note: #1]}}
-\newcommand{\sasharevision}{\textcolor{blue}}
+\newcommand{\joel}[1]{[Note: #1]}
+\newcommand{\sasharevision}[1]{#1}
+\newcommand{\chaserevision}[1]{\textcolor{blue}{#1}}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
 \externaldocument[supp-]{supporting}
@@ -21,19 +22,19 @@
 \doublespacing
 \linenumbers
 
-\title{\textcolor{red}{Bayesian inference over virtual-patient populations for QSP models from finite-cohort summary data}}
-\author{\parbox{0.95\textwidth}{\centering\textcolor{red}{%
+\title{Bayesian inference over virtual-patient populations for QSP models from finite-cohort summary data}
+\author{\parbox{0.95\textwidth}{\centering%
 Joel Eliason\textsuperscript{1,*} \quad Chase Christenson\textsuperscript{2} \quad
 Elizabeth M. Jaffee\textsuperscript{2,3,4}\\
-Atul Deshpande\textsuperscript{2,3,4} \quad Aleksander S. Popel\textsuperscript{1,2}}}\\[0.5em]
+Atul Deshpande\textsuperscript{2,3,4} \quad Aleksander S. Popel\textsuperscript{1,2}}\\[0.5em]
 \parbox{0.85\textwidth}{\centering\small
 \textsuperscript{1}Department of Biomedical Engineering, Johns Hopkins University, Baltimore, MD 21205\\
-\textcolor{red}{\textsuperscript{2}Department of Oncology, Sidney Kimmel Comprehensive Cancer Center, Johns Hopkins University School of Medicine, Baltimore, MD 21205\\
+\textsuperscript{2}Department of Oncology, Sidney Kimmel Comprehensive Cancer Center, Johns Hopkins University School of Medicine, Baltimore, MD 21205\\
 \textsuperscript{3}Convergence Institute, Johns Hopkins University, Baltimore, MD 21205\\
-\textsuperscript{4}Bloomberg-Kimmel Institute for Cancer Immunotherapy, Johns Hopkins University School of Medicine, Baltimore, MD 21205}\\
-\textcolor{red}{Address for correspondence:\\
+\textsuperscript{4}Bloomberg-Kimmel Institute for Cancer Immunotherapy, Johns Hopkins University School of Medicine, Baltimore, MD 21205\\
+Address for correspondence:\\
 Joel Eliason, PhD\\
-Email: \href{mailto:joel.eliason119@gmail.com}{joel.eliason119@gmail.com}}}}
+Email: \href{mailto:joel.eliason119@gmail.com}{joel.eliason119@gmail.com}}}
 \date{}
 
 \begin{document}
@@ -41,7 +42,7 @@ Email: \href{mailto:joel.eliason119@gmail.com}{joel.eliason119@gmail.com}}}}
 
 \section*{Abstract}
 
-{\color{blue}
+{
 Virtual populations in quantitative systems pharmacology are often calibrated
 to published cohort summaries when patient records are unavailable.  Because
 these summaries vary with the patients sampled and eligibility can make study
@@ -50,7 +51,7 @@ patient selection.
 
 We present a Bayesian framework that jointly infers population centers and
 between-patient variability.  Each posterior draw defines a virtual-patient
-distribution, separating heterogeneity from uncertainty about the population.
+distribution, separating \chaserevision{patient} heterogeneity from uncertainty about the population.
 Simulated cohorts match reported study sizes, a Gaussian synthetic likelihood
 represents their joint summaries, and a specified eligibility model links the
 population before selection to study participants.  Neural emulation and local
@@ -63,7 +64,7 @@ Bayesian inference and summary-matching selection each had lower point-estimate
 error for different targets, while Bayesian inference also supplied uncertainty
 intervals.  Across \ResultEligDatasets{} datasets, accounting for eligibility
 improved predictions for the population before selection despite similar
-accuracy for eligible patients.  In a pancreatic cancer \textcolor{red}{QSP} model, clinical cohort
+accuracy for eligible patients.  In a pancreatic cancer QSP model, clinical cohort
 summaries informed patient distributions and uncertainty in population
 quantities, although calibration discrepancies and incomplete parameter-level
 mixing remained.  The framework thus propagates uncertainty from aggregate
@@ -171,10 +172,22 @@ computational limitations of the approach while showing how aggregate clinical
 evidence can support population predictions and carry forward uncertainty about
 the populations that generated it.}
 
+\chaserevision{The framework makes three contributions:}
+\begin{itemize}
+\item \chaserevision{Bayesian inference over population centers and
+between-patient variability, retaining uncertainty about the inferred patient
+distribution.}
+\item \chaserevision{A finite-cohort synthetic likelihood that accounts for
+study size and eligibility when linking patient populations to reported
+summaries.}
+\item \chaserevision{Neural emulation and local dimension reduction to support
+inference in larger mechanistic models.}
+\end{itemize}
+
 \section{Methods}
 
-\textcolor{red}{In a QSP model, a virtual patient is defined by one set of mechanistic
-parameters.  A virtual population is a distribution over those parameter sets.}  A cohort is a finite sample from that
+In a QSP model, a virtual patient is defined by one set of mechanistic
+parameters.  A virtual population is a distribution over those parameter sets.  A cohort is a finite sample from that
 population, subject to any study eligibility criteria.  Given reported cohort
 summaries and sample sizes, we infer the parameters of the population distribution.
 Figure~\ref{fig:inference_workflow} summarizes the inference workflow and the
@@ -415,7 +428,7 @@ apply eligibility rules when the target is the eligible population.}
 \label{fig:prediction_workflow}
 \end{figure}
 
-{\color{blue}
+{
 \subsection{Neural emulation of mechanistic outputs}
 
 Population inference requires predictions for many virtual patients at every
@@ -450,13 +463,15 @@ directions.  We compare reduced- and full-coordinate fits in one unrestricted
 benchmark dataset but have not made this comparison for eligibility-adjusted
 fits.  For eligibility-adjusted fits, derivatives hold cohort membership fixed
 only when defining the reduced coordinates, while eligibility weights are
-updated during posterior sampling.  \textcolor{red}{For eligibility-conditioned ensemble
+updated during posterior sampling.  For eligibility-conditioned ensemble
 sampling, the smooth approximation also provides starting parameter values for
-the individual samplers (walkers).}  Supporting Material,
+the individual samplers (walkers).  Supporting Material,
 Section~\ref{supp-app:reduction}, gives the projection, covariance correction,
 and reconstruction formulas.
 
-\subsection{Synthetic benchmark and prediction targets}
+\subsection{\chaserevision{Synthetic benchmark}}
+
+\subsubsection{\chaserevision{Model and prediction targets}}
 
 We simulated known populations in the \ResultParametersText{}-parameter
 Kirschner--Panetta tumor--immune model~\cite{kirschner1998}, under untreated,
@@ -484,7 +499,7 @@ numerical integration of the original ordinary differential equation (ODE)
 model.  We call these ODE-based predictions to distinguish them from emulator
 predictions.
 
-\subsection{Synthetic recovery study}
+\subsubsection{\chaserevision{Synthetic recovery study}}
 
 We asked whether cohort summaries were sufficient to recover population
 quantities not used for fitting, and whether larger studies improved recovery.
@@ -509,7 +524,7 @@ The population settings, sampling
 protocol, and scoring definitions are in Supporting Material,
 Section~\ref{supp-supp:recovery}.
 
-\subsection{Comparison with summary-matching virtual populations}
+\subsubsection{\chaserevision{Comparison with summary-matching virtual populations}}
 
 We compared Bayesian predictions with adaptations of established methods that
 select or weight virtual patients to match summaries~\cite{allen2016,rieger2018}.
@@ -522,11 +537,12 @@ calibration agreement.  This evaluates complete procedures with different
 population representations and objectives.  Supporting Material,
 Section~\ref{supp-supp:selection}, gives settings and an ODE-based check.
 
-\subsection{Inference from eligibility-selected cohorts}
+\subsubsection{\chaserevision{Inference from eligibility-selected cohorts}}
 \label{sec:eligibility-study}
 
 We generated \ResultEligDatasets{} datasets of \ResultEligCohort{} patients
-using a known rule favoring faster-growing tumors.  Each was fitted with and
+using a prespecified synthetic eligibility rule favoring faster-growing tumors.
+Each was fitted with and
 without eligibility adjustment.  Adjusted proposals represented the source
 population and applied the rule only when sampling study cohorts.  Unadjusted
 fits treated participants as unrestricted samples.  We evaluated the four
@@ -567,7 +583,7 @@ Section~\ref{supp-supp:pdac-analysis}, provides the fitting and diagnostic
 procedures.
 
 \section{Results}
-{\color{blue}
+{
 
 \subsection{Prior-predictive behavior and emulator accuracy}
 
@@ -804,7 +820,7 @@ Table~\ref{supp-tab:pdac_diagnostics}).
 
 }
 \section{Discussion}
-{\color{blue}
+{
 
 Clinical summaries leave many patient populations compatible with the available
 evidence.  We showed how Bayesian inference can carry that ambiguity into
@@ -831,11 +847,19 @@ recovered the source population (Fig.~\ref{fig:eligibility}).  When predictions
 extend beyond enrolled patients, the selection process is therefore part of
 the estimand rather than a nuisance detail.
 
+\chaserevision{The reference benchmark placed the generating population at the
+prior center and assumed that patient log parameters varied independently
+within each population, in both data generation and fitting.  These choices
+provide a favorable setting for assessing recovery.  The perturbed population
+tests a departure from the prior center, while retaining the assumed population
+family and parameter independence.  Robustness to correlated patient parameters
+or a misspecified population family remains to be assessed.  Synthetic-likelihood
+posteriors can behave nonstandardly when the simulator cannot reproduce the
+observed summaries~\cite{frazier2025misspecified}.  Within this controlled setting,
+the experiments assess how cohort size, population shifts, and eligibility
+affect recovery of population quantities and the uncertainty attached to them.}
+
 The comparison with selection methods was deliberately balanced.
-\sasharevision{Both generating populations belonged to the assumed population
-family, so these experiments do not test robustness to misspecification.  This
-matters because synthetic-likelihood posteriors can behave nonstandardly when
-the simulator cannot reproduce the observed summaries~\cite{frazier2025misspecified}.}
 Within the tested setting, accuracy favored different methods for different
 targets and generating populations (Fig.~\ref{fig:vpop}).  Selection matched
 calibration summaries more closely, but this did not ensure better withheld
@@ -889,21 +913,41 @@ evidence.
 
 \section*{Acknowledgments}
 
-[Acknowledgments to be completed by the authors.]
+The authors thank Nathaniel Wolff for reading the manuscript and providing
+constructive comments.
 
 \section*{Author contributions}
 
-[CRediT author contributions to be completed after the author list is final.]
+J.E. designed and performed the research, analyzed the data, and wrote the
+manuscript. A.S.P. designed the research and wrote the manuscript.
+
+Contributions for C.C., E.M.J., and A.D. remain to be added.
 
 \section*{Funding}
 
-\textcolor{red}{This work was supported by the Lustgarten Foundation, the National Institutes
+This work was supported by the Lustgarten Foundation, the National Institutes
 of Health (R21CA299548), and the National Science Foundation (2527296).
-[Funding statement and grant details to be confirmed by the authors.]}
+[Funding statement and grant details to be confirmed by the authors.]
 
 \section*{Competing interests}
 
-[Competing-interest declaration to be completed by the authors.]
+J.E. is employed by Vylor, an agricultural seed and genetics company. This
+employment is unrelated to the work reported here. J.E. declares no other
+competing interests.
+
+A.S.P. receives research funding from Merck and Pfizer in QSP modeling,
+consults for Johnson \& Johnson/Innovative Medicine, and is a founder of and
+holds equity in OptaNova Pharma and Terebra Therapeutics, outside the work
+described here.
+
+E.M.J. reports grants from Lustgarten, Genentech, BMS, NeoTx, and Break
+Through Cancer. E.M.J. also reports other support from Abmeta and Adventris
+and personal fees from Dragonfly, Neuvogen, STIMIT Tx, Mestag, Candel
+Therapeutics, and HDTbio. E.M.J. is a founder of, holds equity in, and consults
+for Adventris Pharmaceuticals. The terms of these arrangements are managed by
+Johns Hopkins University in accordance with its conflict-of-interest policies.
+
+Competing-interest declarations for C.C. and A.D. remain to be supplied.
 
 \section*{Data and code availability}
 

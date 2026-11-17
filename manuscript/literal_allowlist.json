@@ -151,5 +151,14 @@
   "\\author{\\parbox{0.95\\textwidth}{\\centering\\textcolor{red}{%": "Author affiliation markers and postal codes; not numerical results.",
   "Joel Eliason\\textsuperscript{1,*} \\quad Chase Christenson\\textsuperscript{2} \\quad": "Author affiliation markers and postal codes; not numerical results.",
   "Elizabeth M. Jaffee\\textsuperscript{2,3,4}\\\\": "Author affiliation markers and postal codes; not numerical results.",
-  "Atul Deshpande\\textsuperscript{2,3,4} \\quad Aleksander S. Popel\\textsuperscript{1,2}}}\\\\[0.5em]": "Author affiliation markers and postal codes; not numerical results."
+  "Atul Deshpande\\textsuperscript{2,3,4} \\quad Aleksander S. Popel\\textsuperscript{1,2}}}\\\\[0.5em]": "Author affiliation markers and postal codes; not numerical results.",
+  "\\newcommand{\\joel}[1]{[Note: #1]}": "LaTeX command arguments, front matter, or layout; not a numerical result.",
+  "\\newcommand{\\sasharevision}[1]{#1}": "LaTeX command arguments, front matter, or layout; not a numerical result.",
+  "\\newcommand{\\chaserevision}[1]{\\textcolor{blue}{#1}}": "LaTeX command arguments, front matter, or layout; not a numerical result.",
+  "\\author{\\parbox{0.95\\textwidth}{\\centering%": "LaTeX command arguments, front matter, or layout; not a numerical result.",
+  "Atul Deshpande\\textsuperscript{2,3,4} \\quad Aleksander S. Popel\\textsuperscript{1,2}}\\\\[0.5em]": "LaTeX command arguments, front matter, or layout; not a numerical result.",
+  "\\textsuperscript{2}Department of Oncology, Sidney Kimmel Comprehensive Cancer Center, Johns Hopkins University School of Medicine, Baltimore, MD 21205\\\\": "LaTeX command arguments, front matter, or layout; not a numerical result.",
+  "\\textsuperscript{4}Bloomberg-Kimmel Institute for Cancer Immunotherapy, Johns Hopkins University School of Medicine, Baltimore, MD 21205\\\\": "LaTeX command arguments, front matter, or layout; not a numerical result.",
+  "Email: \\href{mailto:joel.eliason119@gmail.com}{joel.eliason119@gmail.com}}}": "LaTeX command arguments, front matter, or layout; not a numerical result.",
+  "\\title{Supporting material\\\\[0.5em] Bayesian inference over virtual-patient populations for QSP models from finite-cohort summary data}": "LaTeX command arguments, front matter, or layout; not a numerical result."
 }
