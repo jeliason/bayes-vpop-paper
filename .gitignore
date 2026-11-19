@@ -42,6 +42,17 @@ artifacts/pdac_long_analysis/*.npz
 data/pdac/
 analysis_results/
 
+# Reproducible review artifacts are archived separately from source control.
+artifacts/pdac_prior_predictive/
+output/previews/
+output/cohort_variability_demo.json
+output/cohort_variability_demo.npz
+output/emulator_accuracy.json
+output/prior_population_trajectories.json
+output/prior_population_trajectories.npz
+output/vpop_paired_comparisons.json
+output/vpop_paired_comparisons.tex
+
 # Machine-specific shell settings (source before submitting jobs).
 .env
 .env.*

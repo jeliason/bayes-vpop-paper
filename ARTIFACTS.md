@@ -18,6 +18,21 @@ trajectory or extraction cache. Fresh simulation/fitting follows the separate
 
 ## Restore
 
+The November 19 review additions require the emulator candidates and PDAC
+prior-predictive moments selected by `config/review_artifacts.json`. Install
+this extension alongside the historical bundles before rebuilding the paper:
+
+```sh
+python -m tools.pdac_bundle install /path/to/review-additions \
+  --manifest config/review_artifacts.json --profile all
+```
+
+The prior-predictive moments can also be generated locally with
+`python -m tools.pdac_prior_predictive --generate`, which refuses to overwrite
+existing artifacts. Their metadata record the prior, emulators, random numbers,
+source hashes, and seeds. The emulator-candidate comparison uses archived
+training runs; it does not retrain models during a manuscript build.
+
 The October 3 likelihood-centering comparison also requires the reports selected
 by `config/likelihood_centering_artifacts.json`. Install this extension before
 regenerating manuscript numbers and figures:

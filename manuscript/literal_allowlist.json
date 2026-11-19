@@ -161,5 +161,17 @@
   "\\textsuperscript{4}Bloomberg-Kimmel Institute for Cancer Immunotherapy, Johns Hopkins University School of Medicine, Baltimore, MD 21205\\\\": "LaTeX command arguments, front matter, or layout; not a numerical result.",
   "Email: \\href{mailto:joel.eliason119@gmail.com}{joel.eliason119@gmail.com}}}": "LaTeX command arguments, front matter, or layout; not a numerical result.",
   "\\title{Supporting material\\\\[0.5em] Bayesian inference over virtual-patient populations for QSP models from finite-cohort summary data}": "LaTeX command arguments, front matter, or layout; not a numerical result.",
-  "Tumor burden is expressed as $\\log_{10}(1+\\text{tumor cells})$ in both panels.": "Definition of the analysis transform; not an empirical value."
+  "Tumor burden is expressed as $\\log_{10}(1+\\text{tumor cells})$ in both panels.": "Definition of the analysis transform; not an empirical value.",
+  "$r_2$ & Tumor growth rate & $\\ResultRefGrowth$ & Varied \\\\": "Mechanistic parameter index; values use generated result macros.",
+  "$\\mu_2$ & Effector loss rate & $\\ResultRefMu$ & Varied \\\\": "Mechanistic parameter index; values use generated result macros.",
+  "$p_1$ & IL-2-stimulated effector proliferation & $\\ResultRefPOne$ & Varied \\\\": "Mechanistic parameter index; values use generated result macros.",
+  "$p_2$ & Tumor-stimulated IL-2 production & $\\ResultRefPTwo$ & Varied \\\\": "Mechanistic parameter index; values use generated result macros.",
+  "$g_2$ & Tumor half-saturation scale for effector-mediated killing & $\\ResultRefGTwo$ & Varied \\\\": "Mechanistic parameter index; values use generated result macros.",
+  "$g_3$ & Tumor half-saturation scale for IL-2 production & $\\ResultRefGThree$ & Varied \\\\": "Mechanistic parameter index; values use generated result macros.",
+  "$g_1$ & IL-2 half-saturation scale for effector proliferation & $\\ResultFixedG$ & Fixed \\\\": "Mechanistic parameter index; values use generated result macros.",
+  "$\\mu_3$ & IL-2 decay rate & $\\ResultFixedMu$ & Fixed \\\\": "Mechanistic parameter index; values use generated result macros.",
+  "\\begin{tabular}{@{}lp{0.48\\linewidth}rl@{}}": "Table column width; layout only.",
+  "Both axes use the $\\log_{10}(1+x)$ analysis scale.  Gray lines indicate exact": "Definition of the analysis transform; not an empirical value.",
+  "\\renewcommand{\\arraystretch}{1.12}": "Table row spacing; layout only.",
+  "\\begin{tabular}{@{}p{0.23\\linewidth}p{0.72\\linewidth}@{}}": "Table column widths; layout only."
 }

@@ -1,0 +1,14 @@
+{
+  "populations": 256,
+  "population_seed": 20261119,
+  "predictive_draws_per_population": 100,
+  "prior_predictive_seed": 20261120,
+  "posterior_predictive_seed": 20260828,
+  "moments": "artifacts/pdac_prior_predictive/moments.npz",
+  "metadata": "artifacts/pdac_prior_predictive/metadata.json",
+  "targets": [
+    "collagen1_protein_level",
+    "cd8_treg_ratio_golesworthy2022",
+    "tumor_diameter_growth_cm_per_year"
+  ]
+}

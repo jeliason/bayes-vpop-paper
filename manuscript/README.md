@@ -45,6 +45,22 @@ Install it alongside the unchanged September 15 methods bundle. See
 
 ## Building the manuscript
 
+The generated emulator-configuration table is evaluated directly from archived
+checkpoints by `tools/compare_emulator_candidates.py`. The build checks that
+all candidates use the same held-out inputs and ODE outputs and normalizes
+errors with the primary emulator's training-set output standard deviations.
+`generated/emulator_candidates.json` records the results and checkpoint
+hashes; `generated/emulator_candidates_table.tex` is regenerated alongside
+the manuscript macros and verified by `make check-paper-sync`.
+
+The PDAC prior-predictive baseline uses `config/pdac_prior_predictive.json`.
+Generate its immutable moments once with
+`python -m tools.pdac_prior_predictive --generate`; existing outputs are refused.
+Normal builds read and verify these saved moments and their source hashes,
+reproduce the archived posterior intervals, and regenerate the combined PDAC
+figure. `generated/pdac_prior_predictive.json` records the displayed intervals
+and the split-half Monte Carlo check.
+
 From the repository root:
 
 ```sh

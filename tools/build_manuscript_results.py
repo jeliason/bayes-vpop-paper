@@ -431,6 +431,10 @@ def build():
     if release["eligibility"]["status"] == "ready":
         add_eligibility_results(record, release, eligibility, elig_emulator_path)
     add_extended_vpop_results(record)
+    from tools.audit_vpop_timings import analyze as timing_analysis
+    timings = timing_analysis()
+    for source in timings['source_sha256']:
+        record.source(source)
     from tools.compare_vpop_paired import analyze as paired_analysis, CONFIG as paired_config
     paired = paired_analysis()
     for source in paired['source_sha256']:
@@ -443,6 +447,27 @@ def build():
     ):
         add(name, value, fmt, [paired_config, 'tools/compare_vpop_paired.py'], 'paired comparison analysis setting: ' + name)
     add_pdac_results(record)
+    from tools.pdac_prior_predictive import analyze as prior_predictive_analysis
+    prior_predictive = prior_predictive_analysis()
+    for source in prior_predictive['source_sha256']:
+        record.source(source)
+    record.source('tools/plot_pdac_combined.py')
+    require(len(set(prior_predictive['bootstrap_cohorts'])) == 1,
+            'PDAC prior cohort replicate counts differ')
+    for name, value, fmt in (
+        ('PDACPriorPopulations', prior_predictive['settings']['populations'], 'comma'),
+        ('PDACPriorPatients', prior_predictive['patient_bank'], 'comma'),
+        ('PDACPriorCohortReplicates', prior_predictive['bootstrap_cohorts'][0], 'comma'),
+        ('PDACPriorPredictiveDraws', prior_predictive['settings']['predictive_draws_per_population'], 'comma'),
+        ('PDACPriorEndpointShiftPct', prior_predictive['maximum_half_endpoint_shift_fraction'], 'pct'),
+    ):
+        add(name, value, fmt, list(prior_predictive['source_sha256']), 'PDAC prior predictive analysis: ' + name)
+    from tools.compare_emulator_candidates import analyze as candidate_analysis
+    candidates = candidate_analysis()
+    for source in candidates['source_sha256']:
+        record.source(source)
+    require(candidates['test_patients'] == record.numbers['TestPatients']['value'],
+            'Candidate comparison test count differs from the released benchmark')
     demo_path = ROOT / 'config/cohort_variability.json'
     demo = record.json(demo_path)
     for name, value in (
@@ -453,6 +478,10 @@ def build():
     ):
         add('Demo' + name, value, 'comma', [demo_path], 'simulation illustration setting: ' + name)
     record.source('tools/preview_cohort_variability.py')
+    record.source('tools/plot_prior_populations.py')
+    record.source('tools/plot_emulator_accuracy.py')
+    record.source('small_emulator.py')
+    record.source('tools/check_small_model_prior.py')
     record.source('small_benchmark.py')
     record.source("tools/plot_manuscript_comparisons.py")
     record.source("tools/plot_vpop_errors.py")
@@ -463,12 +492,16 @@ def build():
         record.source(path)
     record.source("pyproject.toml")
     record.source("config/pdac_bundle.json")
+    record.source("config/review_artifacts.json")
     for name in ("Cohorts", "Functionals", "Parameters", "HiddenLayers", "OptimizerStarts", "ReducedCenters", "ReducedWidths", "ReferenceLargePriorInitializations", "PerturbedCount", "EligEnsembles"):
         item = record.numbers[name]
         for suffix, fmt in (("Text", "words"), ("TextCap", "Words")):
             add(name + suffix, item["value"], fmt, item["sources"], item["calculation"])
     return {"schema_version": 1, "release": release, "numbers": record.numbers,
             "paired_comparisons": paired,
+            "emulator_candidates": candidates,
+            "vpop_timings": timings,
+            "pdac_prior_predictive": prior_predictive,
             "source_sha256": dict(sorted(record.sources.items()))}
 
 
@@ -639,7 +672,8 @@ FIGURES = (
     "small_model_vpop_comparison_n10.png", "small_model_computational_checks.png",
     "small_model_vpop_comparison_all.png", "small_model_interval_scores.png",
     "small_model_eligibility_comparison.png", "pdac_inference_uncertainty.png",
-    "cohort_variability_demo.png",
+    "cohort_variability_demo.png", "prior_population_trajectories.png",
+    "emulator_accuracy_day15.png", "emulator_accuracy_day20.png",
 )
 FIGURES += tuple(str(Path(name).with_suffix('.pdf')) for name in FIGURES)
 
@@ -677,6 +711,8 @@ def add_extended_vpop_results(record):
 
 
 def generate_figures():
+    from tools.plot_emulator_accuracy import main as emulator_accuracy
+    from tools.plot_prior_populations import main as prior_populations
     from tools.preview_cohort_variability import main as cohort_variability
     from tools.analyze_small_benchmark import parameter_summary
     from tools.plot_manuscript_comparisons import recovery_panels, contraction_panels, vpop_panels, eligibility_panels
@@ -692,6 +728,8 @@ def generate_figures():
     eligibility_panels()
     plot_inference()
     cohort_variability(ROOT / 'output')
+    prior_populations(ROOT / 'output')
+    emulator_accuracy(ROOT / 'output')
     with contextlib.redirect_stdout(io.StringIO()):
         vpop()
         computational()
@@ -756,6 +794,13 @@ def main():
     from tools.compare_vpop_paired import render_table as paired_table
     outputs[PAPER / 'generated/vpop_paired_comparisons.json'] = json.dumps(result['paired_comparisons'], indent=2, sort_keys=True)+'\n'
     outputs[PAPER / 'generated/vpop_paired_table.tex'] = paired_table(result['paired_comparisons'])
+    from tools.compare_emulator_candidates import render_table as candidate_table
+    outputs[PAPER / 'generated/emulator_candidates.json'] = json.dumps(result['emulator_candidates'], indent=2, sort_keys=True)+'\n'
+    outputs[PAPER / 'generated/emulator_candidates_table.tex'] = candidate_table(result['emulator_candidates'])
+    from tools.audit_vpop_timings import render_table as timing_table
+    outputs[PAPER / 'generated/vpop_timings.json'] = json.dumps(result['vpop_timings'], indent=2, sort_keys=True)+'\n'
+    outputs[PAPER / 'generated/vpop_timings_table.tex'] = timing_table(result['vpop_timings'])
+    outputs[PAPER / 'generated/pdac_prior_predictive.json'] = json.dumps(result['pdac_prior_predictive'], indent=2, sort_keys=True)+'\n'
     for path, content in outputs.items():
         if args.check:
             require(path.exists() and path.read_text() == content, f"Stale manuscript record: {path.relative_to(ROOT)}")

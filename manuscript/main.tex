@@ -190,8 +190,39 @@ In a QSP model, a virtual patient is defined by one set of mechanistic
 parameters.  A virtual population is a distribution over those parameter sets.  A cohort is a finite sample from that
 population, subject to any study eligibility criteria.  Given reported cohort
 summaries and sample sizes, we infer the parameters of the population distribution.
+\chaserevision{Table~\ref{tab:terminology} defines the main terms used below.}
 Figure~\ref{fig:inference_workflow} summarizes the inference workflow and the
 construction of the finite-cohort likelihood.
+
+\begin{table}[htbp]
+\centering
+\singlespacing
+\small
+\color{blue}
+\caption{Terminology for population inference and prediction.}
+\label{tab:terminology}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{0.23\linewidth}p{0.72\linewidth}@{}}
+\toprule
+Term & Meaning \\
+\midrule
+Population center & The mean of a patient parameter on its transformed scale,
+such as the log scale. \\
+Population width & The standard deviation of that transformed parameter across
+patients. It describes patient variability. \\
+Posterior distribution & The distribution of population parameters after
+combining the prior with the calibration data. \\
+Credible interval & A range containing a specified posterior probability for a
+parameter or population quantity. It describes uncertainty about that quantity. \\
+Prior-predictive\newline distribution & The distribution of simulated cohort summaries
+obtained by drawing populations from the prior and sampling patients, before
+fitting to the calibration data. \\
+Posterior-predictive\newline distribution & The distribution of summaries predicted for
+a new cohort after fitting. It includes population uncertainty and variation
+from sampling patients. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[htbp]
 \centering
@@ -540,6 +571,8 @@ Section~\ref{supp-supp:paired-comparisons}).}
 This evaluates complete procedures with different
 population representations and objectives.  Supporting Material,
 Section~\ref{supp-supp:selection}, gives settings and an ODE-based check.
+\chaserevision{Recorded fitting times and stopping budgets are reported in
+Supporting Material, Section~\ref{supp-supp:vpop-timings}.}
 
 \subsubsection{\chaserevision{Inference from eligibility-selected cohorts}}
 \label{sec:eligibility-study}
@@ -608,6 +641,8 @@ emulator--ODE discrepancy among the \ResultSummaries{} calibration summaries
 was \ResultEmulatorSummaryError{} analysis-scale units, for combination-treatment
 tumor-burden IQR in the perturbed population.  These comparisons assessed
 emulator accuracy at both patient and calibration-summary scales.
+\chaserevision{Held-out patient-level comparisons are shown in Supporting
+Material, Figs.~\ref{supp-fig:emulator-early} and~\ref{supp-fig:emulator-late}.}
 
 \subsection{Population quantities were recovered more precisely as cohort size increased}
 \label{sec:recovery-results}
@@ -787,22 +822,12 @@ Section~\ref{supp-supp:eligibility-stability}).
 
 \subsection{Computational checks in the synthetic benchmark}
 
-Population-statistic rather than finite-cohort centering produced similar
-recovery, especially at $n=\ResultReferenceMiddleCohort$ (Supporting Material,
-Table~\ref{supp-tab:likelihood-centering}).  In one prespecified dataset,
-dimension reduction shifted posterior means by at most
-\ResultReducedMaxShiftSD{} full-fit posterior SD while reducing sampling wall
-time by \ResultWallReduction\%.  Doubling Monte Carlo sample sizes and changing
-the fixed random numbers caused a larger maximum shift of
-\ResultMCMaxShiftSD{} posterior SD (Supporting Material,
-Fig.~\ref{supp-fig:computational}).  AIES and NUTS posterior means differed by
-at most \ResultAIESMaxShift{} posterior SD, with overlapping intervals, and a
-univariate eligibility-resampling check recovered the reference distribution.
-Some replicated fits retained warnings, and single-chain recovery fits could
-not test agreement across independent chains.  Together, these checks quantify
-the numerical sensitivity of the reported predictions.  Supporting Material,
-Sections~\ref{supp-supp:checks} and~\ref{supp-supp:recovery-diagnostics}, gives
-full diagnostics and timings.
+\chaserevision{In one prespecified benchmark dataset, dimension reduction
+reduced sampling time with smaller changes in predictions than changing the
+Monte Carlo settings.  The two posterior samplers also gave similar predictions
+in this dataset.  These comparisons support the computational approach and
+identify Monte Carlo accuracy as an important consideration (Supporting
+Material, Section~\ref{supp-supp:checks}).}
 
 \subsection{Population inference in a pancreatic cancer QSP model}
 
@@ -821,6 +846,9 @@ yielding posterior distributions for \ResultPDACOutputQuantities{} population
 quantities.  Figure~\ref{fig:pdac-inference} illustrates how separation between
 patient quantiles describes heterogeneity, whereas each quantile's credible
 interval describes uncertainty about the population.
+\chaserevision{For three illustrative calibration summaries, posterior
+predictive intervals were narrower than prior predictive intervals, showing
+how clinical evidence informed predictions (Fig.~\ref{fig:pdac-inference}B--D).}
 
 This comparison assesses calibration rather than validation against independent
 data.  Of the \ResultPDACStatistics{} observed summaries, \ResultPDACInside{} fell
@@ -834,16 +862,21 @@ represented most of the reported summaries.
 {\color{black}
 \begin{figure}[ht]
 \centering
+\singlespacing
 \includegraphics[width=\linewidth]{pdac_inference_uncertainty.pdf}
-\caption{Population inference and uncertainty in PDAC.
+\caption{\chaserevision{Population inference and uncertainty in PDAC.
 (A) Calibration summaries and \ResultInterval\% posterior predictive intervals,
 centered at the predictive mean and scaled by the predictive SD.  Intervals
-combine population uncertainty and finite-cohort variation.  Rust-colored diamonds
-mark missed targets.
-(B) Posterior medians and \ResultInterval\% credible intervals for patient
+combine population uncertainty and finite-cohort variation.
+Orange diamonds mark missed targets.
+(B--D) Prior (orange) and posterior (blue) predictive medians and
+\ResultInterval\% intervals for three illustrative calibration means.
+Dashed lines mark observed values.  These intervals combine population
+uncertainty and finite-cohort variation, and the targets were used for fitting.
+(E) Posterior medians and \ResultInterval\% credible intervals for patient
 quantiles of baseline collagen fraction.  Bars show uncertainty about each
 quantile, while the arrow spans the estimated lower and upper quantiles to illustrate
-patient variation.  Quantiles are calculated within each posterior population.}
+patient variation.  Quantiles are calculated within each posterior population.}}
 \label{fig:pdac-inference}
 \end{figure}
 }
@@ -877,17 +910,20 @@ population.  Each posterior draw defines a patient distribution.  Differences
 within it describe heterogeneity, whereas differences across draws describe
 uncertainty about its quantiles or treatment effects
 (Fig.~\ref{fig:prediction_workflow}).  The evidence jointly informs population
-centers and widths and their posterior dependence.  In contrast, within-patient
-parameter correlation was fixed through $R$.  Finite-cohort simulation links
+centers and widths and their posterior dependence.
+\chaserevision{Correlations among patient parameters within each population
+were fixed using a prespecified correlation matrix.}  Finite-cohort simulation links
 these populations to the study summaries, accommodates nonlinear statistics,
 and assigns different sampling variation to the same statistic reported from
 small and large cohorts.
 
 Eligibility makes this link especially important.  Adjusted and unadjusted
 fits described eligible patients similarly, yet only the adjusted fit better
-recovered the source population (Fig.~\ref{fig:eligibility}).  When predictions
-extend beyond enrolled patients, the selection process is therefore part of
-the estimand rather than a nuisance detail.
+recovered the source population (Fig.~\ref{fig:eligibility}).
+\chaserevision{The eligibility experiment isolates the effect of accounting
+for study selection within the Bayesian framework.  It demonstrates how
+modeling enrollment can improve predictions for the population beyond the
+enrolled patients.}
 
 \chaserevision{The reference benchmark placed the generating population at the
 prior center and assumed that patient log parameters varied independently
@@ -901,15 +937,17 @@ observed summaries~\cite{frazier2025misspecified}.  Within this controlled setti
 the experiments assess how cohort size, population shifts, and eligibility
 affect recovery of population quantities and the uncertainty attached to them.}
 
-The comparison with selection methods was deliberately balanced.
-Within the tested setting, accuracy favored different methods for different
-targets and generating populations (Fig.~\ref{fig:vpop}).  Selection matched
-calibration summaries more closely, but this did not ensure better withheld
-predictions, even when selection used ODE outputs.
-\chaserevision{Beyond point-estimate accuracy, Bayesian inference provides an
-explicit model of how patient populations generate cohort observations and
-quantifies uncertainty about population quantities.  The selection procedures
-evaluated here provide fitted populations without that posterior uncertainty.}
+\chaserevision{The comparison with selection methods illustrates the distinction
+between matching observed summaries and inferring the population that generated
+them.}
+\chaserevision{Closer agreement with calibration summaries did not consistently
+improve predictions of withheld quantities, even when selection used ODE
+outputs.  The Bayesian framework explicitly models how patient populations
+generate finite-cohort observations.  This structure may help it use the
+calibration evidence to predict population quantities that were not fitted
+directly.  The selection procedures evaluated here provide fitted populations
+without posterior uncertainty.  Bayesian inference additionally quantifies
+uncertainty about population quantities.}
 
 Prediction also need not require identification of every mechanistic parameter.
 Several centers and most widths remained weakly constrained even as withheld
@@ -970,7 +1008,9 @@ constructive comments.
 J.E. designed and performed the research, analyzed the data, and wrote the
 manuscript. A.S.P. designed the research and wrote the manuscript.
 
-Contributions for C.C., E.M.J., and A.D. remain to be added.
+\chaserevision{C.C. contributed to methodology and writing---review and editing.}
+
+\chaserevision{Contributions for E.M.J. and A.D. remain to be added.}
 
 \section*{Funding}
 
@@ -996,7 +1036,9 @@ Therapeutics, and HDTbio. E.M.J. is a founder of, holds equity in, and consults
 for Adventris Pharmaceuticals. The terms of these arrangements are managed by
 Johns Hopkins University in accordance with its conflict-of-interest policies.
 
-Competing-interest declarations for C.C. and A.D. remain to be supplied.
+\chaserevision{C.C. declares no competing interests.}
+
+\chaserevision{The competing-interest declaration for A.D. remains to be supplied.}
 
 \section*{Data and code availability}
 

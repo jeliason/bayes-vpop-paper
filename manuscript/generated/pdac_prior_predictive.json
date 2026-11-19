@@ -1,0 +1,114 @@
+{
+  "bootstrap_cohorts": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+  ],
+  "maximum_half_endpoint_shift_fraction": 0.04211473666732735,
+  "patient_bank": 2000,
+  "patient_bank_ess_min_median_max": [
+    22.601745253950796,
+    961.7237086077582,
+    1998.1334554303937
+  ],
+  "posterior_populations": 100,
+  "settings": {
+    "metadata": "artifacts/pdac_prior_predictive/metadata.json",
+    "moments": "artifacts/pdac_prior_predictive/moments.npz",
+    "population_seed": 20261119,
+    "populations": 256,
+    "posterior_predictive_seed": 20260828,
+    "predictive_draws_per_population": 100,
+    "prior_predictive_seed": 20261120,
+    "targets": [
+      "collagen1_protein_level",
+      "cd8_treg_ratio_golesworthy2022",
+      "tumor_diameter_growth_cm_per_year"
+    ]
+  },
+  "source_sha256": {
+    "artifacts/emulator_diagnosis_screen.npz": "53da2e580735e62f2911716985fa9e301c693e3f3224084b83d0df15a16df1bb",
+    "artifacts/emulator_shared.npz": "a33e65c78acac6f16e4de6552318385715329f2375a118b7d56da49cc5ee1153",
+    "artifacts/pdac_long_analysis/ensemble_0.npz": "c63c5123cb69bbc7e20e8d449d35ff6347ef5f3cde9a68a90c957cd01a20c624",
+    "artifacts/pdac_long_analysis/ensemble_1.npz": "b75c1302eaf41fb262d6d26bf51c7227e779e07e20ebbf8df05a8aa0efab7518",
+    "artifacts/pdac_long_analysis/ensemble_2.npz": "e8d18148b288218c660eab30a21a685414254cb56d33185a0546fae104e96484",
+    "artifacts/pdac_long_analysis/ensemble_3.npz": "8ef6618ea9a57bbfde5102aed252c62e499aa815b7b9c9f75b7a7d30e363e9f4",
+    "artifacts/pdac_long_analysis/summary.json": "4b68b3fa30712d858ec112a68603bfa25e7efc2c80cff886924728e6b3e3330f",
+    "artifacts/pdac_prior_predictive/metadata.json": "b9ddf79e199eaa4b9b26af552cbfce724d96be910320bb8a5b2f3386b27107a8",
+    "artifacts/pdac_prior_predictive/moments.npz": "9b8842b3a78425f348d22a68daeee9d869a4b2029ef082de5c016ffd5d43e382",
+    "artifacts/prior.npz": "baea3797ff5773f3b0a33ce8e6a0085014babb598bc125f409f42b6f04d3a3f5",
+    "artifacts/reduced_random_numbers.npz": "1c33a4836b36944faf154742c6f7e735996551be04b4b7d92f58182a8bd21c78",
+    "artifacts/reduction_basis.npz": "58a762fb225ec48c3617158220748c54af3874361079b11506ba59e60bc3360f",
+    "calibration_data.py": "6f998a156c969bb5a098e6781043c3455a2a0d02deb0b0b125a068e667e0e8bb",
+    "config/pdac_prior_predictive.json": "9d7bfedc05ac244656ba40bff04c314bd4c083b14dd7c104a1c924ce8a1fed5c",
+    "data/calibration_targets.csv": "e78456235cbc7636b29ce1766c441007fd06ac50ea9b26e80a1360fdce25d079",
+    "manuscript/pdac_fitting.json": "caa18ece3d4e231050a20e01ee4140b86815217bc1a99a78fecb618c59883f8f",
+    "tools/pdac_numpy.py": "991b6ebfae2565df178e37b51382c8f8ea4b3bd1f2d94e55e1bf20661725a83c",
+    "tools/pdac_prior_predictive.py": "a81b1d9990d5e8a87d690d5cfa9dd06ac97faeae3dc5920f50dc34cc45efdaf1"
+  },
+  "targets": [
+    {
+      "half_endpoint_shift_fraction": 0.04211473666732735,
+      "observed": -1.3339908380822108,
+      "posterior": [
+        -2.1390530300754738,
+        -1.4853537959124998,
+        -0.8659762056815383
+      ],
+      "prior": [
+        -2.7593505271202425,
+        -1.1016205057960151,
+        0.07634161914906167
+      ],
+      "target": "collagen1_protein_level"
+    },
+    {
+      "half_endpoint_shift_fraction": 0.016435438678081442,
+      "observed": 2.9781225426278812,
+      "posterior": [
+        3.05832107615282,
+        3.648663753013441,
+        4.387581097117316
+      ],
+      "prior": [
+        0.05842535641363692,
+        1.4435124543049254,
+        5.566623094822991
+      ],
+      "target": "cd8_treg_ratio_golesworthy2022"
+    },
+    {
+      "half_endpoint_shift_fraction": 0.0362788053683929,
+      "observed": 4.2,
+      "posterior": [
+        2.874846955846276,
+        3.994473800201809,
+        5.293758152339418
+      ],
+      "prior": [
+        1.3437231269225935,
+        4.579883156617076,
+        11.33223917601613
+      ],
+      "target": "tumor_diameter_growth_cm_per_year"
+    }
+  ]
+}

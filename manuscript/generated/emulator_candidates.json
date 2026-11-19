@@ -1,0 +1,283 @@
+{
+  "checks": "Same held-out patient inputs and exact outputs, excluded from training and validation; original training patients retained",
+  "overall_metric": "Root mean squared standardized error over all test patients and outputs",
+  "rows": [
+    {
+      "checkpoint": "artifacts/small_model/emulator_original.npz",
+      "hidden_layers": [
+        128,
+        128
+      ],
+      "maximum_output_standardized_rmse": 0.21987670101534917,
+      "output_standardized_rmse": {
+        "('adoptive', 15.0, 'effector_cells')": 0.028526865403265617,
+        "('adoptive', 15.0, 'il2')": 0.05869436143819126,
+        "('adoptive', 15.0, 'tumor_cells')": 0.05840528003632331,
+        "('adoptive', 20.0, 'effector_cells')": 0.026114242512759338,
+        "('adoptive', 20.0, 'il2')": 0.08005086878654506,
+        "('adoptive', 20.0, 'tumor_cells')": 0.1421413491848042,
+        "('adoptive_il2', 15.0, 'effector_cells')": 0.02472501499661047,
+        "('adoptive_il2', 15.0, 'il2')": 0.06467697824006173,
+        "('adoptive_il2', 15.0, 'tumor_cells')": 0.0594333451384465,
+        "('adoptive_il2', 20.0, 'effector_cells')": 0.02892544337651883,
+        "('adoptive_il2', 20.0, 'il2')": 0.21987670101534917,
+        "('adoptive_il2', 20.0, 'tumor_cells')": 0.13033086275139358,
+        "('untreated', 15.0, 'effector_cells')": 0.021960272655844756,
+        "('untreated', 15.0, 'il2')": 0.07726606645798062,
+        "('untreated', 15.0, 'tumor_cells')": 0.06897842752820019,
+        "('untreated', 20.0, 'effector_cells')": 0.02548528783187729,
+        "('untreated', 20.0, 'il2')": 0.08274802302934521,
+        "('untreated', 20.0, 'tumor_cells')": 0.16637005359773901
+      },
+      "overall_standardized_rmse": 0.0930488630204669,
+      "role": "Primary benchmark",
+      "test_patients": 2000,
+      "training_patients": 16000,
+      "worst_output": [
+        "adoptive_il2",
+        20.0,
+        "il2"
+      ]
+    },
+    {
+      "checkpoint": "artifacts/small_model/emulator_256_candidate.npz",
+      "hidden_layers": [
+        256,
+        256
+      ],
+      "maximum_output_standardized_rmse": 0.17286046393822851,
+      "output_standardized_rmse": {
+        "('adoptive', 15.0, 'effector_cells')": 0.014957959838810127,
+        "('adoptive', 15.0, 'il2')": 0.0660116882217631,
+        "('adoptive', 15.0, 'tumor_cells')": 0.05287541388609889,
+        "('adoptive', 20.0, 'effector_cells')": 0.022160501234854107,
+        "('adoptive', 20.0, 'il2')": 0.09608621967772632,
+        "('adoptive', 20.0, 'tumor_cells')": 0.09495250305423773,
+        "('adoptive_il2', 15.0, 'effector_cells')": 0.01750264623273742,
+        "('adoptive_il2', 15.0, 'il2')": 0.05544245048532801,
+        "('adoptive_il2', 15.0, 'tumor_cells')": 0.06430905126574639,
+        "('adoptive_il2', 20.0, 'effector_cells')": 0.02425283333922724,
+        "('adoptive_il2', 20.0, 'il2')": 0.09283356156350005,
+        "('adoptive_il2', 20.0, 'tumor_cells')": 0.17286046393822851,
+        "('untreated', 15.0, 'effector_cells')": 0.014568411629301621,
+        "('untreated', 15.0, 'il2')": 0.05553427815237464,
+        "('untreated', 15.0, 'tumor_cells')": 0.050852943267261246,
+        "('untreated', 20.0, 'effector_cells')": 0.02015755788183416,
+        "('untreated', 20.0, 'il2')": 0.12214160027407694,
+        "('untreated', 20.0, 'tumor_cells')": 0.07974665543180463
+      },
+      "overall_standardized_rmse": 0.07464223391302652,
+      "role": "Candidate",
+      "test_patients": 2000,
+      "training_patients": 16000,
+      "worst_output": [
+        "adoptive_il2",
+        20.0,
+        "tumor_cells"
+      ]
+    },
+    {
+      "checkpoint": "artifacts/small_model/emulator_64_moredata_candidate.npz",
+      "hidden_layers": [
+        64,
+        64
+      ],
+      "maximum_output_standardized_rmse": 0.16694617667530945,
+      "output_standardized_rmse": {
+        "('adoptive', 15.0, 'effector_cells')": 0.01720229412096298,
+        "('adoptive', 15.0, 'il2')": 0.04451936837569001,
+        "('adoptive', 15.0, 'tumor_cells')": 0.04007579244854096,
+        "('adoptive', 20.0, 'effector_cells')": 0.02210399096882572,
+        "('adoptive', 20.0, 'il2')": 0.05388543217606112,
+        "('adoptive', 20.0, 'tumor_cells')": 0.08887798079171132,
+        "('adoptive_il2', 15.0, 'effector_cells')": 0.01863582886422574,
+        "('adoptive_il2', 15.0, 'il2')": 0.03702237495888663,
+        "('adoptive_il2', 15.0, 'tumor_cells')": 0.03959935793932617,
+        "('adoptive_il2', 20.0, 'effector_cells')": 0.021073988972993098,
+        "('adoptive_il2', 20.0, 'il2')": 0.16694617667530945,
+        "('adoptive_il2', 20.0, 'tumor_cells')": 0.0864747826497762,
+        "('untreated', 15.0, 'effector_cells')": 0.019593756089683067,
+        "('untreated', 15.0, 'il2')": 0.04604435539135696,
+        "('untreated', 15.0, 'tumor_cells')": 0.044103287522076665,
+        "('untreated', 20.0, 'effector_cells')": 0.024230742606008923,
+        "('untreated', 20.0, 'il2')": 0.06588949712647346,
+        "('untreated', 20.0, 'tumor_cells')": 0.10646135626645234
+      },
+      "overall_standardized_rmse": 0.06453519426799115,
+      "role": "Candidate",
+      "test_patients": 2000,
+      "training_patients": 36000,
+      "worst_output": [
+        "adoptive_il2",
+        20.0,
+        "il2"
+      ]
+    },
+    {
+      "checkpoint": "artifacts/small_model/emulator_128_moredata_candidate.npz",
+      "hidden_layers": [
+        128,
+        128
+      ],
+      "maximum_output_standardized_rmse": 0.1965786675983583,
+      "output_standardized_rmse": {
+        "('adoptive', 15.0, 'effector_cells')": 0.015187716729220065,
+        "('adoptive', 15.0, 'il2')": 0.046594046524956086,
+        "('adoptive', 15.0, 'tumor_cells')": 0.03908679921710392,
+        "('adoptive', 20.0, 'effector_cells')": 0.0162119867890961,
+        "('adoptive', 20.0, 'il2')": 0.09993746491453105,
+        "('adoptive', 20.0, 'tumor_cells')": 0.11292772487800574,
+        "('adoptive_il2', 15.0, 'effector_cells')": 0.01874905960905833,
+        "('adoptive_il2', 15.0, 'il2')": 0.09059699312367288,
+        "('adoptive_il2', 15.0, 'tumor_cells')": 0.044790670125127635,
+        "('adoptive_il2', 20.0, 'effector_cells')": 0.022941159905676054,
+        "('adoptive_il2', 20.0, 'il2')": 0.1965786675983583,
+        "('adoptive_il2', 20.0, 'tumor_cells')": 0.08847832025724536,
+        "('untreated', 15.0, 'effector_cells')": 0.014502726949240369,
+        "('untreated', 15.0, 'il2')": 0.047328268784977,
+        "('untreated', 15.0, 'tumor_cells')": 0.041783056906022395,
+        "('untreated', 20.0, 'effector_cells')": 0.016959169272615628,
+        "('untreated', 20.0, 'il2')": 0.11729243576954256,
+        "('untreated', 20.0, 'tumor_cells')": 0.1163365401084736
+      },
+      "overall_standardized_rmse": 0.0803711227618995,
+      "role": "Eligibility study",
+      "test_patients": 2000,
+      "training_patients": 36000,
+      "worst_output": [
+        "adoptive_il2",
+        20.0,
+        "il2"
+      ]
+    },
+    {
+      "checkpoint": "artifacts/small_model/emulator_256_moredata_candidate.npz",
+      "hidden_layers": [
+        256,
+        256
+      ],
+      "maximum_output_standardized_rmse": 0.2930210833355496,
+      "output_standardized_rmse": {
+        "('adoptive', 15.0, 'effector_cells')": 0.020222316714561702,
+        "('adoptive', 15.0, 'il2')": 0.042318939262556136,
+        "('adoptive', 15.0, 'tumor_cells')": 0.044632052978575726,
+        "('adoptive', 20.0, 'effector_cells')": 0.019002190428885544,
+        "('adoptive', 20.0, 'il2')": 0.06918691490579579,
+        "('adoptive', 20.0, 'tumor_cells')": 0.11834156380532371,
+        "('adoptive_il2', 15.0, 'effector_cells')": 0.025435090894203843,
+        "('adoptive_il2', 15.0, 'il2')": 0.059159642458036246,
+        "('adoptive_il2', 15.0, 'tumor_cells')": 0.04296261979475123,
+        "('adoptive_il2', 20.0, 'effector_cells')": 0.021537512467010127,
+        "('adoptive_il2', 20.0, 'il2')": 0.2930210833355496,
+        "('adoptive_il2', 20.0, 'tumor_cells')": 0.11442163293882551,
+        "('untreated', 15.0, 'effector_cells')": 0.022025485730558785,
+        "('untreated', 15.0, 'il2')": 0.055813102584066056,
+        "('untreated', 15.0, 'tumor_cells')": 0.04895355686024863,
+        "('untreated', 20.0, 'effector_cells')": 0.020257721024676142,
+        "('untreated', 20.0, 'il2')": 0.08474919579189273,
+        "('untreated', 20.0, 'tumor_cells')": 0.16157484153653237
+      },
+      "overall_standardized_rmse": 0.09673862916639514,
+      "role": "Candidate",
+      "test_patients": 2000,
+      "training_patients": 36000,
+      "worst_output": [
+        "adoptive_il2",
+        20.0,
+        "il2"
+      ]
+    },
+    {
+      "checkpoint": "artifacts/small_model/emulator_64x3_moredata_candidate.npz",
+      "hidden_layers": [
+        64,
+        64,
+        64
+      ],
+      "maximum_output_standardized_rmse": 0.11754623926334812,
+      "output_standardized_rmse": {
+        "('adoptive', 15.0, 'effector_cells')": 0.018523005901176816,
+        "('adoptive', 15.0, 'il2')": 0.03801266539993764,
+        "('adoptive', 15.0, 'tumor_cells')": 0.031333519979633885,
+        "('adoptive', 20.0, 'effector_cells')": 0.020126864517525735,
+        "('adoptive', 20.0, 'il2')": 0.09800664262843485,
+        "('adoptive', 20.0, 'tumor_cells')": 0.04878590101345098,
+        "('adoptive_il2', 15.0, 'effector_cells')": 0.023516243083911852,
+        "('adoptive_il2', 15.0, 'il2')": 0.030679910603790477,
+        "('adoptive_il2', 15.0, 'tumor_cells')": 0.039375809488905365,
+        "('adoptive_il2', 20.0, 'effector_cells')": 0.020146679934672795,
+        "('adoptive_il2', 20.0, 'il2')": 0.06714762207527156,
+        "('adoptive_il2', 20.0, 'tumor_cells')": 0.04438410362805118,
+        "('untreated', 15.0, 'effector_cells')": 0.018973443826630295,
+        "('untreated', 15.0, 'il2')": 0.03767444104452008,
+        "('untreated', 15.0, 'tumor_cells')": 0.03436745166331628,
+        "('untreated', 20.0, 'effector_cells')": 0.018002642884490976,
+        "('untreated', 20.0, 'il2')": 0.11754623926334812,
+        "('untreated', 20.0, 'tumor_cells')": 0.0518389263273141
+      },
+      "overall_standardized_rmse": 0.04993253274282585,
+      "role": "Candidate",
+      "test_patients": 2000,
+      "training_patients": 36000,
+      "worst_output": [
+        "untreated",
+        20.0,
+        "il2"
+      ]
+    },
+    {
+      "checkpoint": "artifacts/small_model/emulator_128x3_moredata_candidate.npz",
+      "hidden_layers": [
+        128,
+        128,
+        128
+      ],
+      "maximum_output_standardized_rmse": 0.0759602179382162,
+      "output_standardized_rmse": {
+        "('adoptive', 15.0, 'effector_cells')": 0.015758360631995066,
+        "('adoptive', 15.0, 'il2')": 0.03155280373223779,
+        "('adoptive', 15.0, 'tumor_cells')": 0.02505510381024567,
+        "('adoptive', 20.0, 'effector_cells')": 0.01429431690856233,
+        "('adoptive', 20.0, 'il2')": 0.06869523619636983,
+        "('adoptive', 20.0, 'tumor_cells')": 0.060636356202300415,
+        "('adoptive_il2', 15.0, 'effector_cells')": 0.023636833451116848,
+        "('adoptive_il2', 15.0, 'il2')": 0.03563028376138406,
+        "('adoptive_il2', 15.0, 'tumor_cells')": 0.036190466553395806,
+        "('adoptive_il2', 20.0, 'effector_cells')": 0.019959082692603013,
+        "('adoptive_il2', 20.0, 'il2')": 0.06497170511101566,
+        "('adoptive_il2', 20.0, 'tumor_cells')": 0.07244445297677082,
+        "('untreated', 15.0, 'effector_cells')": 0.017664889652780916,
+        "('untreated', 15.0, 'il2')": 0.03960514014189583,
+        "('untreated', 15.0, 'tumor_cells')": 0.027426178312838202,
+        "('untreated', 20.0, 'effector_cells')": 0.01225600364604985,
+        "('untreated', 20.0, 'il2')": 0.0759602179382162,
+        "('untreated', 20.0, 'tumor_cells')": 0.04423784010983408
+      },
+      "overall_standardized_rmse": 0.04345342902121051,
+      "role": "Candidate",
+      "test_patients": 2000,
+      "training_patients": 36000,
+      "worst_output": [
+        "untreated",
+        20.0,
+        "il2"
+      ]
+    }
+  ],
+  "scale": "Each log10(1 + state) output divided by its primary-emulator training SD",
+  "scope": "Exploratory comparison of single archived training runs, not replicated hyperparameter experiments",
+  "source_sha256": {
+    "artifacts/small_model/emulator_128_moredata_candidate.npz": "5c26a8482baedb6dd0907d6f1ee5649f7a65651a162174ae681bc64236d4e1f0",
+    "artifacts/small_model/emulator_128x3_moredata_candidate.npz": "86e0ee53b1de14c27a016bb4c6dfc07442817874108c0ebbdbba31b80df504cd",
+    "artifacts/small_model/emulator_256_candidate.npz": "ea5b6c6496671bc26772986c1541f1e03142a7faa43cd0e6e4aad487bfb94be9",
+    "artifacts/small_model/emulator_256_moredata_candidate.npz": "b90841ab5458e6149acb1e006d6535a000304e12c1e3895c2f0f17491ebea1f9",
+    "artifacts/small_model/emulator_64_moredata_candidate.npz": "b86d9d17c6d1e35e06cd16f3c2278a6d2bcd9406ee72604ecd6957a3d4737b32",
+    "artifacts/small_model/emulator_64x3_moredata_candidate.npz": "836d00b6533f057ad7d4682f78ed1cece15dc7d20c8435fb6675f19f10ea3a5e",
+    "artifacts/small_model/emulator_original.npz": "dea2b8c5de98d0b02dd2fe59158741c1ec601f8e85ecca176141b19d3778ae2d",
+    "manuscript/release.json": "22edc7e262c48f657c600673cd69184cfdb0e464ec23c34468af3e081a7d77c5",
+    "small_benchmark.py": "f19beaeb6f1b665cb23578b8de909825116c9a4d29708c62ab091898207a8caf",
+    "small_emulator.py": "e298e35c8aa5fd3363af94aca58a7906c58d24202dbe5117fbbd191170189136",
+    "tools/compare_emulator_candidates.py": "00b5e66eabf0bc21321821d1d0a9e4d9ffa5720e8a7e6e9985c4a4d6ff813319"
+  },
+  "test_patients": 2000
+}

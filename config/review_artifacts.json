@@ -1,0 +1,42 @@
+{
+  "files": {
+    "artifacts/pdac_prior_predictive/metadata.json": {
+      "profile": "reports",
+      "sha256": "b9ddf79e199eaa4b9b26af552cbfce724d96be910320bb8a5b2f3386b27107a8",
+      "size": 1626
+    },
+    "artifacts/pdac_prior_predictive/moments.npz": {
+      "profile": "reports",
+      "sha256": "9b8842b3a78425f348d22a68daeee9d869a4b2029ef082de5c016ffd5d43e382",
+      "size": 1229698
+    },
+    "artifacts/small_model/emulator_128x3_moredata_candidate.npz": {
+      "profile": "reports",
+      "sha256": "86e0ee53b1de14c27a016bb4c6dfc07442817874108c0ebbdbba31b80df504cd",
+      "size": 8020258
+    },
+    "artifacts/small_model/emulator_256_candidate.npz": {
+      "profile": "reports",
+      "sha256": "ea5b6c6496671bc26772986c1541f1e03142a7faa43cd0e6e4aad487bfb94be9",
+      "size": 4224129
+    },
+    "artifacts/small_model/emulator_256_moredata_candidate.npz": {
+      "profile": "reports",
+      "sha256": "b90841ab5458e6149acb1e006d6535a000304e12c1e3895c2f0f17491ebea1f9",
+      "size": 8154976
+    },
+    "artifacts/small_model/emulator_64_moredata_candidate.npz": {
+      "profile": "reports",
+      "sha256": "b86d9d17c6d1e35e06cd16f3c2278a6d2bcd9406ee72604ecd6957a3d4737b32",
+      "size": 7905869
+    },
+    "artifacts/small_model/emulator_64x3_moredata_candidate.npz": {
+      "profile": "reports",
+      "sha256": "836d00b6533f057ad7d4682f78ed1cece15dc7d20c8435fb6675f19f10ea3a5e",
+      "size": 7921723
+    }
+  },
+  "release": "review-additions-2026-11-19",
+  "schema_version": 1,
+  "scope": "Archived benchmark emulator candidates and new PDAC prior-predictive moments. Install alongside the unchanged methods, VPop comparison, likelihood-centering, and shared PDAC bundles."
+}

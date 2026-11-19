@@ -54,17 +54,44 @@ Activated effector cells $E$, tumor cells $T$, and interleukin-2 $I$ evolve acco
  \frac{dI}{dt} &= \frac{p_2ET}{g_3+T}-\mu_3I+s_2.
 \end{align*}
 The equations describe tumor growth, immune-mediated tumor killing, and
-stimulation of immune activity by interleukin-2.  The coefficient $c$ controls
-tumor-driven effector recruitment and $a$ controls effector-mediated killing.
-Tumor growth is logistic, with growth rate $r_2$ and inverse carrying capacity $b$.
-The parameters $\mu_2$ and $\mu_3$ govern effector loss and interleukin-2 decay.
-The parameters $p_1$ and $p_2$ scale stimulated effector growth and interleukin-2 production.
-The parameters $g_1$, $g_2$, and $g_3$ set the scales of the saturating interactions.
-We varied $c,a,r_2,\mu_2,p_1,p_2,g_2,$ and $g_3$ and fixed
-$g_1=\ResultFixedG$, $b=\ResultFixedB$, and $\mu_3=\ResultFixedMu$.  Reference values for the
-varied parameters were $\ResultRefC$, $\ResultRefA$, $\ResultRefGrowth$, $\ResultRefMu$, $\ResultRefPOne$, $\ResultRefPTwo$,
-$\ResultRefGTwo$, and $\ResultRefGThree$, respectively.  All varied parameters were modeled on the
-log scale.  Writing $\mu_j$ and $\omega_j$ for the mean and standard deviation
+stimulation of immune activity by interleukin-2.
+\chaserevision{Table~\ref{tab:benchmark-parameters} lists the parameter meanings,
+reference values, and whether each parameter varied between patients or was
+fixed.  All varied parameters were modeled on the log scale.}
+
+\begin{table}[htbp]
+\centering
+\singlespacing
+\small
+\color{blue}
+\caption{Parameters of the Kirschner--Panetta tumor--immune
+benchmark~\cite{kirschner1998}.  Values are the settings used in this benchmark.
+For varied parameters, the reference value sets the prior center of the
+population log mean, and the population center and width follow
+Eq.~\eqref{eq:small_prior}.  Fixed parameters have the listed value for every
+patient and are not inferred.}
+\label{tab:benchmark-parameters}
+\begin{tabular}{@{}lp{0.48\linewidth}rl@{}}
+\toprule
+Parameter & Meaning & Reference value & Status \\
+\midrule
+$c$ & Tumor-driven effector recruitment & $\ResultRefC$ & Varied \\
+$a$ & Effector-mediated tumor killing & $\ResultRefA$ & Varied \\
+$r_2$ & Tumor growth rate & $\ResultRefGrowth$ & Varied \\
+$\mu_2$ & Effector loss rate & $\ResultRefMu$ & Varied \\
+$p_1$ & IL-2-stimulated effector proliferation & $\ResultRefPOne$ & Varied \\
+$p_2$ & Tumor-stimulated IL-2 production & $\ResultRefPTwo$ & Varied \\
+$g_2$ & Tumor half-saturation scale for effector-mediated killing & $\ResultRefGTwo$ & Varied \\
+$g_3$ & Tumor half-saturation scale for IL-2 production & $\ResultRefGThree$ & Varied \\
+\midrule
+$g_1$ & IL-2 half-saturation scale for effector proliferation & $\ResultFixedG$ & Fixed \\
+$b$ & Inverse tumor carrying capacity & $\ResultFixedB$ & Fixed \\
+$\mu_3$ & IL-2 decay rate & $\ResultFixedMu$ & Fixed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Writing $\mu_j$ and $\omega_j$ for the mean and standard deviation
 of log parameter $j$, the benchmark population priors were
 \begin{equation}
  \mu_j\sim\mathcal N(\log\theta_j^{\mathrm{ref}},\ResultPriorCenterSD^2),
@@ -73,7 +100,8 @@ of log parameter $j$, the benchmark population priors were
  \qquad R=I_{\ResultParameters}.
  \label{eq:small_prior}
 \end{equation}
-Here $\theta_j^{\mathrm{ref}}$ denotes the reference value listed above, and
+\chaserevision{Here $\theta_j^{\mathrm{ref}}$ denotes the reference value in
+Table~\ref{tab:benchmark-parameters}.}  The matrix
 $R$ is the correlation matrix of patient log parameters.  Setting it to the
 identity assumes that these parameters vary independently within a population.
 The prior on $\mu_j$ describes uncertainty about the population mean, whereas
@@ -122,6 +150,20 @@ as its denominator.  At day \ResultLateDay{}, the fractions with fewer than
 The corresponding fractions with more than $\ResultCapacityThreshold$ tumor
 cells were \ResultPriorUntreatedCapacity{}, \ResultPriorAdoptiveCapacity{},
 and \ResultPriorCombinationCapacity{}.
+\chaserevision{These thresholds identify simulated tumors near extinction or
+near the model's carrying capacity.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{prior_population_trajectories.pdf}
+\caption{\chaserevision{Prior-predictive patient trajectories.  Each panel
+shows \ResultPriorPatients{} untreated virtual patients from a different
+prior-drawn population.  Population centers and widths are drawn first,
+followed by patient parameters within each population.  Panels show the first
+three population draws from the prior-predictive check.  Shared axes show
+variation among patients and differences across plausible populations.}}
+\label{fig:prior-populations}
+\end{figure}
 
 \begin{figure}[htbp]
 \centering
@@ -152,6 +194,67 @@ all population quantities (functionals) in the recovery study and selection-meth
 were evaluated by numerical integration of the original ordinary differential
 equation (ODE) model.  We call these evaluations exact-ODE predictions to
 distinguish them from emulator predictions.  They remain subject to solver tolerances.
+
+\chaserevision{Figures~\ref{fig:emulator-early} and~\ref{fig:emulator-late}
+compare exact ODE outputs with emulator predictions for the
+\ResultTestPatients{} held-out test patients.  These patients were excluded
+from training and from the validation set used for early stopping.}
+
+\chaserevision{We also compared archived emulator training configurations
+using the same held-out test patients (Table~\ref{tab:emulator-candidates}).
+For each output, errors on the analysis scale were divided by that output's
+training-set SD from the primary benchmark emulator.  We used this same scale
+for every candidate and calculated overall standardized RMSE by averaging
+squared standardized errors across all test patients and outputs before taking
+the square root.  The original training patients and validation set were
+retained when additional training patients were added.}
+
+\chaserevision{More training data improved the two-layer model with the same
+hidden-layer widths as the primary emulator, but did not consistently improve
+every architecture.  These are exploratory comparisons of single archived
+training runs, rather than replicated tests of individual hyperparameter
+effects.  The three-layer candidates achieved the lowest held-out errors
+among the configurations compared.}
+
+\begin{table}[htbp]
+\centering
+\singlespacing
+\small
+\color{blue}
+\caption{Held-out accuracy of archived benchmark emulator configurations.
+All models were evaluated on the same \ResultTestPatients{} test patients,
+using the primary emulator's training-set output SDs as a common error scale.
+Hidden units are listed in layer order.  Smaller standardized RMSE indicates
+closer agreement with exact ODE outputs.}
+\label{tab:emulator-candidates}
+\input{generated/emulator_candidates_table.tex}
+\end{table}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{emulator_accuracy_day15.pdf}
+\caption{\chaserevision{Benchmark emulator accuracy at day~\ResultEarlyDay{}.
+Each point compares an exact ODE output with its emulator prediction for one
+of \ResultTestPatients{} held-out patients.  Columns show effector cells,
+tumor cells, and IL-2, and rows show the three treatment conditions.
+Both axes use the $\log_{10}(1+x)$ analysis scale.  Gray lines indicate exact
+agreement.  All test patients are shown, and emulator predictions are shown
+without truncation.}}
+\label{fig:emulator-early}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{emulator_accuracy_day20.pdf}
+\caption{\chaserevision{Benchmark emulator accuracy at day~\ResultLateDay{}.
+Each point compares an exact ODE output with its emulator prediction for one
+of \ResultTestPatients{} held-out patients.  Columns show effector cells,
+tumor cells, and IL-2, and rows show the three treatment conditions.
+Both axes use the $\log_{10}(1+x)$ analysis scale.  Gray lines indicate exact
+agreement.  All test patients are shown, and emulator predictions are shown
+without truncation.}}
+\label{fig:emulator-late}
+\end{figure}
 
 \section{Eligibility resampling and sampling diagnostics}
 \label{supp:sampling}
@@ -730,6 +833,46 @@ between-start ranges of the four predicted quantities were
 \ResultStartRangeMin{}--\ResultStartRangeMax{} in their respective analysis
 units.  These comparisons assess sensitivity to optimizer initialization.
 
+\subsection{\chaserevision{Recorded fitting times}}
+\label{supp:vpop-timings}
+
+\chaserevision{Table~\ref{tab:vpop-timings} summarizes recorded fitting wall
+times for the same datasets used in the prediction comparison.  Bayesian
+fits used a prescribed budget of \ResultWarmup{} warm-up iterations and
+\ResultDraws{} retained draws.  Each selection procedure used
+\ResultAnnealing{} annealing steps followed by \ResultGreedy{} greedy steps
+per start, with \ResultOptimizerStartsText{} optimizer starts per dataset.
+These were fixed computational budgets, rather than stopping rules based on
+convergence diagnostics.  Selection times sum all starts used to choose the
+lowest-loss fit.}
+
+\chaserevision{The Bayesian timer covered the MCMC run, including warm-up,
+retained sampling, compilation within that run, and sample extraction.
+Selection timers covered optimization and evaluation of the selected
+population summaries.  They excluded candidate-pool loading and emulator
+evaluation of the candidate pool.  Shared simulator-data generation and
+emulator training were excluded, as were Bayesian model preparation and
+subsequent ODE-based population predictions.  These historical runs were not
+a hardware-matched timing study, and the saved records do not consistently
+identify the hardware.  The table documents the recorded cost of each
+procedure at its prescribed budget.}
+
+\begin{table}[htbp]
+\centering
+\singlespacing
+\small
+\color{blue}
+\caption{Median recorded fitting wall time in seconds per calibration dataset.
+Reference settings each contain \ResultReferenceSmallCount{} datasets, and
+the perturbed setting contains \ResultPerturbedCount{} datasets.  Equal-weight
+and weighted selection times sum all \ResultOptimizerStartsText{} optimizer
+starts per dataset.  Timer boundaries and hardware were not standardized
+across methods, so these values are descriptive recorded costs rather than
+a controlled comparison of computational efficiency.}
+\label{tab:vpop-timings}
+\input{generated/vpop_timings_table.tex}
+\end{table}
+
 \section{Computational checks}
 \label{supp:checks}
 \label{supp:computational-results}
@@ -982,6 +1125,32 @@ ensembles of \ResultPDACWalkers{} walkers, with \ResultPDACWarmup{} warm-up and
 \ResultPDACDraws{} retained iterations per walker.  Each ensemble started from
 its corresponding preliminary run's final saved walker positions, with fresh random
 seeds and a new warm-up.  Earlier draws were not appended.
+
+\subsection{\chaserevision{Prior-predictive baseline}}
+\label{supp:pdac-prior-predictive}
+
+\chaserevision{We drew \ResultPDACPriorPopulations{} populations from the full
+population-parameter prior and generated a bank of \ResultPDACPriorPatients{}
+candidate patients for each population using the saved patient random numbers.
+The fixed diagnosis-eligibility model supplied sampling weights.  For each
+observed cohort, we simulated \ResultPDACPriorCohortReplicates{} cohorts of its
+reported size and calculated its summaries on the same transformed scales as
+the likelihood.  These simulations supplied the mean and variance of each
+summary's Gaussian synthetic sampling distribution.  We drew
+\ResultPDACPriorPredictiveDraws{} predictive replicates per population and
+pooled them across prior populations to obtain predictive medians and
+\ResultInterval\% intervals.}
+
+\chaserevision{Full prior draws include all population coordinates, so no
+omitted-coordinate covariance correction was added to the prior predictive
+variances.  Posterior predictive intervals reused the archived reduced-fit
+moments, including their omitted-coordinate covariance correction.  The three
+displayed examples are cohort means used in calibration, illustrating how
+clinical evidence updates predictions.  Across these examples, splitting the
+prior population draws into two halves changed the prior interval endpoints
+by at most \ResultPDACPriorEndpointShiftPct\% of the full prior interval
+width.  The baseline uses the existing emulator and requires no additional
+model fitting.}
 
 \subsection{Diagnosis eligibility emulator}
 \label{supp:eligibility}
