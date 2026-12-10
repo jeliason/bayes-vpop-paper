@@ -41,11 +41,37 @@ separate from the rebuild receipts.
 | --- | --- |
 | `small_benchmark_array.sbatch` | Primary recovery fits |
 | `small_computational_array.sbatch` | Reduced and doubled-bank checks |
+| `small_emulator_sensitivity.sbatch` | S2 batch-size and learning-rate sensitivity |
 | `eligibility_study_delta.sbatch` | Eligibility recovery/transfer fits |
 | `eligibility_stability_delta.sbatch` | Stability checks on saved fits |
 
 These have distinct array layouts and are retained. Superseded scripts remain
 in Git history. Existing cluster snapshots are not modified by this cleanup.
+
+### S2 optimizer sensitivity
+
+From the methods-paper checkout on Skipjack, use the released **small-model**
+emulator archive containing `X`, `Y`, and the saved splits, not the PDAC archives.
+Use a CUDA-enabled JAX environment and an available GPU partition in the Slurm
+profile. Run one baseline task first, then submit the remaining tasks to the
+same new results directory:
+
+```sh
+source .env
+mkdir -p logs
+data=/absolute/path/to/small_model/emulator.npz
+results=/absolute/path/to/scratch/s2_sensitivity
+sbatch --array=0 hpc/small_emulator_sensitivity.sbatch "$data" "$results"
+# After task 0 succeeds:
+sbatch --array=1-14%4 hpc/small_emulator_sensitivity.sbatch "$data" "$results"
+# After all 15 tasks succeed:
+"$BAYES_VPOP_PYTHON" -m tools.run_small_emulator_sensitivity \
+  --summarize --results "$results" > "$results/summary.json"
+```
+
+Tasks 0–2 are baselines; each subsequent group of three changes one setting
+and reuses the three baseline seeds. The jobs write held-out metrics only;
+they do not replace the released emulator or run population fits.
 
 ### Independent ensembles
 
