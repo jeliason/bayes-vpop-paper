@@ -1161,6 +1161,41 @@ ensembles of \ResultPDACWalkers{} walkers, with \ResultPDACWarmup{} warm-up and
 its corresponding preliminary run's final saved walker positions, with fresh random
 seeds and a new warm-up.  Earlier draws were not appended.
 
+\subsection{\chaserevision{Held-out PDAC emulator accuracy}}
+\label{supp:pdac-emulator-accuracy}
+
+\chaserevision{We report the archived held-out evaluation of the shared PDAC
+output emulator used for population inference
+(Table~\ref{tab:pdac-emulator-accuracy}). The operating and hedge regions were
+separate simulator design blocks excluded from both training and early
+stopping. For each treatment scenario, the evaluation included only patients
+with available simulator outputs for that scenario. We calculated the
+coefficient of determination on the emulator's transformed output scale and
+compared the standard deviations of the emulated and simulated outputs after
+back-transformation. This evaluates agreement with the simulator, not with
+clinical observations.}
+
+\chaserevision{The median coefficient of determination was lower in the hedge
+region for every scenario.
+Agreement in spread also varied: the clinical-progression emulator
+underestimated the simulator's standard deviation in both regions, more so in
+the hedge region. These results are not a head-to-head comparison with the
+synthetic benchmark, which used different test populations and error scales.}
+
+\begin{table}[htbp]
+\centering
+\singlespacing
+\small
+\color{blue}
+\caption{Held-out accuracy of the shared PDAC output emulator by scenario and
+test region. Sample sizes count virtual patients with simulator outputs.
+Statistics are summarized across outputs within each scenario and region.
+The SD ratio is emulated SD divided by simulator SD; a value of one indicates
+equal spread. Clinical progression has a single output.}
+\label{tab:pdac-emulator-accuracy}
+\input{generated/pdac_emulator_accuracy_table.tex}
+\end{table}
+
 \subsection{\chaserevision{Prior-predictive baseline}}
 \label{supp:pdac-prior-predictive}
 
