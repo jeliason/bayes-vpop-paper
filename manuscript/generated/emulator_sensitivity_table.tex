@@ -1,0 +1,17 @@
+% S2 sensitivity summary: Skipjack jobs 2696320 (task 0) and 2696381 (tasks 1--14).
+% Source: artifacts/small_model/s2_sensitivity/summary.json on Skipjack.
+% Columns are seed means. Overall RMSE is the root mean square of the
+% output-wise standardized RMSEs within each run, then averaged across seeds.
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Batch size & Learning rate & Overall RMSE & Contrast RMSE & Response fraction \\
+\midrule
+512 (primary) & 0.002 & 0.085 & 0.386 & 51.3\% \\
+256           & 0.002 & 0.080 & 0.428 & 52.1\% \\
+1024          & 0.002 & 0.084 & 0.422 & 59.7\% \\
+512           & 0.001 & 0.081 & 0.435 & 56.0\% \\
+512           & 0.004 & 0.088 & 0.424 & 54.5\% \\
+\midrule
+\multicolumn{4}{@{}l}{Exact ODE} & 45.8\% \\
+\bottomrule
+\end{tabular}

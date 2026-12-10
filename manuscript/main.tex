@@ -643,6 +643,10 @@ tumor-burden IQR in the perturbed population.  These comparisons assessed
 emulator accuracy at both patient and calibration-summary scales.
 \chaserevision{Held-out patient-level comparisons are shown in Supporting
 Material, Figs.~\ref{supp-fig:emulator-early} and~\ref{supp-fig:emulator-late}.}
+\chaserevision{Varying batch size and learning rate had little effect on overall
+held-out error, but the original settings gave the lowest mean error for the
+paired day-\ResultLateDay{} tumor-burden contrast (Supporting Material,
+Table~\ref{supp-tab:emulator-sensitivity}).}
 
 \subsection{Population quantities were recovered more precisely as cohort size increased}
 \label{sec:recovery-results}
@@ -735,7 +739,7 @@ values are reported in Supporting Material, Table~\ref{supp-tab:vpop_rmse}.}}
 
 \chaserevision{Increasing reference cohort size reduced RMSE for every method
 without changing this ranking.  Under the population shift, selection had lower
-RMSE for untreated median, methods had similar RMSE for IQR, and Bayesian
+RMSE for untreated median, both methods had similar RMSE for IQR, and Bayesian
 inference had lower RMSE for combination q90 and incremental benefit.
 Paired comparisons after correction supported lower squared error for Bayesian
 inference for untreated median in the smaller reference cohorts and for

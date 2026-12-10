@@ -230,6 +230,41 @@ closer agreement with exact ODE outputs.}
 \input{generated/emulator_candidates_table.tex}
 \end{table}
 
+\chaserevision{To test sensitivity to batch size and learning rate, we
+retrained the primary architecture from scratch on its original training,
+validation, and test splits. We halved or doubled one setting at a time
+relative to the primary recipe and used the same three seeds for each setting.
+Standardization, the epoch limit, and the early-stopping rule were unchanged.
+Changing the batch size changed the number of optimizer updates per epoch, so
+this comparison tests the training recipe rather than batch size at a fixed
+number of updates.}
+
+\chaserevision{Overall standardized RMSE varied little across settings relative
+to the variation across baseline seeds, but each alternative had a higher
+mean RMSE for the paired day-\ResultLateDay{} tumor-burden contrast
+(Table~\ref{tab:emulator-sensitivity}). All settings overestimated the fraction
+of held-out patients meeting the incremental-benefit threshold, on average
+across seeds. We retained the primary settings. This comparison measures
+emulator error on held-out patients; it does not measure the effect of that
+error on population fits.}
+
+\begin{table}[htbp]
+\centering
+\singlespacing
+\small
+\color{blue}
+\caption{Sensitivity of the benchmark emulator to batch size and learning
+rate. Errors and response fractions are means across three matched training
+seeds on the same \ResultTestPatients{} held-out patients. Overall RMSE
+combines all outputs on the standardized scale. Contrast RMSE is for the
+within-patient difference in log-transformed day-\ResultLateDay{} tumor burden
+between adoptive therapy alone and adoptive therapy plus IL-2. The final
+column shows the fraction meeting the benchmark's incremental-benefit
+threshold; the exact ODE fraction is shown for reference.}
+\label{tab:emulator-sensitivity}
+\input{generated/emulator_sensitivity_table.tex}
+\end{table}
+
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth]{emulator_accuracy_day15.pdf}
