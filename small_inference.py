@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import jax
@@ -24,6 +25,11 @@ from small_model import PARAMETER_NAMES, REFERENCE_PARAMETERS
 
 
 ORDER_STATISTICS = {"median", "quantile", "iqr"}
+POPULATION_PRIORS = {
+    "baseline": (0.0, 1.0),
+    "broader-centers": (0.0, 0.50 / 0.40),
+    "lower-widths": (math.log(0.25 / 0.30) / 0.35, 1.0),
+}
 
 
 def load_corpus(path, index):
@@ -89,7 +95,8 @@ def make_reduction(emulator, cohorts, resample_indices, patient_noise, fraction)
     )
 
 
-def make_model(emulator, cohorts, resample_indices, patient_noise, center, reduction=None):
+def make_model(emulator, cohorts, resample_indices, patient_noise, center, reduction=None,
+               *, prior="baseline"):
     reference = jnp.log(jnp.asarray([REFERENCE_PARAMETERS[name] for name in PARAMETER_NAMES]))
 
     def likelihood(z_mu, z_w):
@@ -100,4 +107,17 @@ def make_model(emulator, cohorts, resample_indices, patient_noise, center, reduc
                 if reduction is None else joint_log_likelihood(
                     y, cohorts, resample_indices, reduction["V_omit"]))
 
-    return population_model(likelihood, len(PARAMETER_NAMES), reduction)
+    if prior == "baseline":
+        return population_model(likelihood, len(PARAMETER_NAMES), reduction)
+    if reduction is not None:
+        raise ValueError("Alternative priors require full-dimensional inference")
+    width_location, center_scale = POPULATION_PRIORS[prior]
+
+    def model():
+        # Keep z_mu and z_w on the original analysis scale for posterior scoring.
+        shape = (len(PARAMETER_NAMES),)
+        z_mu = numpyro.sample("z_mu", dist.Normal(0, center_scale).expand(shape).to_event(1))
+        z_w = numpyro.sample("z_w", dist.Normal(width_location, 1).expand(shape).to_event(1))
+        numpyro.factor("likelihood", likelihood(z_mu, z_w))
+
+    return model

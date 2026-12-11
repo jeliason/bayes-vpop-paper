@@ -19,6 +19,7 @@ from numpyro.infer.initialization import init_to_value
 from small_benchmark import ARTIFACT_DIR, FIT_DIR, load_design
 from small_emulator import DEFAULT_PATH, load
 from small_inference import (
+    POPULATION_PRIORS,
     frozen_randomness,
     load_corpus,
     make_reduction,
@@ -34,6 +35,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("index", type=int)
     parser.add_argument("--benchmark", type=Path, default=BENCHMARK)
+    parser.add_argument("--prior", choices=POPULATION_PRIORS, default="baseline")
     parser.add_argument("--assumed-cohort-sizes", nargs="+", type=int)
     parser.add_argument("--center", choices=("finite", "population"), default="finite")
     parser.add_argument("--patients", type=int)
@@ -52,6 +54,8 @@ def main():
     args = parser.parse_args()
     if args.reduced_fraction is not None and args.center != "finite":
         parser.error("reduced inference is implemented for finite centering only")
+    if args.prior != "baseline" and (args.reduced_fraction is not None or args.output_dir is None):
+        parser.error("Alternative priors require a full-dimensional fit and a separate --output-dir")
     directory = args.output_dir or (FIT_DIR if args.tag is None else FIT_DIR / "computational")
     suffix = "" if args.tag is None else f"_{args.tag}"
     output = directory / f"{args.center}_{args.index:03d}{suffix}.npz"
@@ -85,7 +89,7 @@ def main():
         )
         print("basis", reduction["K_mu"], "+", reduction["K_w"], flush=True)
     model = make_model(
-        emulator, cohorts, indices, noise, args.center, reduction=reduction
+        emulator, cohorts, indices, noise, args.center, reduction=reduction, prior=args.prior
     )
     kernel_options = {
         "target_accept_prob": settings["target_accept_probability"],
@@ -122,6 +126,7 @@ def main():
         "seed_offset": args.seed_offset,
         "reduced_fraction": args.reduced_fraction or 0.0,
         "initialization": args.initialization,
+        "population_prior": args.prior,
         "emulator_sha256": hashlib.sha256(args.emulator.read_bytes()).hexdigest(),
         "patient_seed": settings["patient_seed"] + args.seed_offset,
         "bootstrap_seed": settings["bootstrap_seed"] + args.seed_offset,

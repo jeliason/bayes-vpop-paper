@@ -63,6 +63,8 @@ def exact_functionals(path, benchmark=ARTIFACT_DIR / "benchmark.json"):
         }
         if "assumed_cohort_sizes" in fit:
             metadata["assumed_cohort_sizes"] = fit["assumed_cohort_sizes"].tolist()
+        if "population_prior" in fit:
+            metadata["population_prior"] = fit["population_prior"].item()
         metadata["initialization"] = (
             fit["initialization"].item() if "initialization" in fit else "default"
         )
