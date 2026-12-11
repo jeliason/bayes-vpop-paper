@@ -662,6 +662,42 @@ incremental benefit uses probability units.}
 \label{fig:interval-scores}
 \end{figure}
 
+\subsection{\chaserevision{Recovery with mixed cohort sizes}}
+\label{supp:mixed-cohort-sizes}
+
+\chaserevision{We generated thirty reference-truth datasets with three
+calibration cohorts of sizes \ResultReferenceSmallCohort{},
+\ResultReferenceMiddleCohort{}, and \ResultReferenceLargeCohort{}.
+We rotated size assignments so each cohort type received each size equally
+often. We fit each dataset three times with identical observed summaries:
+using the true sizes, the rounded mean size for all cohorts, or the true
+sizes with the smallest and largest assignments exchanged. All other fitting
+settings were held fixed. We evaluated the same four withheld population
+quantities using the original ODE.}
+
+\chaserevision{The true sizes gave the lowest RMSE for all four quantities
+(Fig.~\ref{fig:mixed-cohort-sizes}). Relative to the common-size fit, the
+largest improvement was for the combination-treatment upper tumor-burden
+quantile; the difference for untreated tumor-burden IQR was small.
+Swapping sizes worsened prediction error and reduced observed coverage
+relative to using the true sizes for all four quantities. The RMSE ordering
+was unchanged when we excluded both datasets with a divergent fit from
+all three comparisons.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{mixed_cohort_sizes.pdf}
+\caption{\chaserevision{Recovery of held-out population quantities with mixed
+cohort sizes. The same thirty simulated datasets were fitted under each
+cohort-size assumption. (A) Root mean square error of the posterior means
+against the exact-ODE reference values. Tumor-burden errors use the
+log-transformed analysis scale; incremental-benefit errors are in
+probability units. (B) Fraction of datasets whose
+\ResultInterval\% posterior interval contained the reference value.
+The dashed line marks nominal coverage.}}
+\label{fig:mixed-cohort-sizes}
+\end{figure}
+
 \subsection{Sampling diagnostics across recovery fits}
 \label{supp:recovery-diagnostics}
 

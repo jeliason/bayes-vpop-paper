@@ -72,6 +72,11 @@ make check-paper-ready   # also require completed, reviewed eligibility validati
 make test
 ```
 
+To render the supplementary mixed-cohort-size figure before compiling, run
+`.venv/bin/python -m tools.plot_mixed_cohort_sizes` from the repository root.
+It reads the archived summary in `generated/mixed_cohort_sizes.json` and
+does not refit the model.
+
 `main.tex` contains the method, experimental design, prediction targets, and
 results. `supporting.tex` is a separate supporting-material document containing
 the benchmark equations and parameter settings, benchmark emulator training,
