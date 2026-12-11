@@ -68,7 +68,7 @@ def run_task(work, task, emulator):
             sys.executable, "-m", "tools.fit_small_benchmark", str(index),
             "--benchmark", str(benchmark), "--assumed-cohort-sizes", *map(str, sizes),
             "--emulator", str(emulator), "--output-dir", str(directory),
-            "--initialization", "prior_center", "--no-progress",
+            "--initialization", "prior_center",
         ], check=True)
     else:
         import numpy as np
