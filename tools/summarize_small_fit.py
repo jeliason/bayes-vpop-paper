@@ -49,7 +49,7 @@ def diagnostics(path):
         }
 
 
-def exact_functionals(path):
+def exact_functionals(path, benchmark=ARTIFACT_DIR / "benchmark.json"):
     config = json.loads(DEFAULT_CONFIG.read_text())
     design = config["small_model"]
     settings = design["posterior_evaluation"]
@@ -58,9 +58,11 @@ def exact_functionals(path):
         index = np.linspace(0, len(fit["z_mu"]) - 1, count, dtype=int)
         z_mu, z_w = fit["z_mu"][index], fit["z_w"][index]
         metadata = {
-            name: fit[name].item()
+            name: fit[name].tolist()
             for name in ("center", "corpus_index", "truth", "n", "replicate")
         }
+        if "assumed_cohort_sizes" in fit:
+            metadata["assumed_cohort_sizes"] = fit["assumed_cohort_sizes"].tolist()
         metadata["initialization"] = (
             fit["initialization"].item() if "initialization" in fit else "default"
         )
@@ -79,7 +81,7 @@ def exact_functionals(path):
         if number % 25 == 0 or number == count:
             print(f"exact functionals {number}/{count}", flush=True)
 
-    truth = json.loads((ARTIFACT_DIR / "benchmark.json").read_text())[
+    truth = json.loads(benchmark.read_text())[
         "truth_functionals"
     ][metadata["truth"]]
     tail = (1 - config["reporting"]["interval_probability"]) / 2
@@ -108,10 +110,11 @@ def exact_functionals(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fit", type=Path)
+    parser.add_argument("--benchmark", type=Path, default=ARTIFACT_DIR / "benchmark.json")
     parser.add_argument("--functionals", action="store_true")
     args = parser.parse_args()
     if args.functionals:
-        report = exact_functionals(args.fit)
+        report = exact_functionals(args.fit, args.benchmark)
         output = args.fit.with_name(f"{args.fit.stem}_summary.json")
         output.write_text(json.dumps(report, indent=2) + "\n")
         print("saved", output)

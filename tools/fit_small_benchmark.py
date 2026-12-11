@@ -33,6 +33,8 @@ BENCHMARK = ARTIFACT_DIR / "benchmark.json"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("index", type=int)
+    parser.add_argument("--benchmark", type=Path, default=BENCHMARK)
+    parser.add_argument("--assumed-cohort-sizes", nargs="+", type=int)
     parser.add_argument("--center", choices=("finite", "population"), default="finite")
     parser.add_argument("--patients", type=int)
     parser.add_argument("--bootstraps", type=int)
@@ -58,7 +60,15 @@ def main():
 
     design = load_design()
     settings = design["fitting"]
-    corpus = load_corpus(BENCHMARK, args.index)
+    corpus = load_corpus(args.benchmark, args.index)
+    if args.assumed_cohort_sizes is not None:
+        if args.output_dir is None:
+            parser.error("Cohort-size overrides require a separate --output-dir")
+        if (len(args.assumed_cohort_sizes) != len(corpus["cohorts"]) or
+                min(args.assumed_cohort_sizes) < 2):
+            parser.error("Provide one assumed size of at least two per cohort")
+        for cohort, size in zip(corpus["cohorts"], args.assumed_cohort_sizes):
+            cohort["n"] = size
     cohorts = prepare_corpus(corpus)
     patients = args.patients or settings["population_patients"]
     bootstraps = args.bootstraps or settings["bootstrap_cohorts"]
@@ -123,11 +133,13 @@ def main():
                         for path in (Path(__file__), Path("small_inference.py"),
                                      Path("small_benchmark.py"), Path("small_model.py"),
                                      Path("small_emulator.py"), Path("config/evaluation.json"),
-                                     BENCHMARK, args.emulator)},
+                                     args.benchmark, args.emulator)},
             "packages": {name: importlib.metadata.version(name)
                          for name in ("jax", "jaxlib", "numpyro", "numpy", "scipy")},
         }, sort_keys=True),
     }
+    if args.assumed_cohort_sizes is not None:
+        arrays["assumed_cohort_sizes"] = np.asarray(args.assumed_cohort_sizes)
     if reduction is not None:
         arrays.update({
             "reduced_center_coordinates": reduction["K_mu"],

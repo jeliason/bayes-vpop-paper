@@ -99,11 +99,17 @@ def summarize(values, specification):
 
 
 def generate_corpus(design, truth, n, replicate, seed):
-    rng = np.random.default_rng(np.random.SeedSequence([seed, n, replicate,
-                                                        truth == "perturbed"]))
+    definitions = design["calibration_corpus"]["cohorts"]
+    sizes = [n] * len(definitions) if isinstance(n, int) else list(n)
+    if len(sizes) != len(definitions) or any(size < 2 for size in sizes):
+        raise ValueError("Each cohort needs a sample size of at least two")
+    size_seed = [n] if isinstance(n, int) else sizes
+    rng = np.random.default_rng(np.random.SeedSequence(
+        [seed, *size_seed, replicate, truth == "perturbed"]
+    ))
     cohorts = []
-    for cohort in design["calibration_corpus"]["cohorts"]:
-        theta = draw_patients(design, truth, n, rng)
+    for cohort, size in zip(definitions, sizes, strict=True):
+        theta = draw_patients(design, truth, size, rng)
         states = transformed_states(
             design, theta, cohort["scenario"], cohort["day"]
         )
@@ -118,7 +124,7 @@ def generate_corpus(design, truth, n, replicate, seed):
             "id": cohort["id"],
             "scenario": cohort["scenario"],
             "day": cohort["day"],
-            "n": n,
+            "n": size,
             "statistics": statistics,
         })
     return {"truth": truth, "n": n, "replicate": replicate, "cohorts": cohorts}

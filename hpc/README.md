@@ -42,6 +42,7 @@ separate from the rebuild receipts.
 | `small_benchmark_array.sbatch` | Primary recovery fits |
 | `small_computational_array.sbatch` | Reduced and doubled-bank checks |
 | `small_emulator_sensitivity.sbatch` | S2 batch-size and learning-rate sensitivity |
+| `mixed_cohort_sizes.sbatch` | Paired fits with true, equal, and swapped cohort sizes |
 | `eligibility_study_delta.sbatch` | Eligibility recovery/transfer fits |
 | `eligibility_stability_delta.sbatch` | Stability checks on saved fits |
 
@@ -72,6 +73,30 @@ sbatch --array=1-14%4 hpc/small_emulator_sensitivity.sbatch "$data" "$results"
 Tasks 0–2 are baselines; each subsequent group of three changes one setting
 and reuses the three baseline seeds. The jobs write held-out metrics only;
 they do not replace the released emulator or run population fits.
+
+### Mixed cohort sizes
+
+Use the full benchmark environment (including NumPyro and the sibling
+`bayes-vpop` package), not the emulator-training-only environment. Select a CPU
+partition and use the released small-model emulator. From the checkout:
+
+```sh
+mkdir -p logs
+work=/absolute/path/to/scratch/mixed_cohort_sizes
+emulator=/absolute/path/to/released/small_model/emulator.npz
+# Run preparation on a CPU compute node (exact ODE simulations):
+"$BAYES_VPOP_PYTHON" -m tools.run_mixed_cohort_sizes --prepare --work "$work"
+# Submit from the login node with the same paths:
+sbatch --partition=med --array=0-8%3 hpc/mixed_cohort_sizes.sbatch "$work" "$emulator"
+# After checking the pilot fits and diagnostics:
+sbatch --partition=med --array=9-89%12 hpc/mixed_cohort_sizes.sbatch "$work" "$emulator"
+"$BAYES_VPOP_PYTHON" -m tools.run_mixed_cohort_sizes --summarize --work "$work" > "$work/summary.json"
+```
+
+The pilot covers one dataset per size rotation. Every dataset is fitted three
+ways, with identical observed summaries: true sizes, a common size of 47, and
+swapped smallest and largest sizes. Posterior population functionals are scored
+with the exact ODE; the inference itself uses the released emulator.
 
 ### Independent ensembles
 
