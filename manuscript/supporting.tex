@@ -8,6 +8,7 @@
 \usepackage{xcolor}
 \newcommand{\joel}[1]{[Note: #1]}
 \newcommand{\chaserevision}[1]{\textcolor{blue}{#1}}
+\newcommand{\metric}[1]{\texttt{#1}}
 \usepackage[hidelinks]{hyperref}
 \input{generated/results_macros.tex}
 
@@ -687,25 +688,25 @@ the widths was for tumor growth rate.
 \caption{Reference-population recovery across \ResultReferenceSmallCount{}
 datasets per cohort size.  Width is the mean width of the nominal
 \ResultInterval\% posterior interval.  Tumor-burden quantities use the analysis
-scale. Incremental benefit uses probability units.}
+scale. \metric{incremental benefit} uses probability units.}
 \label{tab:recovery-detail}
 \begin{tabular}{lrrr}
 \toprule
 Quantity & Cohort size & RMSE & Width \\
 \midrule
-Untreated median & \ResultReferenceSmallCohort & \ResultReferenceSmallMedianRMSE & \ResultReferenceSmallMedianWidth \\
+\metric{untreated median} & \ResultReferenceSmallCohort & \ResultReferenceSmallMedianRMSE & \ResultReferenceSmallMedianWidth \\
  & \ResultReferenceMiddleCohort & \ResultReferenceMiddleMedianRMSE & \ResultReferenceMiddleMedianWidth \\
  & \ResultReferenceLargeCohort & \ResultReferenceLargeMedianRMSE & \ResultReferenceLargeMedianWidth \\
 \addlinespace
-Untreated IQR & \ResultReferenceSmallCohort & \ResultReferenceSmallIQRRMSE & \ResultReferenceSmallIQRWidth \\
+\metric{untreated IQR} & \ResultReferenceSmallCohort & \ResultReferenceSmallIQRRMSE & \ResultReferenceSmallIQRWidth \\
  & \ResultReferenceMiddleCohort & \ResultReferenceMiddleIQRRMSE & \ResultReferenceMiddleIQRWidth \\
  & \ResultReferenceLargeCohort & \ResultReferenceLargeIQRRMSE & \ResultReferenceLargeIQRWidth \\
 \addlinespace
-Combination q90 & \ResultReferenceSmallCohort & \ResultReferenceSmallUpperRMSE & \ResultReferenceSmallUpperWidth \\
+\metric{combination q90} & \ResultReferenceSmallCohort & \ResultReferenceSmallUpperRMSE & \ResultReferenceSmallUpperWidth \\
  & \ResultReferenceMiddleCohort & \ResultReferenceMiddleUpperRMSE & \ResultReferenceMiddleUpperWidth \\
  & \ResultReferenceLargeCohort & \ResultReferenceLargeUpperRMSE & \ResultReferenceLargeUpperWidth \\
 \addlinespace
-Incremental benefit & \ResultReferenceSmallCohort & \ResultReferenceSmallBenefitRMSE & \ResultReferenceSmallBenefitWidth \\
+\metric{incremental benefit} & \ResultReferenceSmallCohort & \ResultReferenceSmallBenefitRMSE & \ResultReferenceSmallBenefitWidth \\
  & \ResultReferenceMiddleCohort & \ResultReferenceMiddleBenefitRMSE & \ResultReferenceMiddleBenefitWidth \\
  & \ResultReferenceLargeCohort & \ResultReferenceLargeBenefitRMSE & \ResultReferenceLargeBenefitWidth \\
 \bottomrule
@@ -719,7 +720,7 @@ Incremental benefit & \ResultReferenceSmallCohort & \ResultReferenceSmallBenefit
 \ResultReferenceSmallCount{} reference-population datasets per cohort size.
 Scores combine interval width with a penalty for missing the truth. Smaller
 values are better.  Tumor-burden quantities use the analysis scale and
-incremental benefit uses probability units.}
+\metric{incremental benefit} uses probability units.}
 \label{fig:interval-scores}
 \end{figure}
 
@@ -794,7 +795,7 @@ $\widehat R$ in any of the three fits.}
 parameters and datasets within each truth. (B) For each withheld quantity
 and alternative prior, the absolute shift in the posterior mean divided by
 the width of the baseline \ResultInterval\% credible interval, summarized
-by the median across datasets. Filled markers denote reference truth and
+by the median across datasets. Filled markers denote the reference population and
 open markers denote perturbed truth.}}
 \label{fig:small-prior-sensitivity}
 \end{figure}
@@ -830,29 +831,29 @@ patients during fitting, not determining which patients enter a study.
 $n=\ResultReferenceSmallCohort$ and $n=\ResultReferenceMiddleCohort$ each,
 and \ResultPerturbedCount{}
 perturbed-population datasets with $n=\ResultPerturbedCohort$.
-Tumor-burden quantities use $\log_{10}(1+T)$.  Incremental benefit is a probability.}
+Tumor-burden quantities use $\log_{10}(1+T)$.  \metric{incremental benefit} is a probability.}
 \label{tab:vpop_rmse}
 \begin{tabular}{lrrr}
 \toprule
 Quantity & Bayesian fit & Equal-weight VPop & Weighted VPop \\
 \midrule
 \multicolumn{4}{l}{Reference population, $n=\ResultReferenceSmallCohort$} \\
-Untreated median & \ResultReferenceSmallMedianRMSE & \ResultEqualMedianRMSE & \ResultWeightedMedianRMSE \\
-Untreated IQR & \ResultReferenceSmallIQRRMSE & \ResultEqualIQRRMSE & \ResultWeightedIQRRMSE \\
-Combination q90 & \ResultReferenceSmallUpperRMSE & \ResultEqualUpperRMSE & \ResultWeightedUpperRMSE \\
-Incremental benefit & \ResultReferenceSmallBenefitRMSE & \ResultEqualBenefitRMSE & \ResultWeightedBenefitRMSE \\
+\metric{untreated median} & \ResultReferenceSmallMedianRMSE & \ResultEqualMedianRMSE & \ResultWeightedMedianRMSE \\
+\metric{untreated IQR} & \ResultReferenceSmallIQRRMSE & \ResultEqualIQRRMSE & \ResultWeightedIQRRMSE \\
+\metric{combination q90} & \ResultReferenceSmallUpperRMSE & \ResultEqualUpperRMSE & \ResultWeightedUpperRMSE \\
+\metric{incremental benefit} & \ResultReferenceSmallBenefitRMSE & \ResultEqualBenefitRMSE & \ResultWeightedBenefitRMSE \\
 \midrule
 \multicolumn{4}{l}{Reference population, $n=\ResultReferenceMiddleCohort$} \\
-Untreated median & \ResultReferenceMiddleMedianRMSE & \ResultReferenceMiddleEqualMedianRMSE & \ResultReferenceMiddleWeightedMedianRMSE \\
-Untreated IQR & \ResultReferenceMiddleIQRRMSE & \ResultReferenceMiddleEqualIQRRMSE & \ResultReferenceMiddleWeightedIQRRMSE \\
-Combination q90 & \ResultReferenceMiddleUpperRMSE & \ResultReferenceMiddleEqualUpperRMSE & \ResultReferenceMiddleWeightedUpperRMSE \\
-Incremental benefit & \ResultReferenceMiddleBenefitRMSE & \ResultReferenceMiddleEqualBenefitRMSE & \ResultReferenceMiddleWeightedBenefitRMSE \\
+\metric{untreated median} & \ResultReferenceMiddleMedianRMSE & \ResultReferenceMiddleEqualMedianRMSE & \ResultReferenceMiddleWeightedMedianRMSE \\
+\metric{untreated IQR} & \ResultReferenceMiddleIQRRMSE & \ResultReferenceMiddleEqualIQRRMSE & \ResultReferenceMiddleWeightedIQRRMSE \\
+\metric{combination q90} & \ResultReferenceMiddleUpperRMSE & \ResultReferenceMiddleEqualUpperRMSE & \ResultReferenceMiddleWeightedUpperRMSE \\
+\metric{incremental benefit} & \ResultReferenceMiddleBenefitRMSE & \ResultReferenceMiddleEqualBenefitRMSE & \ResultReferenceMiddleWeightedBenefitRMSE \\
 \midrule
 \multicolumn{4}{l}{Perturbed population, $n=\ResultPerturbedCohort$} \\
-Untreated median & \ResultPerturbedMedianRMSE & \ResultPerturbedEqualMedianRMSE & \ResultPerturbedWeightedMedianRMSE \\
-Untreated IQR & \ResultPerturbedIQRRMSE & \ResultPerturbedEqualIQRRMSE & \ResultPerturbedWeightedIQRRMSE \\
-Combination q90 & \ResultPerturbedUpperRMSE & \ResultPerturbedEqualUpperRMSE & \ResultPerturbedWeightedUpperRMSE \\
-Incremental benefit & \ResultPerturbedBenefitRMSE & \ResultPerturbedEqualBenefitRMSE & \ResultPerturbedWeightedBenefitRMSE \\
+\metric{untreated median} & \ResultPerturbedMedianRMSE & \ResultPerturbedEqualMedianRMSE & \ResultPerturbedWeightedMedianRMSE \\
+\metric{untreated IQR} & \ResultPerturbedIQRRMSE & \ResultPerturbedEqualIQRRMSE & \ResultPerturbedWeightedIQRRMSE \\
+\metric{combination q90} & \ResultPerturbedUpperRMSE & \ResultPerturbedEqualUpperRMSE & \ResultPerturbedWeightedUpperRMSE \\
+\metric{incremental benefit} & \ResultPerturbedBenefitRMSE & \ResultPerturbedEqualBenefitRMSE & \ResultPerturbedWeightedBenefitRMSE \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1134,7 +1135,7 @@ summary-matching virtual-population methods.
 Table~\ref{tab:likelihood-centering} compares RMSE for all four withheld
 quantities using the same reference-population datasets at each cohort size.
 The largest absolute change among the tumor-burden quantities was for
-untreated IQR at the smaller cohort size.  Incremental-benefit RMSE also
+\metric{untreated IQR} at the smaller cohort size.  Incremental-benefit RMSE also
 increased at that cohort size, while changes at the larger cohort size were
 smaller for every quantity.
 
@@ -1145,7 +1146,7 @@ smaller for every quantity.
 Finite-cohort centering uses the expected summary from cohorts of the observed
 size. Population centering uses the corresponding patient-bank statistic.
 Both retain the same cohort sampling covariance construction.
-Tumor-burden quantities use the analysis scale. Incremental benefit uses
+Tumor-burden quantities use the analysis scale. \metric{incremental benefit} uses
 probability units.}
 \label{tab:likelihood-centering}
 \begin{tabular}{lrr}
@@ -1153,16 +1154,16 @@ probability units.}
 Quantity & Finite-cohort centering & Population centering \\
 \midrule
 \multicolumn{3}{l}{$n=\ResultReferenceSmallCohort$} \\
-Untreated median & \ResultReferenceSmallMedianRMSE & \ResultPopulationCenterSmallMedianRMSE \\
-Untreated IQR & \ResultReferenceSmallIQRRMSE & \ResultPopulationCenterSmallIQRRMSE \\
-Combination q90 & \ResultReferenceSmallUpperRMSE & \ResultPopulationCenterSmallUpperRMSE \\
-Incremental benefit & \ResultReferenceSmallBenefitRMSE & \ResultPopulationCenterSmallBenefitRMSE \\
+\metric{untreated median} & \ResultReferenceSmallMedianRMSE & \ResultPopulationCenterSmallMedianRMSE \\
+\metric{untreated IQR} & \ResultReferenceSmallIQRRMSE & \ResultPopulationCenterSmallIQRRMSE \\
+\metric{combination q90} & \ResultReferenceSmallUpperRMSE & \ResultPopulationCenterSmallUpperRMSE \\
+\metric{incremental benefit} & \ResultReferenceSmallBenefitRMSE & \ResultPopulationCenterSmallBenefitRMSE \\
 \midrule
 \multicolumn{3}{l}{$n=\ResultReferenceMiddleCohort$} \\
-Untreated median & \ResultReferenceMiddleMedianRMSE & \ResultPopulationCenterMiddleMedianRMSE \\
-Untreated IQR & \ResultReferenceMiddleIQRRMSE & \ResultPopulationCenterMiddleIQRRMSE \\
-Combination q90 & \ResultReferenceMiddleUpperRMSE & \ResultPopulationCenterMiddleUpperRMSE \\
-Incremental benefit & \ResultReferenceMiddleBenefitRMSE & \ResultPopulationCenterMiddleBenefitRMSE \\
+\metric{untreated median} & \ResultReferenceMiddleMedianRMSE & \ResultPopulationCenterMiddleMedianRMSE \\
+\metric{untreated IQR} & \ResultReferenceMiddleIQRRMSE & \ResultPopulationCenterMiddleIQRRMSE \\
+\metric{combination q90} & \ResultReferenceMiddleUpperRMSE & \ResultPopulationCenterMiddleUpperRMSE \\
+\metric{incremental benefit} & \ResultReferenceMiddleBenefitRMSE & \ResultPopulationCenterMiddleBenefitRMSE \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1258,7 +1259,7 @@ A known eligibility
 rule, $a(\theta)=\operatorname{logit}^{-1}[\ResultEligSlope\{\log(r_2/\ResultEligReference)/\ResultEligScale-\ResultEligOffset\}]$,
 selects patients preferentially at higher tumor growth rates.  This isolates
 the effect of conditioning without introducing error from a learned
-eligibility model.  Both fits used the same selected-cohort evidence and
+eligibility model.  Both fits used the same eligible-cohort evidence and
 Bayesian population model.  The eligibility-adjusted fit applied the known rule
 when simulating cohorts.  The unadjusted fit treated the observed patients as
 an unrestricted sample from its population.  This comparison therefore tests
@@ -1282,9 +1283,9 @@ We evaluated the same withheld population quantities for two target populations.
 eligible-patient recovery, the adjusted fit generated eligibility-conditioned
 patients, while the unadjusted fit used its fitted Gaussian distribution
 directly.  Both were compared with the true eligible-patient quantities.
-For inference about the population before selection,
+For inference about the source population (before eligibility filtering),
 we generated patients from each fitted Gaussian distribution without applying
-eligibility and compared their population quantities with the true values before selection.
+eligibility and compared their population quantities with the true source-population values.
 The unadjusted fit therefore used the same patient distribution for both
 targets, whereas the adjusted fit distinguished them.
 
@@ -1309,16 +1310,16 @@ Tumor-burden quantities use the analysis scale.  Benefit is a probability.}
 Quantity & Adjusted & Unadjusted & Adjusted & Unadjusted \\
 \midrule
 \multicolumn{5}{l}{Eligible patients} \\
-Untreated median & \ResultEligWeightedSelectedMedianRMSE & \ResultEligUnweightedSelectedMedianRMSE & \ResultEligWeightedSelectedMedianCoverage & \ResultEligUnweightedSelectedMedianCoverage \\
-Untreated IQR & \ResultEligWeightedSelectedIQRRMSE & \ResultEligUnweightedSelectedIQRRMSE & \ResultEligWeightedSelectedIQRCoverage & \ResultEligUnweightedSelectedIQRCoverage \\
-Combination q90 & \ResultEligWeightedSelectedUpperRMSE & \ResultEligUnweightedSelectedUpperRMSE & \ResultEligWeightedSelectedUpperCoverage & \ResultEligUnweightedSelectedUpperCoverage \\
-Incremental benefit & \ResultEligWeightedSelectedBenefitRMSE & \ResultEligUnweightedSelectedBenefitRMSE & \ResultEligWeightedSelectedBenefitCoverage & \ResultEligUnweightedSelectedBenefitCoverage \\
+\metric{untreated median} & \ResultEligWeightedSelectedMedianRMSE & \ResultEligUnweightedSelectedMedianRMSE & \ResultEligWeightedSelectedMedianCoverage & \ResultEligUnweightedSelectedMedianCoverage \\
+\metric{untreated IQR} & \ResultEligWeightedSelectedIQRRMSE & \ResultEligUnweightedSelectedIQRRMSE & \ResultEligWeightedSelectedIQRCoverage & \ResultEligUnweightedSelectedIQRCoverage \\
+\metric{combination q90} & \ResultEligWeightedSelectedUpperRMSE & \ResultEligUnweightedSelectedUpperRMSE & \ResultEligWeightedSelectedUpperCoverage & \ResultEligUnweightedSelectedUpperCoverage \\
+\metric{incremental benefit} & \ResultEligWeightedSelectedBenefitRMSE & \ResultEligUnweightedSelectedBenefitRMSE & \ResultEligWeightedSelectedBenefitCoverage & \ResultEligUnweightedSelectedBenefitCoverage \\
 \midrule
-\multicolumn{5}{l}{Population before selection} \\
-Untreated median & \ResultEligWeightedFullMedianRMSE & \ResultEligUnweightedFullMedianRMSE & \ResultEligWeightedFullMedianCoverage & \ResultEligUnweightedFullMedianCoverage \\
-Untreated IQR & \ResultEligWeightedFullIQRRMSE & \ResultEligUnweightedFullIQRRMSE & \ResultEligWeightedFullIQRCoverage & \ResultEligUnweightedFullIQRCoverage \\
-Combination q90 & \ResultEligWeightedFullUpperRMSE & \ResultEligUnweightedFullUpperRMSE & \ResultEligWeightedFullUpperCoverage & \ResultEligUnweightedFullUpperCoverage \\
-Incremental benefit & \ResultEligWeightedFullBenefitRMSE & \ResultEligUnweightedFullBenefitRMSE & \ResultEligWeightedFullBenefitCoverage & \ResultEligUnweightedFullBenefitCoverage \\
+\multicolumn{5}{l}{Source population (before eligibility filtering)} \\
+\metric{untreated median} & \ResultEligWeightedFullMedianRMSE & \ResultEligUnweightedFullMedianRMSE & \ResultEligWeightedFullMedianCoverage & \ResultEligUnweightedFullMedianCoverage \\
+\metric{untreated IQR} & \ResultEligWeightedFullIQRRMSE & \ResultEligUnweightedFullIQRRMSE & \ResultEligWeightedFullIQRCoverage & \ResultEligUnweightedFullIQRCoverage \\
+\metric{combination q90} & \ResultEligWeightedFullUpperRMSE & \ResultEligUnweightedFullUpperRMSE & \ResultEligWeightedFullUpperCoverage & \ResultEligUnweightedFullUpperCoverage \\
+\metric{incremental benefit} & \ResultEligWeightedFullBenefitRMSE & \ResultEligUnweightedFullBenefitRMSE & \ResultEligWeightedFullBenefitCoverage & \ResultEligUnweightedFullBenefitCoverage \\
 \bottomrule
 \end{tabular}
 \end{table}
