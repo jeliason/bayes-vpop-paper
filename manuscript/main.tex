@@ -496,7 +496,7 @@ Columns show \metric{untreated median}, \metric{untreated IQR},
 summarizes \ResultReferenceSmallCount{} independently generated datasets.
 Coverage error bars are binomial confidence intervals. Dashed lines mark
 nominal coverage.  Each quantity has its own error and width scales.
-Tumor-burden quantities use the analysis scale. \metric{incremental benefit} is a
+Tumor-burden quantities use the analysis scale, whereas \metric{incremental benefit} is a
 probability.  Interval scores are shown in Supporting Material,
 Fig.~\ref{supp-fig:interval-scores}.}
 \label{fig:recovery}
@@ -537,7 +537,7 @@ settings.  Each point is a fitted prediction minus the true population value
 for one calibration dataset.  Reference settings use
 \ResultReferenceSmallCount{} datasets each, and the perturbed setting uses
 \ResultPerturbedCount{} datasets.  Zero indicates agreement with the truth.
-Tumor-burden errors use the analysis scale, and incremental-benefit errors use
+Tumor-burden errors use the analysis scale, and \metric{incremental benefit} errors use
 probability units.  Bayesian predictions are posterior means.  Selection
 predictions use the lowest-loss fit across optimizer starts.  Exact RMSE
 values are reported in Supporting Material, Table~\ref{supp-tab:vpop_rmse}.}}
@@ -766,7 +766,7 @@ however, Monte Carlo settings affected posterior means more than dimension
 reduction did, underscoring the need for prediction-focused numerical checks.
 
 \chaserevision{The benchmark results should be interpreted within a controlled
-setting.  The reference benchmark placed the generating population at the prior
+setting.  The reference-population benchmark placed the generating population at the prior
 center and assumed that patient parameters varied independently within each
 population in both data generation and fitting, providing a favorable setting
 for assessing recovery.  The perturbed population tests a departure from the prior
