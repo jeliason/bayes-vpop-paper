@@ -14,6 +14,7 @@
 \newcommand{\sasharevision}[1]{#1}
 \newcommand{\chaserevision}[1]{\textcolor{blue}{#1}}
 \newcommand{\resultspass}[1]{\textcolor{orange}{#1}}
+\newcommand{\metric}[1]{\texttt{#1}}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
 \externaldocument[supp-]{supporting}
@@ -63,10 +64,10 @@ dimension reduction support inference in larger mechanistic models.
 In a tumor--immune benchmark, recovery of withheld population quantities
 improved with cohort size, although under a population shift the untreated
 tumor-burden interquartile range was underestimated with interval undercoverage.
-\resultspass{Neither the Bayesian framework nor single-population
-summary-matching methods consistently achieved lower prediction error on
-withheld quantities, while the Bayesian framework additionally quantified
-their joint uncertainty.}
+\resultspass{Point-estimate accuracy on withheld quantities was mixed between
+Bayesian inference and single-population selection methods, but only the
+Bayesian framework provided credible intervals and joint uncertainty across
+those quantities.}
 Across \ResultEligDatasets{} datasets, accounting for eligibility
 improved predictions for the source population despite similar
 accuracy for eligible patients.  In a pancreatic cancer QSP model, clinical cohort
@@ -97,10 +98,11 @@ uncertainty in the calibration evidence.
 
 Established VPop workflows typically generate a plausible patient pool and
 select or weight patients to match target
-\sasharevision{summaries~\cite{klinke2008,schmidt2013,allen2016,rieger2018,braniff2025,huang2025,schirru2025}.}
-\resultspass{Resampling one fitted VPop shows how trial results vary under that
-fit, whereas a separate question is how predictions change across populations
-consistent with the same data.} This distinction matters because
+\sasharevision{summaries~\cite{klinke2008,schmidt2013,allen2016,rieger2018,braniff2025,huang2025,schirru2025},}
+\resultspass{returning a single fitted population. Resampling that single fit
+shows how trial results vary conditional on one population, but cannot
+quantify how withheld population quantities vary, or covary, across
+alternative populations consistent with the same data.} This distinction matters because
 \sasharevision{multiple parameterizations can match calibration data yet yield
 different predictions when parameters are weakly
 identified~\cite{duffull2020,sher2022}.}
@@ -382,23 +384,25 @@ adoptive-cell, and adoptive-cell plus IL-2 (combination) conditions.
 summaries. Each calibration dataset comprised \ResultSummaries{} summaries from
 \ResultCohortsText{} independent cohorts spanning all three treatments
 (Supporting Material, Table~\ref{supp-tab:small_dataset}), used to predict four
-withheld population quantities:} untreated day-\ResultLateDay{} tumor-burden
-median and IQR, combination \ResultUpperQuantile{} quantile, and incremental
-benefit (the probability that combination reduces transformed tumor burden by at
-least $\ResultBenefitThreshold$ versus adoptive-cell therapy in the same
-patient).  \resultspass{Neural emulators were used during fitting, while
+withheld population quantities:} day-\ResultLateDay{} untreated tumor-burden
+median (\metric{untreated median}) and interquartile range
+(\metric{untreated IQR}), the \ResultUpperQuantile{} quantile under combination
+treatment (\metric{combination q90}), and \metric{incremental benefit} (the
+probability that combination reduces transformed tumor burden by at least
+$\ResultBenefitThreshold$ versus adoptive-cell therapy in the same patient).  \resultspass{Neural emulators were used during fitting, while
 predictions were evaluated with exact ODEs in the recovery and selection studies
 and compared against ODE truths in the eligibility study} (Supporting Material,
 Sections~\ref{supp-supp:benchmark} and~\ref{supp-supp:emulator}).
 
 \resultspass{To evaluate recovery across cohort sizes, we generated
-\ResultReferenceSmallCount{} unrestricted datasets from the prior reference
-population at each cohort size
+\ResultReferenceSmallCount{} unrestricted datasets from a \emph{reference}
+population (placed at the prior center) at each cohort size
 ($n=\ResultReferenceSmallCohort,\ResultReferenceMiddleCohort,\ResultReferenceLargeCohort$)
 and tested mixed-size datasets fitted with true, common, or swapped cohort
 sizes. To assess robustness to a shift away from the prior center, we also
 generated \ResultPerturbedCountText{} datasets at $n=\ResultPerturbedCohort$ from
-a perturbed population while keeping the model family and fitting prior fixed.
+a \emph{perturbed} population while keeping the model family and fitting prior
+fixed.
 We evaluated point estimates by bias and root mean squared error (RMSE), and
 credible intervals by width, coverage, and interval score} (Supporting Material,
 Section~\ref{supp-supp:recovery}).
@@ -456,7 +460,7 @@ Material, Section~\ref{supp-supp:emulator-accuracy}).}
 \subsection{Population quantities were recovered more precisely as cohort size increased}
 \label{sec:recovery-results}
 
-\resultspass{At the reference truth, larger cohorts gave more accurate
+\resultspass{In the reference population, larger cohorts gave more accurate
 estimates and narrower credible intervals for all four withheld quantities
 (Fig.~\ref{fig:recovery}). Using the correct size for each cohort also mattered:
 when cohort sizes differed within a dataset, using the true sizes gave the
@@ -464,11 +468,11 @@ lowest RMSE for all four quantities. Swapping the smallest and largest sizes
 increased error more than assuming a common size (Supporting Material,
 Fig.~\ref{supp-fig:mixed-cohort-sizes}).}
 
-\resultspass{Underestimation of untreated tumor-burden spread decreased as
-cohort size increased. Under the population shift, the other three quantities
+\resultspass{Underestimation of \metric{untreated IQR} decreased as
+cohort size increased. In the perturbed population, the other three quantities
 still recovered well, but nominal \ResultInterval\% credible intervals
-contained the true spread in only \ResultPerturbedIQRCoveragePct\% of
-datasets. The reference fits also showed that the summaries informed
+contained the true \metric{untreated IQR} in only \ResultPerturbedIQRCoveragePct\% of
+datasets. The reference-population fits also showed that the summaries informed
 population centers more strongly than population widths
 (Fig.~\ref{fig:contraction}), with tumor growth rate as the clearest
 exception. Supporting Material, Section~\ref{supp-supp:recovery-results},
@@ -478,14 +482,14 @@ gives the numerical recovery results.}
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.98\linewidth]{small_model_recovery_finite.pdf}
-\caption{Recovery of held-out population quantities under the reference truth.
-Columns show untreated median, untreated IQR, combination q90, and incremental
-benefit. Rows show RMSE, mean credible interval width, and coverage of
+\caption{Recovery of held-out population quantities in the reference population.
+Columns show \metric{untreated median}, \metric{untreated IQR},
+\metric{combination q90}, and \metric{incremental benefit}. Rows show RMSE, mean credible interval width, and coverage of
 \ResultInterval\% credible intervals as cohort size increases. Each point
 summarizes \ResultReferenceSmallCount{} independently generated datasets.
 Coverage error bars are binomial confidence intervals. Dashed lines mark
 nominal coverage.  Each quantity has its own error and width scales.
-Tumor-burden quantities use the analysis scale. Incremental benefit is a
+Tumor-burden quantities use the analysis scale. \metric{incremental benefit} is a
 probability.  Interval scores are shown in Supporting Material,
 Fig.~\ref{supp-fig:interval-scores}.}
 \label{fig:recovery}
@@ -497,7 +501,7 @@ Fig.~\ref{supp-fig:interval-scores}.}
 \centering
 \includegraphics[width=0.98\linewidth]{small_model_parameter_contraction_finite.pdf}
 \caption{Mean prior-to-posterior variance contraction for population centers
-(left) and log population widths (right) under the reference truth. Cells average
+(left) and log population widths (right) in the reference population. Cells average
 \ResultReferenceSmallCount{} independent datasets.  Both panels share a color
 scale: values near zero indicate little change from prior variance, positive
 values indicate contraction, and negative values indicate increased variance.}
@@ -511,9 +515,9 @@ values indicate contraction, and negative values indicate increased variance.}
 datasets for Bayesian inference and both selection methods. We averaged each
 population quantity over posterior draws for the Bayesian fit and calculated
 it once from the best-matching empirical population for each selection fit.}
-\chaserevision{At the reference truth, Bayesian posterior means
+\chaserevision{In the reference population, Bayesian posterior means
 had lower RMSE for the three tumor-burden quantities, whereas selection had
-lower RMSE for incremental benefit (Fig.~\ref{fig:vpop}).}
+lower RMSE for \metric{incremental benefit} (Fig.~\ref{fig:vpop}).}
 
 {\color{black}
 \begin{figure}[ht]
@@ -537,13 +541,14 @@ values are reported in Supporting Material, Table~\ref{supp-tab:vpop_rmse}.}}
 \resultspass{Overall, no single method outperformed the others across all
 outcomes and populations.} \chaserevision{In the reference population,
 increasing cohort size lowered RMSE for every method without changing their
-ranking. Under the population shift, selection achieved lower RMSE for
-untreated median, all three methods performed similarly on untreated IQR, and
-Bayesian inference achieved lower RMSE for combination q90 and incremental
-benefit. After multiplicity correction, paired comparisons supported lower
-squared error for Bayesian inference on untreated median (smaller reference
-cohorts) and incremental benefit (perturbed population), and for both
-selection methods on incremental benefit in the reference population at both
+ranking. In the perturbed population, selection achieved lower RMSE for
+\metric{untreated median}, all three methods performed similarly on
+\metric{untreated IQR}, and Bayesian inference achieved lower RMSE for
+\metric{combination q90} and \metric{incremental benefit}. After multiplicity
+correction, paired comparisons supported lower squared error for Bayesian
+inference on \metric{untreated median} (smaller reference cohorts) and
+\metric{incremental benefit} (perturbed population), and for both selection
+methods on \metric{incremental benefit} in the reference population at both
 cohort sizes.  The remaining differences were descriptive (Supporting Material,
 Table~\ref{supp-tab:vpop-paired}).}
 
@@ -590,8 +595,8 @@ eligible patients similarly, but adjustment lowered RMSE for all four withheld
 quantities in the source population (Fig.~\ref{fig:eligibility}).
 Without this adjustment, the nominal \ResultInterval\% credible intervals contained
 the truth in \ResultEligUnweightedFullMedianCoveragePct\% of datasets for
-untreated median and \ResultEligUnweightedFullUpperCoveragePct\% for the
-combination q90.  Accounting for eligibility increased these
+\metric{untreated median} and \ResultEligUnweightedFullUpperCoveragePct\% for
+\metric{combination q90}.  Accounting for eligibility increased these
 fractions to \ResultEligWeightedFullMedianCoveragePct\% and
 \ResultEligWeightedFullUpperCoveragePct\%, respectively.  Agreement within the
 eligible cohort could therefore conceal distortion of the source population,
@@ -607,7 +612,7 @@ quantities. Rows show RMSE and coverage of nominal \ResultInterval\% credible
 intervals across \ResultEligDatasets{} datasets.  Both fits use the same
 eligible-cohort evidence.  Dashed lines mark nominal coverage.  RMSE scales
 vary by quantity. Tumor-burden quantities use the analysis scale and
-incremental benefit uses probability units.  Exact values are reported in
+\metric{incremental benefit} uses probability units.  Exact values are reported in
 Supporting Material, Table~\ref{supp-tab:eligibility}.}
 \label{fig:eligibility}
 \end{figure}
@@ -710,31 +715,22 @@ population (Fig.~\ref{fig:eligibility}), \chaserevision{isolating how modeling
 enrollment within the Bayesian framework improves extrapolation beyond study
 participants.}
 
-\chaserevision{The reference benchmark placed the generating population at the
-prior center and assumed that patient parameters varied independently
-within each population, in both data generation and fitting.  These choices
-provide a favorable setting for assessing recovery.  The perturbed population
-tests a departure from the prior center, while retaining the assumed population
-family and parameter independence.  Robustness to correlated patient parameters
-or a misspecified population family remains to be assessed.  Synthetic-likelihood
-posteriors can behave nonstandardly when the simulator cannot reproduce the
-observed summaries~\cite{frazier2025misspecified}.  Within this controlled setting,
-the experiments assess how cohort size, population shifts, and eligibility
-affect recovery of population quantities and the uncertainty attached to them.}
-
 \resultspass{Selection methods matched the calibration summaries more closely
-and, on incremental benefit, produced more accurate point estimates under the
-reference population, whereas Bayesian inference was more accurate under the
+and, on \metric{incremental benefit}, produced more accurate point estimates in
+the reference population, whereas Bayesian inference was more accurate in the
 perturbed population (Fig.~\ref{fig:vpop}). Resampling a single selected
 population also produced predictive intervals covering nearly as many observed
 summaries as the posterior predictive intervals, which is useful for
-estimating trial-to-trial variation conditional on one fit. Quantifying
-uncertainty about a withheld population quantity from a single study, however,
-requires asking how much predictions vary across plausible populations. By propagating joint posterior draws of the population parameters through the
-mechanistic model, our approach yields credible intervals for individual
+estimating trial-to-trial variation conditional on one fit. Because a single
+selected population yields only one point estimate for each population
+quantity, however, resampling it cannot quantify how much a withheld quantity
+varies across alternative populations consistent with the same study, nor how
+multiple treatment-response predictions covary across those populations. Our
+Bayesian approach directly provides both: propagating joint posterior draws
+through the mechanistic model yields credible intervals for individual
 quantities, such as the fraction of patients who benefit, and preserves how
-multiple treatment-response predictions move together as the population
-changes.}
+different treatment-response predictions move together as the underlying
+population changes.}
 
 \resultspass{Bootstrapping a selection method is another way to quantify
 estimation uncertainty, but it is not straightforward with published summaries.
@@ -777,7 +773,18 @@ inference tractable in this larger model. In the tested benchmark dataset,
 however, Monte Carlo settings affected posterior means more than dimension
 reduction did, underscoring the need for prediction-focused numerical checks.
 
-The study has several modeling limitations. We assumed a Gaussian distribution on transformed parameters with fixed
+\chaserevision{The benchmark results should be interpreted within a controlled
+setting.  The reference benchmark placed the generating population at the prior
+center and assumed that patient parameters varied independently within each
+population in both data generation and fitting, providing a favorable setting
+for assessing recovery.  The perturbed population tests a departure from the prior
+center while retaining the assumed population family and parameter independence.
+Robustness to correlated patient parameters or a misspecified population family
+remains to be assessed, and synthetic-likelihood posteriors can behave
+nonstandardly when the simulator cannot reproduce the observed
+summaries~\cite{frazier2025misspecified}.}
+
+Beyond the benchmark design, the study has several modeling limitations. We assumed a Gaussian distribution on transformed parameters with fixed
 within-population correlations.  \chaserevision{Inference is therefore
 conditional on that specified correlation matrix, and we did not test
 sensitivity to misspecifying it.} Measurement error and
@@ -792,8 +799,8 @@ dataset.
 
 Computational and empirical caveats also apply. Emulator error was assessed
 externally rather than propagated into the likelihood, and dimension reduction
-was local to the prior reference. Under the tested population shift, untreated
-IQR showed substantial bias and only \ResultPerturbedIQRCoveragePct\% coverage
+was local to the prior reference. In the perturbed population, \metric{untreated IQR}
+showed substantial bias and only \ResultPerturbedIQRCoveragePct\% coverage
 for nominal \ResultInterval\% credible intervals. Single-chain recovery fits and incomplete parameter mixing in the PDAC model
 further limit claims about posterior exploration.  Reported coverage is
 therefore evidence at the tested populations and priors rather than a general
