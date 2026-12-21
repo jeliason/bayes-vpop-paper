@@ -60,3 +60,9 @@ output/vpop_paired_comparisons.tex
 
 # Staged external artifact releases, never source files.
 artifacts/releases/
+
+# Local review documents, checklists, and co-author correspondence.
+*.docx
+*SUBMISSION_CHECKLIST.md
+notes/*comments_tracking.md
+notes/chase_response.tex

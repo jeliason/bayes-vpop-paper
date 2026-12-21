@@ -683,6 +683,10 @@ def add_extended_vpop_results(record):
     path = SMALL / "vpop_extended_comparison_matched.json"
     report = record.json(path)
     for source, expected in report["source_sha256"].items():
+        # This comparison predates mixed cohort sizes. Verify the archived
+        # generator rather than changing the checksum of the completed analysis.
+        if source == "small_benchmark.py":
+            source = PAPER / "provenance" / f"{expected}.txt"
         key = record.source(source)
         require(record.sources[key] == expected,
                 f"Extended VPop comparison has stale input: {source}")
@@ -708,6 +712,36 @@ def add_extended_vpop_results(record):
                         ("CalibrationPatients", settings["patients_per_bank"]),
                         ("CalibrationBanks", len(settings["patient_seeds"]))):
         record.add(name, value, "comma", [path], f"calibration_settings.{name}")
+
+    predictive_path = PAPER / "generated/small_posterior_predictive.json"
+    predictive = record.json(predictive_path)
+    for source, expected in predictive["source_sha256"].items():
+        key = record.source(source)
+        require(record.sources[key] == expected,
+                f"Benchmark posterior predictive check has stale input: {source}")
+    require(predictive["interval_probability"] == record.numbers["Interval"]["value"],
+            "Benchmark predictive intervals differ from the manuscript interval level")
+    for group, label in (("reference", "Reference"),
+                         ("reference_middle", "ReferenceMiddle"),
+                         ("perturbed", "Perturbed")):
+        checked = predictive["groups"][group]
+        require(checked["indices"] == report["groups"][group]["indices"],
+                f"Predictive check and VPop comparison use different datasets: {group}")
+        for field in ("inside", "below", "above", "total"):
+            record.add(label + "Predictive" + field.capitalize(), checked[field],
+                       "int", [predictive_path], f"groups.{group}.{field}")
+        for method, method_label in (("equal", "Equal"), ("weighted", "Weighted")):
+            selected = checked["selection"][method]
+            require(selected["total"] == checked["total"],
+                    f"Predictive summaries do not pair with Bayes: {group}, {method}")
+            for field in ("below", "inside", "above", "median_width_ratio_to_bayes"):
+                is_ratio = field == "median_width_ratio_to_bayes"
+                suffix = "WidthRatio" if is_ratio else field.capitalize()
+                record.add(label + method_label + "Predictive" + suffix, selected[field],
+                           ".2f" if is_ratio else "int", [predictive_path],
+                           f"groups.{group}.selection.{method}.{field}")
+    for key, label in (("posterior_draws", "Draws"), ("cohorts_per_draw", "Cohorts")):
+        record.add("BenchmarkPredictive" + label, predictive[key], "int", [predictive_path], key)
 
 
 def generate_figures():

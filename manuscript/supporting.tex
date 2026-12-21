@@ -195,10 +195,23 @@ were evaluated by numerical integration of the original ordinary differential
 equation (ODE) model.  We call these evaluations exact-ODE predictions to
 distinguish them from emulator predictions.  They remain subject to solver tolerances.
 
+\subsection{Held-out accuracy and training sensitivity}
+\label{supp:emulator-accuracy}
+
 \chaserevision{Figures~\ref{fig:emulator-early} and~\ref{fig:emulator-late}
 compare exact ODE outputs with emulator predictions for the
 \ResultTestPatients{} held-out test patients.  These patients were excluded
 from training and from the validation set used for early stopping.}
+
+Across the \ResultOutputs{} held-out outputs, the primary emulator's
+standardized RMSE ranged from \ResultEmulatorRMSEMin{} to
+\ResultEmulatorRMSEMax{}. The \ResultEmulatorTailQuantile{}th percentiles
+of standardized absolute error ranged from \ResultEmulatorTailMin{} to
+\ResultEmulatorTailMax{}. We also compared the \ResultSummaries{} calibration
+statistics calculated from large simulated samples from both generating
+populations. The largest absolute emulator--ODE difference was
+\ResultEmulatorSummaryError{} units on the transformed scale, for the
+combination-treatment tumor-burden IQR in the perturbed population.
 
 \chaserevision{We also compared archived emulator training configurations
 using the same held-out test patients (Table~\ref{tab:emulator-candidates}).
@@ -245,7 +258,7 @@ mean RMSE for the paired day-\ResultLateDay{} tumor-burden contrast
 (Table~\ref{tab:emulator-sensitivity}). All settings overestimated the fraction
 of held-out patients meeting the incremental-benefit threshold, on average
 across seeds. We retained the primary settings. This comparison measures
-emulator error on held-out patients; it does not measure the effect of that
+emulator error on held-out patients. It does not measure the effect of that
 error on population fits.}
 
 \begin{table}[htbp]
@@ -260,7 +273,7 @@ combines all outputs on the standardized scale. Contrast RMSE is for the
 within-patient difference in log-transformed day-\ResultLateDay{} tumor burden
 between adoptive therapy alone and adoptive therapy plus IL-2. The final
 column shows the fraction meeting the benchmark's incremental-benefit
-threshold; the exact ODE fraction is shown for reference.}
+threshold. The exact ODE fraction is shown for reference.}
 \label{tab:emulator-sensitivity}
 \input{generated/emulator_sensitivity_table.tex}
 \end{table}
@@ -291,8 +304,35 @@ without truncation.}}
 \label{fig:emulator-late}
 \end{figure}
 
-\section{Eligibility resampling and sampling diagnostics}
+\section{Likelihood implementation, eligibility resampling, and sampling diagnostics}
 \label{supp:sampling}
+
+\subsection{Finite-cohort likelihood implementation}
+\label{supp:likelihood-implementation}
+
+For each proposed population $\phi$, we draw $N$ candidate patients and
+evaluate the forward model on their parameters. For study cohort $k$, we
+sample $B$ replicate cohorts of the reported size $n_k$ with replacement from
+the candidate bank. The simulation sizes $N$ and $B$ control the numerical
+approximation, whereas $n_k$ determines the cohort sampling variability being
+approximated. We follow the study's summary definitions, including the order
+of transformations. If $s_{kb}(\phi)$ is the summary vector for replicate $b$,
+the Gaussian likelihood uses
+\begin{equation*}
+ \widehat m_k(\phi)=\frac{1}{B}\sum_{b=1}^B s_{kb}(\phi),
+ \qquad
+ \widehat V_k(\phi)=\operatorname{Cov}_{b=1}^B\{s_{kb}(\phi)\}.
+\end{equation*}
+For numerical stability, we apply the diagonal adjustment
+\begin{equation*}
+ \widehat V_k \leftarrow \widehat V_k
+ + \ResultJitter\,\max\!\left\{1,
+ \frac{\operatorname{tr}(\widehat V_k)}{d_k}\right\}I_{d_k},
+\end{equation*}
+where $d_k$ is the number of summaries and $I_{d_k}$ is the identity matrix.
+Reusing the underlying random draws across proposals does not fix the patient
+parameters or outcomes, which change with $\phi$. We still estimate
+$\widehat V_k$ from differences among the simulated cohorts at each proposal.
 
 \subsection{Eligibility-weighted cohort resampling}
 
@@ -314,6 +354,12 @@ cohort size.  With a uniform random draw $u$, the selected patient's index is
 This cumulative-weight rule makes patients with larger weights more likely to
 be selected.  We update candidate parameters and weights at each proposed
 population, while reusing the underlying random draws throughout inference (common random numbers).
+The normalized probability of selecting patient $j$ is
+$w_j(\phi)/\sum_{\ell=1}^N w_\ell(\phi)$. When a cohort has an eligibility rule,
+we compute its likelihood mean and covariance from these weighted resamples
+using the same estimators as for unrestricted cohorts. Without weighting,
+reusing the random draws keeps the selected indices fixed as $\phi$ changes,
+and the likelihood is differentiable except at order-statistic ties.
 
 \subsection{Posterior sampling and diagnostics}
 
@@ -560,7 +606,7 @@ population used the central values of the priors in
 Eq.~\eqref{eq:small_prior}.  We generated \ResultReferenceSmallCount{}
 independent datasets at each cohort size
 $n=\ResultReferenceSmallCohort,\ResultReferenceMiddleCohort,$ and \ResultReferenceLargeCohort{}.
-Each dataset contained the independent cohorts in the calibration table in the main Methods,
+Each dataset contained the independent cohorts in Table~\ref{tab:small_dataset},
 all with the same size $n$.
 
 To test recovery when the generating population differed from the prior
@@ -621,12 +667,27 @@ scores of \ResultReferenceMiddleBenefitScore{} and
 \ResultReferenceLargeBenefitScore{} at $n=\ResultReferenceMiddleCohort$ and
 $n=\ResultReferenceLargeCohort$.
 
+Under the reference population, bias in untreated tumor-burden IQR decreased
+in magnitude from $\ResultReferenceSmallIQRBias$ at
+$n=\ResultReferenceSmallCohort$ to $\ResultReferenceLargeIQRBias$ at
+$n=\ResultReferenceLargeCohort$. Empirical coverage of the nominal
+\ResultInterval\% intervals ranged from \ResultReferenceCoverageMin{} to
+\ResultReferenceCoverageMax{} across quantities and cohort sizes. Under the
+perturbed population, untreated tumor-burden IQR had bias
+$\ResultPerturbedIQRBias$, RMSE \ResultPerturbedIQRRMSE{}, and coverage
+\ResultPerturbedIQRCoverage{}.
+
+Among the population centers, $c$, $a$, $r_2$, and $p_2$ showed the
+largest mean contraction, whereas centers of $g_2$ and $g_3$ and most width
+coordinates remained largely prior-determined. The clearest exception among
+the widths was for tumor growth rate.
+
 \begin{table}[ht]
 \centering
 \caption{Reference-population recovery across \ResultReferenceSmallCount{}
 datasets per cohort size.  Width is the mean width of the nominal
 \ResultInterval\% posterior interval.  Tumor-burden quantities use the analysis
-scale; incremental benefit uses probability units.}
+scale. Incremental benefit uses probability units.}
 \label{tab:recovery-detail}
 \begin{tabular}{lrrr}
 \toprule
@@ -656,7 +717,7 @@ Incremental benefit & \ResultReferenceSmallCohort & \ResultReferenceSmallBenefit
 \includegraphics[width=\linewidth]{small_model_interval_scores.pdf}
 \caption{Mean interval scores for \ResultInterval\% posterior intervals across
 \ResultReferenceSmallCount{} reference-population datasets per cohort size.
-Scores combine interval width with a penalty for missing the truth; smaller
+Scores combine interval width with a penalty for missing the truth. Smaller
 values are better.  Tumor-burden quantities use the analysis scale and
 incremental benefit uses probability units.}
 \label{fig:interval-scores}
@@ -678,7 +739,7 @@ quantities using the original ODE.}
 \chaserevision{The true sizes gave the lowest RMSE for all four quantities
 (Fig.~\ref{fig:mixed-cohort-sizes}). Relative to the common-size fit, the
 largest improvement was for the combination-treatment upper tumor-burden
-quantile; the difference for untreated tumor-burden IQR was small.
+quantile. The difference for untreated tumor-burden IQR was small.
 Swapping sizes worsened prediction error and reduced observed coverage
 relative to using the true sizes for all four quantities. The RMSE ordering
 was unchanged when we excluded both datasets with a divergent fit from
@@ -691,11 +752,51 @@ all three comparisons.}
 cohort sizes. The same thirty simulated datasets were fitted under each
 cohort-size assumption. (A) Root mean square error of the posterior means
 against the exact-ODE reference values. Tumor-burden errors use the
-log-transformed analysis scale; incremental-benefit errors are in
+log-transformed analysis scale. Incremental-benefit errors are in
 probability units. (B) Fraction of datasets whose
 \ResultInterval\% posterior interval contained the reference value.
 The dashed line marks nominal coverage.}}
 \label{fig:mixed-cohort-sizes}
+\end{figure}
+
+\subsection{\chaserevision{Sensitivity to population priors}}
+\label{supp:prior-sensitivity}
+
+\chaserevision{We refit the same thirty reference-truth and twenty
+perturbed-truth datasets with \ResultReferenceMiddleCohort{} patients per
+cohort under three priors. Relative to the baseline, the broader-center
+prior increased the prior SD of each log-parameter center from
+\ResultPriorCenterSD{} by one quarter. The lower-width prior reduced the
+prior median width from \ResultPriorWidth{} by one sixth while leaving its
+log-scale prior SD at \ResultPriorWidthSD{}. We changed only one prior
+component at a time and held the likelihood, emulator, and sampling
+settings fixed. Withheld quantities were evaluated with the original ODE.}
+
+\chaserevision{Under both truths, the lower-width prior reduced the average
+posterior mean width by about fourteen percent, whereas the broader-center
+prior had little effect on fitted widths. Median shifts in the posterior
+means of the withheld quantities were less than eight percent of their
+baseline interval widths for both alternatives
+(Fig.~\ref{fig:small-prior-sensitivity}). Stable posterior means did not
+imply stable coverage: for untreated tumor-burden IQR under the perturbed
+truth, the \ResultInterval\% intervals contained the reference value in
+thirteen of twenty datasets at baseline and eleven of twenty under the
+lower-width prior. These coverage counts are descriptive. The contrast
+between changes in fitted widths and in withheld predictions persisted
+after excluding five datasets with a divergence or elevated split
+$\widehat R$ in any of the three fits.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{small_prior_sensitivity.pdf}
+\caption{\chaserevision{Prior sensitivity in the synthetic benchmark.
+(A) Posterior mean between-patient widths, averaged across the varied
+parameters and datasets within each truth. (B) For each withheld quantity
+and alternative prior, the absolute shift in the posterior mean divided by
+the width of the baseline \ResultInterval\% credible interval, summarized
+by the median across datasets. Filled markers denote reference truth and
+open markers denote perturbed truth.}}
+\label{fig:small-prior-sensitivity}
 \end{figure}
 
 \subsection{Sampling diagnostics across recovery fits}
@@ -733,7 +834,7 @@ Tumor-burden quantities use $\log_{10}(1+T)$.  Incremental benefit is a probabil
 \label{tab:vpop_rmse}
 \begin{tabular}{lrrr}
 \toprule
-Quantity & Finite-cohort Bayes & Equal-weight VPop & Weighted VPop \\
+Quantity & Bayesian fit & Equal-weight VPop & Weighted VPop \\
 \midrule
 \multicolumn{4}{l}{Reference population, $n=\ResultReferenceSmallCohort$} \\
 Untreated median & \ResultReferenceSmallMedianRMSE & \ResultEqualMedianRMSE & \ResultWeightedMedianRMSE \\
@@ -809,8 +910,8 @@ $n=\ResultReferenceMiddleCohort$ holds cohort size fixed.
 
 For a common calibration-fit diagnostic, we computed the RMSE between the
 observed summaries and fitted population summaries on the analysis scale,
-using the original benchmark emulator for all methods.  For Bayes, the fitted
-value was the posterior mean of each population summary, evaluated over
+using the original benchmark emulator for all methods. For the Bayesian
+analysis, we used the posterior mean of each population summary, evaluated over
 \ResultCalibrationDraws{} evenly spaced posterior draws.  Each draw used
 \ResultCalibrationBanks{} independent banks of \ResultCalibrationPatients{}
 patients, with patient noise reused across posterior draws within each bank.
@@ -821,7 +922,78 @@ agreement with calibration targets.  It is not the Bayesian fitting objective,
 which accounts for finite-cohort sampling variation and covariance among
 summaries.  It does not use held-out observations or ODE recalculation.
 
+\begin{table}[ht]
+\centering
+\caption{Mean calibration RMSE across datasets, evaluated with the same
+emulator for all methods. Bayesian predictions are posterior means of
+population summaries. Selection predictions are summaries of the fitted
+empirical populations. Smaller values indicate closer agreement with the
+observed calibration targets on the transformed scale.}
+\label{tab:selection-calibration}
+\begin{tabular}{lrrr}
+\toprule
+Population & Bayesian fit & Equal-weight VPop & Weighted VPop \\
+\midrule
+Reference, $n=\ResultReferenceSmallCohort$ & \ResultReferenceBayesCalibrationRMSE & \ResultReferenceEqualCalibrationRMSE & \ResultReferenceWeightedCalibrationRMSE \\
+Reference, $n=\ResultReferenceMiddleCohort$ & \ResultReferenceMiddleBayesCalibrationRMSE & \ResultReferenceMiddleEqualCalibrationRMSE & \ResultReferenceMiddleWeightedCalibrationRMSE \\
+Perturbed, $n=\ResultPerturbedCohort$ & \ResultPerturbedBayesCalibrationRMSE & \ResultPerturbedEqualCalibrationRMSE & \ResultPerturbedWeightedCalibrationRMSE \\
+\bottomrule
+\end{tabular}
+\end{table}
 
+For the Bayesian posterior predictive check, we used
+\ResultBenchmarkPredictiveDraws{} evenly spaced draws from each saved fit.
+For each draw, we independently simulated \ResultBenchmarkPredictiveCohorts{}
+replicates of each calibration cohort using its original size and the
+original benchmark emulator. We sampled fresh patients rather than reusing
+a candidate bank or drawing from the Gaussian approximation. We calculated
+the same summaries as in the observed dataset and compared each observed
+value with the marginal equal-tail \ResultInterval\% interval from that
+summary's replicated values. These intervals combine posterior uncertainty
+with cohort sampling variation. Their inclusion fractions are descriptive
+in-sample checks, not estimates of coverage on independent data.
+
+We repeated the check for equal-weight and prevalence-weighted selection on
+the same datasets (Table~\ref{tab:selection-predictive}). For each method,
+we used the lowest-loss saved fit and drew the same number of replicate cohorts
+as for the Bayesian fit, sampling patients with replacement according to
+their fitted weights. The selection intervals therefore include sampling variation in new
+cohorts but not uncertainty about the fitted population. To compare interval
+widths on the same scale, we divided each selection width by the Bayesian
+width for the same dataset and summary, then took the median ratio within each
+setting.
+
+All three methods included nearly all observed summaries. Selection intervals
+were slightly wider than Bayesian intervals in the smaller reference cohorts,
+but narrower in the larger reference cohorts and in the perturbed setting,
+based on the median paired width ratios. These checks describe how the fitted
+populations reproduce the calibration data, not how well they predict new data.
+
+\begin{table}[ht]
+\centering
+\caption{In-sample finite-cohort check for Bayesian inference and selection.
+Counts are relative to marginal \ResultInterval\% predictive intervals.
+Width ratios compare each selection interval with the Bayesian interval for
+the same observation.}
+\label{tab:selection-predictive}
+\begin{tabular}{llrrrr}
+\toprule
+Population & Method & Below & Inside & Above & Width ratio \\
+\midrule
+Reference, $n=\ResultReferenceSmallCohort$ & Bayesian fit & \ResultReferencePredictiveBelow & \ResultReferencePredictiveInside & \ResultReferencePredictiveAbove & --- \\
+ & Equal-weight & \ResultReferenceEqualPredictiveBelow & \ResultReferenceEqualPredictiveInside & \ResultReferenceEqualPredictiveAbove & \ResultReferenceEqualPredictiveWidthRatio \\
+ & Prevalence-weighted & \ResultReferenceWeightedPredictiveBelow & \ResultReferenceWeightedPredictiveInside & \ResultReferenceWeightedPredictiveAbove & \ResultReferenceWeightedPredictiveWidthRatio \\
+\addlinespace
+Reference, $n=\ResultReferenceMiddleCohort$ & Bayesian fit & \ResultReferenceMiddlePredictiveBelow & \ResultReferenceMiddlePredictiveInside & \ResultReferenceMiddlePredictiveAbove & --- \\
+ & Equal-weight & \ResultReferenceMiddleEqualPredictiveBelow & \ResultReferenceMiddleEqualPredictiveInside & \ResultReferenceMiddleEqualPredictiveAbove & \ResultReferenceMiddleEqualPredictiveWidthRatio \\
+ & Prevalence-weighted & \ResultReferenceMiddleWeightedPredictiveBelow & \ResultReferenceMiddleWeightedPredictiveInside & \ResultReferenceMiddleWeightedPredictiveAbove & \ResultReferenceMiddleWeightedPredictiveWidthRatio \\
+\addlinespace
+Perturbed, $n=\ResultPerturbedCohort$ & Bayesian fit & \ResultPerturbedPredictiveBelow & \ResultPerturbedPredictiveInside & \ResultPerturbedPredictiveAbove & --- \\
+ & Equal-weight & \ResultPerturbedEqualPredictiveBelow & \ResultPerturbedEqualPredictiveInside & \ResultPerturbedEqualPredictiveAbove & \ResultPerturbedEqualPredictiveWidthRatio \\
+ & Prevalence-weighted & \ResultPerturbedWeightedPredictiveBelow & \ResultPerturbedWeightedPredictiveInside & \ResultPerturbedWeightedPredictiveAbove & \ResultPerturbedWeightedPredictiveWidthRatio \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Using the two independent patient banks separately changed Bayesian
 calibration RMSE by at most \ResultReferenceCalibrationBankDifference{} and
@@ -971,9 +1143,9 @@ smaller for every quantity.
 \caption{Effect of likelihood centering on RMSE across
 \ResultReferenceSmallCount{} reference-population datasets per cohort size.
 Finite-cohort centering uses the expected summary from cohorts of the observed
-size; population centering uses the corresponding patient-bank statistic.
+size. Population centering uses the corresponding patient-bank statistic.
 Both retain the same cohort sampling covariance construction.
-Tumor-burden quantities use the analysis scale; incremental benefit uses
+Tumor-burden quantities use the analysis scale. Incremental benefit uses
 probability units.}
 \label{tab:likelihood-centering}
 \begin{tabular}{lrr}
@@ -1126,7 +1298,7 @@ used for eligibility-weighted resampling.
 \begin{table}[ht]
 \centering
 \caption{Eligibility study across \ResultEligDatasets{} datasets.  Adjusted fits
-account for study eligibility; unadjusted fits treat participants as an
+account for study eligibility. Unadjusted fits treat participants as an
 unrestricted sample.  Coverage is the
 fraction of nominal \ResultInterval\% intervals containing the truth.
 Tumor-burden quantities use the analysis scale.  Benefit is a probability.}
@@ -1226,7 +1398,7 @@ synthetic benchmark, which used different test populations and error scales.}
 \caption{Held-out accuracy of the shared PDAC output emulator by scenario and
 test region. Sample sizes count virtual patients with simulator outputs.
 Statistics are summarized across outputs within each scenario and region.
-The SD ratio is emulated SD divided by simulator SD; a value of one indicates
+The SD ratio is emulated SD divided by simulator SD. A value of one indicates
 equal spread. Clinical progression has a single output.}
 \label{tab:pdac-emulator-accuracy}
 \input{generated/pdac_emulator_accuracy_table.tex}
@@ -1311,8 +1483,8 @@ of evaluated draws.  We estimate the MCSE of the mean pooled across ensembles as
 Autocorrelation times are calculated from the time-ordered output series
 using an adaptively truncated sum of autocorrelations.  The reported relative
 MCSE divides this estimate by the sample SD of all $MD$ pooled output values.
-That pooled SD describes posterior uncertainty about the population quantity;
-the MCSE describes numerical uncertainty in its estimated posterior mean.
+That pooled SD describes posterior uncertainty about the population quantity.
+The MCSE describes numerical uncertainty in its estimated posterior mean.
 The output mean range is the largest minus the smallest ensemble mean,
 divided by the same pooled SD.  For each pair of ensembles, interval overlap
 is the shared length of their nominal \ResultInterval\% posterior intervals

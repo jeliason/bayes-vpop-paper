@@ -275,7 +275,7 @@
     "artifacts/small_model/emulator_64x3_moredata_candidate.npz": "836d00b6533f057ad7d4682f78ed1cece15dc7d20c8435fb6675f19f10ea3a5e",
     "artifacts/small_model/emulator_original.npz": "dea2b8c5de98d0b02dd2fe59158741c1ec601f8e85ecca176141b19d3778ae2d",
     "manuscript/release.json": "22edc7e262c48f657c600673cd69184cfdb0e464ec23c34468af3e081a7d77c5",
-    "small_benchmark.py": "f19beaeb6f1b665cb23578b8de909825116c9a4d29708c62ab091898207a8caf",
+    "small_benchmark.py": "9c94643caecc36cab0d510b71374da9fc0dcb32a1f614c87fbca5c26caef89a6",
     "small_emulator.py": "e298e35c8aa5fd3363af94aca58a7906c58d24202dbe5117fbbd191170189136",
     "tools/compare_emulator_candidates.py": "00b5e66eabf0bc21321821d1d0a9e4d9ffa5720e8a7e6e9985c4a4d6ff813319"
   },

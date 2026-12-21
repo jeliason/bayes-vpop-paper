@@ -6,7 +6,7 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=8G
 #SBATCH --time=04:00:00
-#SBATCH --array=0-89%12
+#SBATCH --array=0-89
 #SBATCH --output=logs/%x-%A_%a.out
 
 set -euo pipefail

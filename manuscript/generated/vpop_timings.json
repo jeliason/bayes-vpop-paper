@@ -1938,7 +1938,7 @@
     "artifacts/small_model/vpop_reference_middle/vpop_weighted_059_2.json": "4a1b671f2af479c67b60c76d0077d45860cc12bfc7d26c96d0096f8969238241",
     "config/evaluation.json": "41d33c75582d540dfcfa0d80494de22329c683c1d85a16d3aa79d3192fa6cf62",
     "tools/audit_vpop_timings.py": "585081b192cb3e083c55c32fd8b5ab66edbfc9320351653608ace2f94c50ee2f",
-    "tools/fit_small_benchmark.py": "d5695366d3a4532da89a4975c24ff2ac337c8e31b44aa05f6d519c7cbb7e8976",
+    "tools/fit_small_benchmark.py": "2e4dd9cfea3854ee469a5dfde06769b4f0cf9c9355c0f1d5e381ab4fbe345b34",
     "tools/fit_small_vpop.py": "9a604f5ceee566b289e61b28f94cb8d6fca6d7251c3a53df9c48604cf91a0e31"
   },
   "summary": [

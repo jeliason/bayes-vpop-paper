@@ -87,9 +87,9 @@ emulator=/absolute/path/to/released/small_model/emulator.npz
 # Run preparation on a CPU compute node (exact ODE simulations):
 "$BAYES_VPOP_PYTHON" -m tools.run_mixed_cohort_sizes --prepare --work "$work"
 # Submit from the login node with the same paths:
-sbatch --partition=med --array=0-8%3 hpc/mixed_cohort_sizes.sbatch "$work" "$emulator"
+sbatch --partition=med --array=0-8 hpc/mixed_cohort_sizes.sbatch "$work" "$emulator"
 # After checking the pilot fits and diagnostics:
-sbatch --partition=med --array=9-89%12 hpc/mixed_cohort_sizes.sbatch "$work" "$emulator"
+sbatch --partition=med --array=9-89 hpc/mixed_cohort_sizes.sbatch "$work" "$emulator"
 "$BAYES_VPOP_PYTHON" -m tools.run_mixed_cohort_sizes --summarize --work "$work" > "$work/summary.json"
 ```
 

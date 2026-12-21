@@ -37,6 +37,15 @@ exact outputs for selected patients. Historical Bayesian summaries do not all
 contain embedded fit hashes, so current input checksums are not retrospective
 execution provenance.
 
+For the benchmark posterior predictive check, run
+`.venv/bin/python -m tools.check_small_posterior_predictive` from the root.
+It uses the matched comparison datasets, released emulator, saved Bayesian
+fits, and lowest-loss saved selections. It simulates cohorts at the original
+sizes without refitting and writes the below/inside/above counts by summary,
+paired interval-width ratios, simulation settings, and input hashes
+to `generated/small_posterior_predictive.json`. Then run `make paper-results`
+to update the manuscript macros and provenance.
+
 The current extension artifact selection is `config/vpop_matched_artifacts.json`.
 It includes the earlier perturbed extension plus the matched reference n=30
 analysis. The earlier export and manifest remain unchanged.
@@ -76,6 +85,11 @@ To render the supplementary mixed-cohort-size figure before compiling, run
 `.venv/bin/python -m tools.plot_mixed_cohort_sizes` from the repository root.
 It reads the archived summary in `generated/mixed_cohort_sizes.json` and
 does not refit the model.
+
+Render the prior-sensitivity figure with
+`.venv/bin/python -m tools.plot_small_prior_sensitivity` from the repository
+root. It uses the verified Skipjack aggregates in
+`generated/prior_sensitivity_aggregates.json`.
 
 `main.tex` contains the method, experimental design, prediction targets, and
 results. `supporting.tex` is a separate supporting-material document containing

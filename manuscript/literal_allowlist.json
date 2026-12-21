@@ -25,7 +25,7 @@
   "$u\\in(0,1)$ selects candidate": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
   "&=A^\\mathsf T S^{-1}d,\\\\": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
   "&=I-A^\\mathsf T S^{-1}A,\\\\": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
-  "(Fig.~\\ref{fig:contraction}).  Centers of $c$, $a$, $r_2$, and $p_2$ showed the": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
+  "Among the population centers, $c$, $a$, $r_2$, and $p_2$ showed the": "Mechanistic parameter indices; not numerical results.",
   "(U-L)+\\ResultIntervalPenalty(L-y)\\mathbf 1(y<L)+\\ResultIntervalPenalty(y-U)\\mathbf 1(y>U),": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
   "=\\sum_j d_{gj}^2.": "Mathematical notation, parameter indices, or definition of the analysis transform; not an empirical value.",
   "Aleksander Popel\\textsuperscript{1,*}\\\\[0.5em]": "Front matter, date, affiliation index, or layout dimension; not an empirical value.",
@@ -173,5 +173,12 @@
   "\\begin{tabular}{@{}lp{0.48\\linewidth}rl@{}}": "Table column width; layout only.",
   "Both axes use the $\\log_{10}(1+x)$ analysis scale.  Gray lines indicate exact": "Definition of the analysis transform; not an empirical value.",
   "\\renewcommand{\\arraystretch}{1.12}": "Table row spacing; layout only.",
-  "\\begin{tabular}{@{}p{0.23\\linewidth}p{0.72\\linewidth}@{}}": "Table column widths; layout only."
+  "\\begin{tabular}{@{}p{0.23\\linewidth}p{0.72\\linewidth}@{}}": "Table column widths; layout only.",
+  "\\newcommand{\\resultspass}[1]{\\textcolor{orange}{#1}}": "Revision markup macro; not an empirical value.",
+  "\\resultspass{Here $\\mu_0$ and $\\omega_0$ specify the prior reference population,": "Prior parameter subscripts; not an empirical value.",
+  "$a\\equiv1$. This way, we compare the observed summaries with simulated": "Uniform eligibility rule; not an empirical value.",
+  "$p(\\vartheta\\mid\\phi,E=1)$ to predict for eligible patients and": "Eligibility indicator; not an empirical value.",
+  "\\resultspass{We applied $\\log_{10}(1+x)$ to each patient's model outputs": "Definition of the analysis transform; not an empirical value.",
+  "$r_2$ was the clear exception. Even though the summaries told us little about": "Parameter subscript; not an empirical value.",
+  "$w_j(\\phi)/\\sum_{\\ell=1}^N w_\\ell(\\phi)$. When a cohort has an eligibility rule,": "Summation index; not an empirical value."
 }

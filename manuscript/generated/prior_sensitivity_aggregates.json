@@ -1,0 +1,20 @@
+{
+  "source": "Skipjack prior_sensitivity/summary.json, 150 direct refits (arrays 2709010 and 2709904); verified December 11, 2026",
+  "precision": "Values rounded to four decimal places from the verified aggregate readout",
+  "reference": {
+    "datasets": 30,
+    "mean_width": [0.3157, 0.3171, 0.2718],
+    "broader_center_median_absolute_shift": [0.0208, 0.0218, 0.0182, 0.0367],
+    "lower_width_median_absolute_shift": [0.0317, 0.0414, 0.0477, 0.0796]
+  },
+  "perturbed": {
+    "datasets": 20,
+    "mean_width": [0.3224, 0.3234, 0.2779],
+    "broader_center_median_absolute_shift": [0.0129, 0.0201, 0.0232, 0.0327],
+    "lower_width_median_absolute_shift": [0.0162, 0.0436, 0.0492, 0.0152],
+    "untreated_tumor_iqr_covered": [13, 14, 11]
+  },
+  "width_order": ["baseline", "broader-centers", "lower-widths"],
+  "shift_outcome_order": ["untreated tumor median", "untreated tumor IQR", "combination tumor 90th percentile", "incremental-benefit probability"],
+  "shift_scale": "Absolute posterior mean change divided by baseline credible-interval width, then median across datasets"
+}

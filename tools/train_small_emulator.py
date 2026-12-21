@@ -133,6 +133,8 @@ def main():
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--hidden-layers", nargs='+', type=int)
     parser.add_argument("--epochs", type=int)
+    parser.add_argument("--batch-size", type=int)
+    parser.add_argument("--learning-rate", type=float)
     parser.add_argument("--add-patients", type=int, default=0,
                         help='Append new training-only patients, preserving validation/test')
     parser.add_argument("--data-seed", type=int, default=20260909)
@@ -142,6 +144,16 @@ def main():
         design['emulator']['hidden_layers'] = args.hidden_layers
     if args.epochs:
         design['emulator']['epochs'] = args.epochs
+    if args.batch_size is not None:
+        if args.batch_size < 1:
+            parser.error('--batch-size must be positive')
+        design['emulator']['batch_size'] = args.batch_size
+    if args.learning_rate is not None:
+        if not np.isfinite(args.learning_rate) or args.learning_rate <= 0:
+            parser.error('--learning-rate must be finite and positive')
+        design['emulator']['learning_rate'] = args.learning_rate
+    if (args.batch_size is not None or args.learning_rate is not None) and args.output.resolve() == OUTPUT.resolve():
+        parser.error('hyperparameter overrides require a separate --output')
     if args.output != OUTPUT and args.output.exists():
         parser.error('candidate output already exists')
     if args.add_patients and (not args.reuse_data or args.output == OUTPUT):
@@ -170,6 +182,8 @@ def main():
         X = draw_inputs(design, rng)
         Y = emulator_training_data(design, np.exp(X))
     arrays, metrics = train(design, X, Y, splits)
+    metrics['batch_size'] = design['emulator']['batch_size']
+    metrics['learning_rate'] = design['emulator']['learning_rate']
     metrics['training_patients'] = len(arrays['train'])
     metrics['validation_patients'] = len(arrays['validation'])
     metrics['data_source'] = str(args.data) if args.reuse_data else 'generated'
