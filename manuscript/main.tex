@@ -478,7 +478,11 @@ contained the true \metric{untreated IQR} in only \ResultPerturbedIQRCoveragePct
 datasets. The reference-population fits also showed that the summaries informed
 population centers more strongly than population widths
 (Fig.~\ref{fig:contraction}), with tumor growth rate as the clearest
-exception. Supporting Material, Section~\ref{supp-supp:recovery-results},
+exception.} \chaserevision{In a prior-sensitivity check, refitting with a prior
+favoring narrower population widths reduced fitted widths while shifting
+posterior means of withheld outcomes little relative to their baseline credible
+intervals (Supporting Material, Section~\ref{supp-supp:prior-sensitivity}).}
+\resultspass{Supporting Material, Section~\ref{supp-supp:recovery-results},
 gives the numerical recovery results.}
 
 {\color{black}
@@ -748,10 +752,6 @@ uncertain~\cite{sher2022,braakman2022}.} Reporting how much the data constrain
 population centers and widths alongside credible intervals for population
 quantities distinguishes support for a prediction from certainty about its
 mechanistic explanation.
-\chaserevision{In the synthetic benchmark, the lower-width prior reduced fitted
-population widths, while posterior means of withheld outcomes
-changed little relative to their baseline credible interval widths (Supporting
-Material, Section~\ref{supp-supp:prior-sensitivity}).}
 
 In the PDAC application, patient quantiles described heterogeneity in baseline
 and treatment outputs, while their credible intervals showed how well that
