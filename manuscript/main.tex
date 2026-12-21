@@ -48,7 +48,7 @@ Virtual populations in quantitative systems pharmacology are often calibrated
 to published cohort summaries when patient records are unavailable.  Because
 these summaries vary with the patients sampled and eligibility can make study
 participants unrepresentative, inference must account for finite cohorts and
-patient selection.
+study eligibility.
 
 \resultspass{Rather than selecting a single virtual population to match the
 reported summaries, our Bayesian framework infers a joint posterior distribution over
@@ -57,7 +57,7 @@ variability. Each draw defines a
 patient distribution, separating patient heterogeneity from population uncertainty.}
 Simulated cohorts match reported study sizes, a Gaussian synthetic likelihood
 represents their joint summaries, and a specified eligibility model links the
-source population (before selection) to study participants.  Neural emulation and local
+source population to eligible study participants.  Neural emulation and local
 dimension reduction support inference in larger mechanistic models.
 
 In a tumor--immune benchmark, recovery of withheld population quantities
@@ -117,7 +117,7 @@ individual-level data~\cite{paul2024}, we adapt likelihood-free population
 inference to aggregate cohort summaries in QSP.}
 
 Study eligibility further separates study participants from the underlying
-source population before selection.  Because diagnosed or enrolled patients can
+source population before eligibility filtering.  Because diagnosed or enrolled patients can
 differ systematically from that source population, describing participants well
 does not guarantee accurate source-population predictions without modeling how
 eligibility links the two.
@@ -290,12 +290,12 @@ eligibility probability (suppressing the cohort index):
  =\frac{a(\vartheta)p(\vartheta\mid\phi)}
  {\int a(v)p(v\mid\phi)\,dv}.
 \end{equation*}
-Here $\phi$ parameterizes the source population (before selection), while
+Here $\phi$ parameterizes the source population (before eligibility filtering), while
 $p(\vartheta\mid\phi,E=1)$ describes eligible patients.
 
 \resultspass{During likelihood evaluation, we sample cohort members in
 proportion to $a(\vartheta)$ (or uniformly when $a\equiv1$), matching observed
-summaries to post-selection cohorts while inferring the source population
+summaries to eligible cohorts while inferring the source population
 $\phi$. For prediction, we use $p(\vartheta\mid\phi,E=1)$ for eligible patients
 and $p(\vartheta\mid\phi)$ for the source population} (Supporting Material,
 Section~\ref{supp-supp:sampling}).  Where eligibility is near zero, observed
@@ -414,7 +414,7 @@ agreement across complete procedures with distinct representations and
 objectives} (datasets, paired analysis, and fitting times in Supporting
 Material, Section~\ref{supp-supp:selection}).
 
-To test inference under study selection, we generated \ResultEligDatasets{}
+To test inference under study eligibility, we generated \ResultEligDatasets{}
 datasets ($n=\ResultEligCohort$) using a prespecified eligibility rule favoring
 faster-growing tumors.  \resultspass{Each dataset was fitted twice, either
 modeling the eligibility rule during cohort sampling (adjusted) or treating
@@ -445,14 +445,13 @@ projections appear in the companion manuscript~\cite{pdaccompanion}.
 \resultspass{The ODE solver ran without failures across prior populations
 (Supporting Material, Section~\ref{supp-supp:prior-predictive}). On held-out
 patients, emulator RMSE normalized by each output's training SD ranged from
-\ResultEmulatorRMSEMin{} to \ResultEmulatorRMSEMax{}.}
-
-\resultspass{Comparing calibration summaries computed on large simulated samples
-using the ODEs versus the emulator, the largest discrepancy was
-\ResultEmulatorSummaryError{} on the $\log_{10}(1+x)$ tumor-burden scale (for
-combination-treatment tumor-burden IQR in the perturbed population), which is
-smaller than the \ResultBenefitThreshold{}-unit incremental-benefit threshold
-(Supporting Material, Section~\ref{supp-supp:emulator-accuracy}).}
+\ResultEmulatorRMSEMin{} to \ResultEmulatorRMSEMax{}. Comparing calibration
+summaries computed on large simulated samples using the ODEs versus the
+emulator, the largest discrepancy was \ResultEmulatorSummaryError{} on the
+$\log_{10}(1+x)$ tumor-burden scale (for combination-treatment tumor-burden IQR
+in the perturbed population), which is smaller than the
+\ResultBenefitThreshold{}-unit incremental-benefit threshold (Supporting
+Material, Section~\ref{supp-supp:emulator-accuracy}).}
 
 \subsection{Population quantities were recovered more precisely as cohort size increased}
 \label{sec:recovery-results}
@@ -595,7 +594,7 @@ untreated median and \ResultEligUnweightedFullUpperCoveragePct\% for the
 combination q90.  Accounting for eligibility increased these
 fractions to \ResultEligWeightedFullMedianCoveragePct\% and
 \ResultEligWeightedFullUpperCoveragePct\%, respectively.  Agreement within the
-selected cohort could therefore conceal distortion of the source population,
+eligible cohort could therefore conceal distortion of the source population,
 while eligibility adjustment recovered its withheld quantities more accurately.
 
 {\color{black}
@@ -606,7 +605,7 @@ while eligibility adjustment recovered its withheld quantities more accurately.
 patients and the source population.  Columns show the four withheld
 quantities. Rows show RMSE and coverage of nominal \ResultInterval\% credible
 intervals across \ResultEligDatasets{} datasets.  Both fits use the same
-selected-cohort evidence.  Dashed lines mark nominal coverage.  RMSE scales
+eligible-cohort evidence.  Dashed lines mark nominal coverage.  RMSE scales
 vary by quantity. Tumor-burden quantities use the analysis scale and
 incremental benefit uses probability units.  Exact values are reported in
 Supporting Material, Table~\ref{supp-tab:eligibility}.}
@@ -637,22 +636,23 @@ immune readouts) with diagnosis-window eligibility conditioning, neural
 emulation, and local dimension reduction \resultspass{(held-out emulator
 accuracy in Supporting Material, Section~\ref{supp-supp:pdac-emulator-accuracy}).}
 
-Across posterior draws, we estimated the tenth percentile, median, and
-ninetieth percentile of baseline, growth, and treatment-related outcomes,
-yielding posterior distributions for \ResultPDACOutputQuantities{} population
-quantities.  Figure~\ref{fig:pdac-inference} separates patient heterogeneity (distance
-between quantiles) from population uncertainty (each quantile's credible
-interval).
+\resultspass{We checked the fitted model against the summaries used in
+calibration (Fig.~\ref{fig:pdac-inference}A).} Of the \ResultPDACStatistics{}
+observed summaries, \ResultPDACInside{} fell within their \ResultInterval\%
+posterior predictive intervals. All \ResultPDACOutside{} summaries outside these
+intervals were baseline measurements involving immune-cell composition,
+cytokines, or collagen (Supporting Material,
+Table~\ref{supp-tab:pdac_missed_targets}).
 \chaserevision{For three illustrative calibration summaries, posterior
 predictive intervals were narrower than prior predictive intervals, showing
 how clinical evidence informed predictions (Fig.~\ref{fig:pdac-inference}B--D).}
 
-\resultspass{We checked the fitted model against the summaries used in
-calibration.} Of the \ResultPDACStatistics{} observed summaries, \ResultPDACInside{} fell
-within their \ResultInterval\% posterior predictive intervals. All
-\ResultPDACOutside{} summaries outside these intervals were baseline
-measurements involving immune-cell composition, cytokines, or collagen
-(Supporting Material, Table~\ref{supp-tab:pdac_missed_targets}).
+Across posterior draws, we estimated the tenth percentile, median, and
+ninetieth percentile of baseline, growth, and treatment-related outcomes,
+yielding posterior distributions for \ResultPDACOutputQuantities{} population
+quantities.  Figure~\ref{fig:pdac-inference}E separates patient heterogeneity
+(distance between quantiles) from population uncertainty (each quantile's
+credible interval).
 
 {\color{black}
 \begin{figure}[ht]
@@ -682,12 +682,9 @@ by each posterior draw.}}
 even though the sampler did not fully explore some parameter directions.
 Across \ResultPDACEnsembles{} sampling ensembles, posterior means differed
 by at most \ResultPDACOutputRange{} pooled posterior SD, and the largest
-Monte Carlo standard error was \ResultPDACOutputMCSE{} pooled SD. Maximum
-$\widehat R$ was \ResultPDACParameterRhat{} for parameter coordinates
+Monte Carlo standard error was \ResultPDACOutputMCSE{} pooled SD. Maximum $\widehat R$ was \ResultPDACParameterRhat{} for parameter coordinates
 and \ResultPDACOutputRhat{} for output quantities (Supporting Material,
-Section~\ref{supp-supp:pdac-analysis} and Table~\ref{supp-tab:pdac_diagnostics}).
-Agreement across runs was stronger for the reported outputs than for the
-underlying parameters, and some calibration discrepancies remained.}
+Section~\ref{supp-supp:pdac-analysis} and Table~\ref{supp-tab:pdac_diagnostics}).}
 
 }
 \section{Discussion}
@@ -824,7 +821,7 @@ uncertainty across alternative populations consistent with the data.
 \textbf{What question did this study address?}\\
 Can Bayesian synthetic-likelihood inference recover virtual-patient
 distributions and quantify joint predictive uncertainty from finite-cohort
-summary statistics, including under study eligibility selection, and scale to
+summary statistics, including under study eligibility criteria, and scale to
 realistic QSP models?
 
 \textbf{What does this study add to our knowledge?}\\
