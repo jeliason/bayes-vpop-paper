@@ -257,11 +257,12 @@ Because the joint likelihood of simulated cohort summaries is intractable, we
 approximate it with a Gaussian synthetic likelihood estimated from repeated
 simulated cohorts~\cite{wood2010,price2018}.
 \resultspass{At each proposal $\phi$, we simulate outcomes for a bank of
-candidate patients (using the ODEs or neural emulator), draw replicate cohorts
-with replacement matching each study's size $n_k$, and compute the study's
-summaries to estimate their mean $\widehat m_k(\phi)$ and covariance
-$\widehat V_k(\phi)$. This Gaussian approximation applies to cohort summaries
-rather than patient outcomes and captures cross-summary dependence.}
+candidate patients using the ordinary differential equations (ODEs) or neural
+emulator, draw replicate cohorts with replacement matching each study's size
+$n_k$, and compute the study's summaries to estimate their mean
+$\widehat m_k(\phi)$ and covariance $\widehat V_k(\phi)$. This Gaussian
+approximation applies to cohort summaries rather than patient outcomes and
+captures cross-summary dependence.}
 
 Assuming distinct cohorts are conditionally independent given $\phi$ and their
 study designs yields the approximate posterior
@@ -273,7 +274,8 @@ study designs yields the approximate posterior
  \right\},
 \end{equation*}
 where $s^{\mathrm{obs}}$ collects observed summaries across cohorts.
-\resultspass{Reusing common random draws across proposals reduces simulation
+\resultspass{Reusing common random draws across proposals ensures that
+likelihood changes reflect changes in $\phi$ rather than fresh Monte Carlo
 noise~\cite{glasserman1992} (Supporting Material,
 Section~\ref{supp-supp:likelihood-implementation}).}
 
@@ -366,14 +368,12 @@ feasible.}
 sampling only the combinations of population centers and log widths that most
 strongly shift expected cohort summaries relative to sampling variation near the
 prior reference. A local approximation accounts for omitted-direction
-uncertainty during fitting and restores those directions for prediction. Primary
-synthetic fits retain all coordinates, and we compare full versus reduced fits
-on one unrestricted benchmark dataset} (Supporting Material,
+uncertainty during fitting and restores those directions for prediction. Primary synthetic fits retain all coordinates, and we compare full versus
+reduced fits on one unrestricted benchmark dataset, though not under
+eligibility adjustment} (Supporting Material,
 Section~\ref{supp-app:reduction}).
 
 \subsection{\chaserevision{Synthetic benchmark}}
-
-\subsubsection{\chaserevision{Model and prediction targets}}
 
 We simulated known populations in the \ResultParametersText{}-parameter
 Kirschner--Panetta tumor--immune model~\cite{kirschner1998} under untreated,
@@ -384,41 +384,43 @@ summaries. Each calibration dataset comprised \ResultSummaries{} summaries from
 (Supporting Material, Table~\ref{supp-tab:small_dataset}), used to predict four
 withheld population quantities:} untreated day-\ResultLateDay{} tumor-burden
 median and IQR, combination \ResultUpperQuantile{} quantile, and incremental
-benefit (probability that combination reduces transformed tumor burden by at
+benefit (the probability that combination reduces transformed tumor burden by at
 least $\ResultBenefitThreshold$ versus adoptive-cell therapy in the same
-patient).  \resultspass{Emulators were used for fitting, while predictions were
-evaluated with exact ODEs in the recovery and selection studies and compared
-against ODE truths in the eligibility study} (Supporting Material,
+patient).  \resultspass{Neural emulators were used during fitting, while
+predictions were evaluated with exact ODEs in the recovery and selection studies
+and compared against ODE truths in the eligibility study} (Supporting Material,
 Sections~\ref{supp-supp:benchmark} and~\ref{supp-supp:emulator}).
 
-\subsubsection{\chaserevision{Synthetic recovery study}}
-
-\resultspass{We generated \ResultReferenceSmallCount{} unrestricted datasets
-from the prior reference population at each cohort size
+\resultspass{To evaluate recovery across cohort sizes, we generated
+\ResultReferenceSmallCount{} unrestricted datasets from the prior reference
+population at each cohort size
 ($n=\ResultReferenceSmallCohort,\ResultReferenceMiddleCohort,\ResultReferenceLargeCohort$)
-and \ResultPerturbedCountText{} datasets at $n=\ResultPerturbedCohort$ from a
-shifted population under the same model family and prior, evaluating bias, root
-mean squared error (RMSE), and credible-interval width, coverage, and interval
-score} (Supporting Material, Section~\ref{supp-supp:recovery}).
+and tested mixed-size datasets fitted with true, common, or swapped cohort
+sizes. To assess robustness to a shift away from the prior center, we also
+generated \ResultPerturbedCountText{} datasets at $n=\ResultPerturbedCohort$ from
+a perturbed population while keeping the model family and fitting prior fixed.
+We evaluated point estimates by bias and root mean squared error (RMSE), and
+credible intervals by width, coverage, and interval score} (Supporting Material,
+Section~\ref{supp-supp:recovery}).
 
-\subsubsection{\chaserevision{Comparison with summary-matching virtual populations}}
+We compared Bayesian inference against adaptations of two established
+summary-matching approaches, equal-weight patient selection and
+prevalence-weighted selection~\cite{allen2016,rieger2018}.  \resultspass{Both
+methods select or weight patients from a plausible pool to minimize
+discrepancies with the reported summaries, returning a single fitted population
+per dataset. All three methods were fitted to the same calibration summaries so
+we could compare withheld-quantity prediction errors alongside calibration
+agreement across complete procedures with distinct representations and
+objectives} (datasets, paired analysis, and fitting times in Supporting
+Material, Section~\ref{supp-supp:selection}).
 
-We compared Bayesian inference against adaptations of patient-selection and
-weighting methods~\cite{allen2016,rieger2018} \resultspass{on the same
-calibration summaries, assessing withheld-quantity error and calibration fit
-across complete procedures with distinct representations and objectives}
-(datasets, paired analysis, and fitting times in Supporting Material,
-Section~\ref{supp-supp:selection}).
-
-\subsubsection{\chaserevision{Inference from eligibility-selected cohorts}}
-\label{sec:eligibility-study}
-
-We generated \ResultEligDatasets{} datasets ($n=\ResultEligCohort$) using a
-prespecified eligibility rule favoring faster-growing tumors.
-\resultspass{Each dataset was fitted twice, either modeling selection (adjusted)
-or treating participants as unrestricted (unadjusted), to compare
-withheld-quantity predictions for eligible patients and the source population}
-(Supporting Material, Section~\ref{supp-supp:eligibility-study}).
+To test inference under study selection, we generated \ResultEligDatasets{}
+datasets ($n=\ResultEligCohort$) using a prespecified eligibility rule favoring
+faster-growing tumors.  \resultspass{Each dataset was fitted twice, either
+modeling the eligibility rule during cohort sampling (adjusted) or treating
+study participants as unrestricted samples (unadjusted), to compare
+withheld-quantity predictions for both eligible patients and the source
+population} (Supporting Material, Section~\ref{supp-supp:eligibility-study}).
 \resultspass{Additional numerical checks (likelihood centering, dimension
 reduction, Monte Carlo settings, sampler agreement, and eligibility resampling)
 appear in Supporting Material, Section~\ref{supp-supp:checks}.}
