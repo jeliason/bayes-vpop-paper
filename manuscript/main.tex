@@ -371,9 +371,8 @@ sampling only the combinations of population centers and log widths that most
 strongly shift expected cohort summaries relative to sampling variation near the
 prior reference. A local approximation accounts for omitted-direction
 uncertainty during fitting and restores those directions for prediction. Primary synthetic fits retain all coordinates, and we compare full versus
-reduced fits on one unrestricted benchmark dataset, though not under
-eligibility adjustment} (Supporting Material,
-Section~\ref{supp-app:reduction}).
+reduced fits on one benchmark dataset without eligibility filtering} (Supporting
+Material, Section~\ref{supp-app:reduction}).
 
 \subsection{\chaserevision{Synthetic benchmark}}
 
@@ -381,9 +380,12 @@ We simulated known populations in the \ResultParametersText{}-parameter
 Kirschner--Panetta tumor--immune model~\cite{kirschner1998} under untreated,
 adoptive-cell, and adoptive-cell plus IL-2 (combination) conditions.
 \resultspass{Outputs were transformed via $\log_{10}(1+x)$ before computing
-summaries. Each calibration dataset comprised \ResultSummaries{} summaries from
-\ResultCohortsText{} independent cohorts spanning all three treatments
-(Supporting Material, Table~\ref{supp-tab:small_dataset}), used to predict four
+summaries. Each calibration dataset comprised \ResultSummaries{} summaries (such as
+tumor-burden means, medians, and spreads, plus effector-cell and IL-2 medians)
+from \ResultCohortsText{} independent cohorts, one per treatment condition
+(untreated at day~\ResultEarlyDay{}, and adoptive-cell and combination at
+day~\ResultLateDay{}; Supporting Material, Table~\ref{supp-tab:small_dataset}),
+used to predict four
 withheld population quantities:} day-\ResultLateDay{} untreated tumor-burden
 median (\metric{untreated median}) and interquartile range
 (\metric{untreated IQR}), the \ResultUpperQuantile{} quantile under combination
@@ -395,8 +397,8 @@ and compared against ODE truths in the eligibility study} (Supporting Material,
 Sections~\ref{supp-supp:benchmark} and~\ref{supp-supp:emulator}).
 
 \resultspass{To evaluate recovery across cohort sizes, we generated
-\ResultReferenceSmallCount{} unrestricted datasets from a \emph{reference}
-population (placed at the prior center) at each cohort size
+\ResultReferenceSmallCount{} datasets without eligibility filtering from a
+\emph{reference} population (placed at the prior center) at each cohort size
 ($n=\ResultReferenceSmallCohort,\ResultReferenceMiddleCohort,\ResultReferenceLargeCohort$)
 and tested mixed-size datasets fitted with true, common, or swapped cohort
 sizes. To assess robustness to a shift away from the prior center, we also
@@ -422,7 +424,8 @@ To test inference under study eligibility, we generated \ResultEligDatasets{}
 datasets ($n=\ResultEligCohort$) using a prespecified eligibility rule favoring
 faster-growing tumors.  \resultspass{Each dataset was fitted twice, either
 modeling the eligibility rule during cohort sampling (adjusted) or treating
-study participants as unrestricted samples (unadjusted), to compare
+study participants as unfiltered samples from the source population (unadjusted),
+to compare
 withheld-quantity predictions for both eligible patients and the source
 population} (Supporting Material, Section~\ref{supp-supp:eligibility-study}).
 \resultspass{Additional numerical checks (likelihood centering, dimension
@@ -538,19 +541,21 @@ values are reported in Supporting Material, Table~\ref{supp-tab:vpop_rmse}.}}
 \end{figure}
 }
 
-\resultspass{Overall, no single method outperformed the others across all
-outcomes and populations.} \chaserevision{In the reference population,
-increasing cohort size lowered RMSE for every method without changing their
-ranking. In the perturbed population, selection achieved lower RMSE for
-\metric{untreated median}, all three methods performed similarly on
-\metric{untreated IQR}, and Bayesian inference achieved lower RMSE for
-\metric{combination q90} and \metric{incremental benefit}. After multiplicity
-correction, paired comparisons supported lower squared error for Bayesian
-inference on \metric{untreated median} (smaller reference cohorts) and
-\metric{incremental benefit} (perturbed population), and for both selection
-methods on \metric{incremental benefit} in the reference population at both
-cohort sizes.  The remaining differences were descriptive (Supporting Material,
-Table~\ref{supp-tab:vpop-paired}).}
+\resultspass{Overall, neither approach consistently achieved lower error across
+all outcomes and populations.} \chaserevision{In the reference population,
+larger cohorts lowered RMSE for every method without changing their ranking. In
+the perturbed population, the ranking shifted: Bayesian inference had lower RMSE
+for \metric{combination q90} and \metric{incremental benefit}, selection had
+lower RMSE for \metric{untreated median}, and all three methods performed
+similarly on \metric{untreated IQR}.}
+
+\chaserevision{Only a subset of these differences survived multiplicity-adjusted
+paired testing (Supporting Material, Table~\ref{supp-tab:vpop-paired}). Bayesian
+inference achieved lower squared error for \metric{untreated median} at the
+smaller reference cohort size and for \metric{incremental benefit} in the
+perturbed population, whereas both selection methods achieved lower squared
+error for \metric{incremental benefit} in the reference population at both
+cohort sizes. All remaining RMSE differences were descriptive.}
 
 Selection matched calibration summaries more closely, consistent with directly
 minimizing their discrepancies rather than modeling cohort sampling variation
@@ -561,31 +566,18 @@ Material, Section~\ref{supp-supp:selection}).  Different optimizer starts also
 gave similar predictions, although variation across starts measures fitting
 sensitivity rather than uncertainty about a population quantity.
 
-\resultspass{We also evaluated calibration by simulating cohorts of the original
-sizes and comparing their summaries against the observed targets. Despite differences in calibration RMSE, predictive intervals from all three
-methods (resampling a fixed fit for selection, and incorporating population
-uncertainty for Bayesian inference) covered nearly all observed summaries
-(Table~\ref{tab:benchmark-predictive} and Supporting Material,
-Table~\ref{supp-tab:selection-predictive}), with most Bayesian misses being
-adoptive-cell tumor-burden quantiles above their intervals.}
-
-\begin{table}[ht]
-\centering
-\caption{Observed calibration summaries relative to their marginal
-\ResultInterval\% Bayesian posterior predictive intervals. Predictions used
-the original cohort sizes. Counts pool summaries across datasets within
-each setting.}
-\label{tab:benchmark-predictive}
-\begin{tabular}{lrrr}
-\toprule
-Population & Below & Inside / total & Above \\
-\midrule
-Reference, $n=\ResultReferenceSmallCohort$ & \ResultReferencePredictiveBelow & \ResultReferencePredictiveInside{} / \ResultReferencePredictiveTotal & \ResultReferencePredictiveAbove \\
-Reference, $n=\ResultReferenceMiddleCohort$ & \ResultReferenceMiddlePredictiveBelow & \ResultReferenceMiddlePredictiveInside{} / \ResultReferenceMiddlePredictiveTotal & \ResultReferenceMiddlePredictiveAbove \\
-Perturbed, $n=\ResultPerturbedCohort$ & \ResultPerturbedPredictiveBelow & \ResultPerturbedPredictiveInside{} / \ResultPerturbedPredictiveTotal & \ResultPerturbedPredictiveAbove \\
-\bottomrule
-\end{tabular}
-\end{table}
+\resultspass{To check calibration at the finite-cohort level, we simulated
+replicate cohorts of the original study sizes from each fitted model and tested
+whether the observed calibration summaries fell within each method's
+\ResultInterval\% predictive intervals. Despite differences in calibration RMSE,
+predictive intervals from all three methods (resampling a fixed fit for
+selection, and incorporating population uncertainty for Bayesian inference)
+covered nearly all observed summaries (Supporting Material,
+Table~\ref{supp-tab:selection-predictive}), with most
+Bayesian misses being adoptive-cell tumor-burden quantiles above their
+intervals. These predictive intervals check in-sample consistency with the
+calibration summaries used in fitting, not out-of-sample validation or
+population-level uncertainty for withheld quantities.}
 
 \subsection{Accounting for eligibility improved inference for the source population}
 
