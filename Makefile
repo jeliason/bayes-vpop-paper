@@ -2,7 +2,6 @@ PY ?= .venv/bin/python
 export MPLCONFIGDIR ?= /tmp/bayes-vpop-matplotlib
 
 .PHONY: check-pdac-inputs test paper-results paper-macros check-paper-sync paper-pdf supporting-pdf check-paper-ready test-paper
-.PHONY: chase-response-pdf
 
 # All four figures and all numerical macros share the same artifact snapshot.
 paper-results:
@@ -20,9 +19,6 @@ supporting-pdf: check-paper-sync
 
 paper-pdf: supporting-pdf
 	cd manuscript && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
-
-chase-response-pdf: paper-pdf
-	cd notes && latexmk -pdf -interaction=nonstopmode -halt-on-error chase_response.tex
 
 check-paper-ready: check-pdac-inputs check-paper-sync
 	$(PY) -m tools.build_manuscript_results --check --ready
