@@ -6,8 +6,6 @@
 \usepackage{setspace}
 \usepackage{lineno}
 \usepackage{xcolor}
-\newcommand{\joel}[1]{[Note: #1]}
-\newcommand{\chaserevision}[1]{\textcolor{blue}{#1}}
 \newcommand{\metric}[1]{\texttt{#1}}
 \usepackage[hidelinks]{hyperref}
 \input{generated/results_macros.tex}
@@ -16,16 +14,18 @@
 \onehalfspacing
 \linenumbers
 
-\title{Supporting material\\[0.5em] Bayesian inference over virtual-patient populations for QSP models from finite-cohort summary data}
+\title{Supporting material\\[0.5em] Bayesian virtual population inference and uncertainty quantification from aggregate clinical data in quantitative systems pharmacology}
 \author{\parbox{0.95\textwidth}{\centering%
 Joel Eliason\textsuperscript{1,*} \quad Chase Christenson\textsuperscript{2} \quad
 Elizabeth M. Jaffee\textsuperscript{2,3,4}\\
-Atul Deshpande\textsuperscript{2,3,4} \quad Aleksander S. Popel\textsuperscript{1,2}}\\[0.5em]
+Atul Deshpande\textsuperscript{2,3,5,6} \quad Aleksander S. Popel\textsuperscript{1,2}}\\[0.5em]
 \parbox{0.85\textwidth}{\centering\small
 \textsuperscript{1}Department of Biomedical Engineering, Johns Hopkins University, Baltimore, MD 21205\\
 \textsuperscript{2}Department of Oncology, Sidney Kimmel Comprehensive Cancer Center, Johns Hopkins University School of Medicine, Baltimore, MD 21205\\
 \textsuperscript{3}Convergence Institute, Johns Hopkins University, Baltimore, MD 21205\\
 \textsuperscript{4}Bloomberg-Kimmel Institute for Cancer Immunotherapy, Johns Hopkins University School of Medicine, Baltimore, MD 21205\\
+\textsuperscript{5}Department of Electrical and Computer Engineering, Johns Hopkins University, Baltimore, MD 21205\\
+\textsuperscript{6}Data Science and AI Institute, Johns Hopkins University, Baltimore, MD 21205\\
 Address for correspondence:\\
 Joel Eliason, PhD\\
 Email: \href{mailto:joel.eliason119@gmail.com}{joel.eliason119@gmail.com}}}
@@ -56,15 +56,14 @@ Activated effector cells $E$, tumor cells $T$, and interleukin-2 $I$ evolve acco
 \end{align*}
 The equations describe tumor growth, immune-mediated tumor killing, and
 stimulation of immune activity by interleukin-2.
-\chaserevision{Table~\ref{tab:benchmark-parameters} lists the parameter meanings,
+Table~\ref{tab:benchmark-parameters} lists the parameter meanings,
 reference values, and whether each parameter varied between patients or was
-fixed.  All varied parameters were modeled on the log scale.}
+fixed.  All varied parameters were modeled on the log scale.
 
 \begin{table}[htbp]
 \centering
 \singlespacing
 \small
-\color{blue}
 \caption{Parameters of the Kirschner--Panetta tumor--immune
 benchmark~\cite{kirschner1998}.  Values are the settings used in this benchmark.
 For varied parameters, the reference value sets the prior center of the
@@ -101,8 +100,8 @@ of log parameter $j$, the benchmark population priors were
  \qquad R=I_{\ResultParameters}.
  \label{eq:small_prior}
 \end{equation}
-\chaserevision{Here $\theta_j^{\mathrm{ref}}$ denotes the reference value in
-Table~\ref{tab:benchmark-parameters}.}  The matrix
+Here $\theta_j^{\mathrm{ref}}$ denotes the reference value in
+Table~\ref{tab:benchmark-parameters}.  The matrix
 $R$ is the correlation matrix of patient log parameters.  Setting it to the
 identity assumes that these parameters vary independently within a population.
 The prior on $\mu_j$ describes uncertainty about the population mean, whereas
@@ -151,25 +150,25 @@ as its denominator.  At day \ResultLateDay{}, the fractions with fewer than
 The corresponding fractions with more than $\ResultCapacityThreshold$ tumor
 cells were \ResultPriorUntreatedCapacity{}, \ResultPriorAdoptiveCapacity{},
 and \ResultPriorCombinationCapacity{}.
-\chaserevision{These thresholds identify simulated tumors near extinction or
-near the model's carrying capacity.}
+These thresholds identify simulated tumors near extinction or
+near the model's carrying capacity.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{prior_population_trajectories.pdf}
-\caption{\chaserevision{Prior-predictive patient trajectories.  Each panel
+\caption{Prior-predictive patient trajectories.  Each panel
 shows \ResultPriorPatients{} untreated virtual patients from a different
 prior-drawn population.  Population centers and widths are drawn first,
 followed by patient parameters within each population.  Panels show the first
 three population draws from the prior-predictive check.  Shared axes show
-variation among patients and differences across plausible populations.}}
+variation among patients and differences across plausible populations.}
 \label{fig:prior-populations}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{cohort_variability_demo.pdf}
-\caption{\chaserevision{Patient variability and cohort sampling variability.
+\caption{Patient variability and cohort sampling variability.
 (A) Untreated tumor trajectories for \ResultDemoShownPatients{} virtual patients
 from the reference population. (B) Distributions of mean
 day-\ResultDemoDay{} tumor burden across \ResultDemoReplicates{} simulated
@@ -177,7 +176,7 @@ cohorts of \ResultDemoSmallCohort{} or \ResultDemoLargeCohort{} patients,
 sampled with replacement from the same bank of \ResultDemoPatients{} patients.
 Tumor burden is expressed as $\log_{10}(1+\text{tumor cells})$ in both panels.
 Larger cohorts reduce sampling variability while the underlying patient
-population remains fixed.}}
+population remains fixed.}
 \label{fig:cohort-variability}
 \end{figure}
 
@@ -199,10 +198,10 @@ distinguish them from emulator predictions.  They remain subject to solver toler
 \subsection{Held-out accuracy and training sensitivity}
 \label{supp:emulator-accuracy}
 
-\chaserevision{Figures~\ref{fig:emulator-early} and~\ref{fig:emulator-late}
+Figures~\ref{fig:emulator-early} and~\ref{fig:emulator-late}
 compare exact ODE outputs with emulator predictions for the
 \ResultTestPatients{} held-out test patients.  These patients were excluded
-from training and from the validation set used for early stopping.}
+from training and from the validation set used for early stopping.
 
 Across the \ResultOutputs{} held-out outputs, the primary emulator's
 standardized RMSE ranged from \ResultEmulatorRMSEMin{} to
@@ -214,27 +213,26 @@ populations. The largest absolute emulator--ODE difference was
 \ResultEmulatorSummaryError{} units on the transformed scale, for the
 combination-treatment tumor-burden IQR in the perturbed population.
 
-\chaserevision{We also compared archived emulator training configurations
+We also compared archived emulator training configurations
 using the same held-out test patients (Table~\ref{tab:emulator-candidates}).
 For each output, errors on the analysis scale were divided by that output's
 training-set SD from the primary benchmark emulator.  We used this same scale
 for every candidate and calculated overall standardized RMSE by averaging
 squared standardized errors across all test patients and outputs before taking
 the square root.  The original training patients and validation set were
-retained when additional training patients were added.}
+retained when additional training patients were added.
 
-\chaserevision{More training data improved the two-layer model with the same
+More training data improved the two-layer model with the same
 hidden-layer widths as the primary emulator, but did not consistently improve
 every architecture.  These are exploratory comparisons of single archived
 training runs, rather than replicated tests of individual hyperparameter
 effects.  The three-layer candidates achieved the lowest held-out errors
-among the configurations compared.}
+among the configurations compared.
 
 \begin{table}[htbp]
 \centering
 \singlespacing
 \small
-\color{blue}
 \caption{Held-out accuracy of archived benchmark emulator configurations.
 All models were evaluated on the same \ResultTestPatients{} test patients,
 using the primary emulator's training-set output SDs as a common error scale.
@@ -244,29 +242,28 @@ closer agreement with exact ODE outputs.}
 \input{generated/emulator_candidates_table.tex}
 \end{table}
 
-\chaserevision{To test sensitivity to batch size and learning rate, we
+To test sensitivity to batch size and learning rate, we
 retrained the primary architecture from scratch on its original training,
 validation, and test splits. We halved or doubled one setting at a time
 relative to the primary recipe and used the same three seeds for each setting.
 Standardization, the epoch limit, and the early-stopping rule were unchanged.
 Changing the batch size changed the number of optimizer updates per epoch, so
 this comparison tests the training recipe rather than batch size at a fixed
-number of updates.}
+number of updates.
 
-\chaserevision{Overall standardized RMSE varied little across settings relative
+Overall standardized RMSE varied little across settings relative
 to the variation across baseline seeds, but each alternative had a higher
 mean RMSE for the paired day-\ResultLateDay{} tumor-burden contrast
 (Table~\ref{tab:emulator-sensitivity}). All settings overestimated the fraction
 of held-out patients meeting the incremental-benefit threshold, on average
 across seeds. We retained the primary settings. This comparison measures
 emulator error on held-out patients. It does not measure the effect of that
-error on population fits.}
+error on population fits.
 
 \begin{table}[htbp]
 \centering
 \singlespacing
 \small
-\color{blue}
 \caption{Sensitivity of the benchmark emulator to batch size and learning
 rate. Errors and response fractions are means across three matched training
 seeds on the same \ResultTestPatients{} held-out patients. Overall RMSE
@@ -282,26 +279,28 @@ threshold. The exact ODE fraction is shown for reference.}
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth]{emulator_accuracy_day15.pdf}
-\caption{\chaserevision{Benchmark emulator accuracy at day~\ResultEarlyDay{}.
+\caption{Benchmark emulator accuracy at day~\ResultEarlyDay{}.
 Each point compares an exact ODE output with its emulator prediction for one
 of \ResultTestPatients{} held-out patients.  Columns show effector cells,
 tumor cells, and IL-2, and rows show the three treatment conditions.
 Both axes use the $\log_{10}(1+x)$ analysis scale.  Gray lines indicate exact
 agreement.  All test patients are shown, and emulator predictions are shown
-without truncation.}}
+without truncation, so unconstrained neural-network predictions near zero can
+take small negative values.}
 \label{fig:emulator-early}
 \end{figure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth]{emulator_accuracy_day20.pdf}
-\caption{\chaserevision{Benchmark emulator accuracy at day~\ResultLateDay{}.
+\caption{Benchmark emulator accuracy at day~\ResultLateDay{}.
 Each point compares an exact ODE output with its emulator prediction for one
 of \ResultTestPatients{} held-out patients.  Columns show effector cells,
 tumor cells, and IL-2, and rows show the three treatment conditions.
 Both axes use the $\log_{10}(1+x)$ analysis scale.  Gray lines indicate exact
 agreement.  All test patients are shown, and emulator predictions are shown
-without truncation.}}
+without truncation, so unconstrained neural-network predictions near zero can
+take small negative values.}
 \label{fig:emulator-late}
 \end{figure}
 
@@ -724,10 +723,10 @@ values are better.  Tumor-burden quantities use the analysis scale and
 \label{fig:interval-scores}
 \end{figure}
 
-\subsection{\chaserevision{Recovery with mixed cohort sizes}}
+\subsection{Recovery with mixed cohort sizes}
 \label{supp:mixed-cohort-sizes}
 
-\chaserevision{We generated thirty reference-truth datasets with three
+We generated thirty reference-truth datasets with three
 calibration cohorts of sizes \ResultReferenceSmallCohort{},
 \ResultReferenceMiddleCohort{}, and \ResultReferenceLargeCohort{}.
 We rotated size assignments so each cohort type received each size equally
@@ -735,35 +734,35 @@ often. We fit each dataset three times with identical observed summaries:
 using the true sizes, the rounded mean size for all cohorts, or the true
 sizes with the smallest and largest assignments exchanged. All other fitting
 settings were held fixed. We evaluated the same four withheld population
-quantities using the original ODE.}
+quantities using the original ODE.
 
-\chaserevision{The true sizes gave the lowest RMSE for all four quantities
+The true sizes gave the lowest RMSE for all four quantities
 (Fig.~\ref{fig:mixed-cohort-sizes}). Relative to the common-size fit, the
 largest improvement was for the combination-treatment upper tumor-burden
 quantile. The difference for untreated tumor-burden IQR was small.
 Swapping sizes worsened prediction error and reduced observed coverage
 relative to using the true sizes for all four quantities. The RMSE ordering
 was unchanged when we excluded both datasets with a divergent fit from
-all three comparisons.}
+all three comparisons.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{mixed_cohort_sizes.pdf}
-\caption{\chaserevision{Recovery of held-out population quantities with mixed
+\caption{Recovery of held-out population quantities with mixed
 cohort sizes. The same thirty simulated datasets were fitted under each
 cohort-size assumption. (A) Root mean square error of the posterior means
 against the exact-ODE reference values. Tumor-burden errors use the
 log-transformed analysis scale. Incremental-benefit errors are in
 probability units. (B) Fraction of datasets whose
 \ResultInterval\% posterior interval contained the reference value.
-The dashed line marks nominal coverage.}}
+The dashed line marks nominal coverage.}
 \label{fig:mixed-cohort-sizes}
 \end{figure}
 
-\subsection{\chaserevision{Sensitivity to population priors}}
+\subsection{Sensitivity to population priors}
 \label{supp:prior-sensitivity}
 
-\chaserevision{We refit the same thirty reference-truth and twenty
+We refit the same thirty reference-truth and twenty
 perturbed-truth datasets with \ResultReferenceMiddleCohort{} patients per
 cohort under three priors. Relative to the baseline, the broader-center
 prior increased the prior SD of each log-parameter center from
@@ -771,9 +770,9 @@ prior increased the prior SD of each log-parameter center from
 prior median width from \ResultPriorWidth{} by one sixth while leaving its
 log-scale prior SD at \ResultPriorWidthSD{}. We changed only one prior
 component at a time and held the likelihood, emulator, and sampling
-settings fixed. Withheld quantities were evaluated with the original ODE.}
+settings fixed. Withheld quantities were evaluated with the original ODE.
 
-\chaserevision{Under both truths, the lower-width prior reduced the average
+Under both truths, the lower-width prior reduced the average
 posterior mean width by about fourteen percent, whereas the broader-center
 prior had little effect on fitted widths. Median shifts in the posterior
 means of the withheld quantities were less than eight percent of their
@@ -781,22 +780,23 @@ baseline interval widths for both alternatives
 (Fig.~\ref{fig:small-prior-sensitivity}). Stable posterior means did not
 imply stable coverage: for untreated tumor-burden IQR under the perturbed
 truth, the \ResultInterval\% intervals contained the reference value in
-thirteen of twenty datasets at baseline and eleven of twenty under the
-lower-width prior. These coverage counts are descriptive. The contrast
+thirteen of twenty datasets at baseline (a one-dataset difference from the
+\ResultPerturbedIQRCoveragePct\% coverage observed in the separate main
+recovery runs) and eleven of twenty under the lower-width prior. These coverage counts are descriptive. The contrast
 between changes in fitted widths and in withheld predictions persisted
 after excluding five datasets with a divergence or elevated split
-$\widehat R$ in any of the three fits.}
+$\widehat R$ in any of the three fits.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{small_prior_sensitivity.pdf}
-\caption{\chaserevision{Prior sensitivity in the synthetic benchmark.
+\caption{Prior sensitivity in the synthetic benchmark.
 (A) Posterior mean between-patient widths, averaged across the varied
 parameters and datasets within each truth. (B) For each withheld quantity
 and alternative prior, the absolute shift in the posterior mean divided by
 the width of the baseline \ResultInterval\% credible interval, summarized
 by the median across datasets. Filled markers denote the reference population and
-open markers denote perturbed truth.}}
+open markers denote perturbed truth.}
 \label{fig:small-prior-sensitivity}
 \end{figure}
 
@@ -1005,30 +1005,30 @@ the perturbed datasets.  This check addresses patient-bank Monte Carlo
 variation, not uncertainty from finite posterior sampling.
 
 
-\chaserevision{Individual-dataset prediction errors for all three comparison
-settings are shown in the main paper's VPop comparison figure.}
+Individual-dataset prediction errors for all three comparison
+settings are shown in the main paper's VPop comparison figure.
 
-\subsection{\chaserevision{Paired comparisons of prediction error}}
+\subsection{Paired comparisons of prediction error}
 \label{supp:paired-comparisons}
 
-\chaserevision{We compared Bayesian inference with each selection method on
+We compared Bayesian inference with each selection method on
 the same independently generated calibration datasets.  For each withheld
 population quantity, we squared the difference between its fitted prediction
 and its known population value.  Predictions used the original ODE model.
 We then calculated Bayesian squared error minus selection squared error for
 each matched dataset and averaged these differences.  Negative values favor
 Bayesian inference, and positive values favor selection.  Comparing mean
-squared errors evaluates the same ordering as RMSE.}
+squared errors evaluates the same ordering as RMSE.
 
-\chaserevision{We calculated pointwise \ResultPairedInterval\% percentile
+We calculated pointwise \ResultPairedInterval\% percentile
 bootstrap confidence intervals using \ResultPairedBootstrapReplicates{}
 resamples of the dataset indices within each setting.  Each resample retained
 the paired predictions from all methods.  We resampled the existing predictions
 without refitting the models.  These intervals describe uncertainty in a
 between-method error difference across datasets, rather than posterior
-uncertainty about a population quantity within one dataset.}
+uncertainty about a population quantity within one dataset.
 
-\chaserevision{Separately, we used two-sided paired t-tests on squared errors
+Separately, we used two-sided paired t-tests on squared errors
 to test whether the mean paired difference was zero.  We applied the Holm
 step-down correction across all \ResultPairedComparisons{} comparisons of
 methods, targets, and settings, using a familywise significance level of
@@ -1038,13 +1038,12 @@ one.  The bootstrap intervals are pointwise and are not adjusted for multiple
 comparisons, so an interval may exclude zero when the corresponding adjusted
 test is not significant.  Optimizer starts were used to select each fitted
 population and were not treated as independent datasets.  Table~\ref{tab:vpop-paired}
-reports the estimated differences, bootstrap intervals, and adjusted p-values.}
+reports the estimated differences, bootstrap intervals, and adjusted p-values.
 
 \begin{table}[p]
 \centering
 \singlespacing
 \small
-\color{blue}
 \caption{Paired comparisons of squared prediction errors for withheld
 population quantities.  $\Delta$MSE is Bayesian mean squared error minus
 selection mean squared error.  Negative values favor Bayesian inference.
@@ -1077,10 +1076,10 @@ between-start ranges of the four predicted quantities were
 \ResultStartRangeMin{}--\ResultStartRangeMax{} in their respective analysis
 units.  These comparisons assess sensitivity to optimizer initialization.
 
-\subsection{\chaserevision{Recorded fitting times}}
+\subsection{Recorded fitting times}
 \label{supp:vpop-timings}
 
-\chaserevision{Table~\ref{tab:vpop-timings} summarizes recorded fitting wall
+Table~\ref{tab:vpop-timings} summarizes recorded fitting wall
 times for the same datasets used in the prediction comparison.  Bayesian
 fits used a prescribed budget of \ResultWarmup{} warm-up iterations and
 \ResultDraws{} retained draws.  Each selection procedure used
@@ -1088,9 +1087,9 @@ fits used a prescribed budget of \ResultWarmup{} warm-up iterations and
 per start, with \ResultOptimizerStartsText{} optimizer starts per dataset.
 These were fixed computational budgets, rather than stopping rules based on
 convergence diagnostics.  Selection times sum all starts used to choose the
-lowest-loss fit.}
+lowest-loss fit.
 
-\chaserevision{The Bayesian timer covered the MCMC run, including warm-up,
+The Bayesian timer covered the MCMC run, including warm-up,
 retained sampling, compilation within that run, and sample extraction.
 Selection timers covered optimization and evaluation of the selected
 population summaries.  They excluded candidate-pool loading and emulator
@@ -1099,13 +1098,12 @@ emulator training were excluded, as were Bayesian model preparation and
 subsequent ODE-based population predictions.  These historical runs were not
 a hardware-matched timing study, and the saved records do not consistently
 identify the hardware.  The table documents the recorded cost of each
-procedure at its prescribed budget.}
+procedure at its prescribed budget.
 
 \begin{table}[htbp]
 \centering
 \singlespacing
 \small
-\color{blue}
 \caption{Median recorded fitting wall time in seconds per calibration dataset.
 Reference settings each contain \ResultReferenceSmallCount{} datasets, and
 the perturbed setting contains \ResultPerturbedCount{} datasets.  Equal-weight
@@ -1370,10 +1368,10 @@ ensembles of \ResultPDACWalkers{} walkers, with \ResultPDACWarmup{} warm-up and
 its corresponding preliminary run's final saved walker positions, with fresh random
 seeds and a new warm-up.  Earlier draws were not appended.
 
-\subsection{\chaserevision{Held-out PDAC emulator accuracy}}
+\subsection{Held-out PDAC emulator accuracy}
 \label{supp:pdac-emulator-accuracy}
 
-\chaserevision{We report the archived held-out evaluation of the shared PDAC
+We report the archived held-out evaluation of the shared PDAC
 output emulator used for population inference
 (Table~\ref{tab:pdac-emulator-accuracy}). The operating and hedge regions were
 separate simulator design blocks excluded from both training and early
@@ -1382,20 +1380,19 @@ with available simulator outputs for that scenario. We calculated the
 coefficient of determination on the emulator's transformed output scale and
 compared the standard deviations of the emulated and simulated outputs after
 back-transformation. This evaluates agreement with the simulator, not with
-clinical observations.}
+clinical observations.
 
-\chaserevision{The median coefficient of determination was lower in the hedge
+The median coefficient of determination was lower in the hedge
 region for every scenario.
 Agreement in spread also varied: the clinical-progression emulator
 underestimated the simulator's standard deviation in both regions, more so in
 the hedge region. These results are not a head-to-head comparison with the
-synthetic benchmark, which used different test populations and error scales.}
+synthetic benchmark, which used different test populations and error scales.
 
 \begin{table}[htbp]
 \centering
 \singlespacing
 \small
-\color{blue}
 \caption{Held-out accuracy of the shared PDAC output emulator by scenario and
 test region. Sample sizes count virtual patients with simulator outputs.
 Statistics are summarized across outputs within each scenario and region.
@@ -1405,10 +1402,10 @@ equal spread. Clinical progression has a single output.}
 \input{generated/pdac_emulator_accuracy_table.tex}
 \end{table}
 
-\subsection{\chaserevision{Prior-predictive baseline}}
+\subsection{Prior-predictive baseline}
 \label{supp:pdac-prior-predictive}
 
-\chaserevision{We drew \ResultPDACPriorPopulations{} populations from the full
+We drew \ResultPDACPriorPopulations{} populations from the full
 population-parameter prior and generated a bank of \ResultPDACPriorPatients{}
 candidate patients for each population using the saved patient random numbers.
 The fixed diagnosis-eligibility model supplied sampling weights.  For each
@@ -1418,9 +1415,9 @@ the likelihood.  These simulations supplied the mean and variance of each
 summary's Gaussian synthetic sampling distribution.  We drew
 \ResultPDACPriorPredictiveDraws{} predictive replicates per population and
 pooled them across prior populations to obtain predictive medians and
-\ResultInterval\% intervals.}
+\ResultInterval\% intervals.
 
-\chaserevision{Full prior draws include all population coordinates, so no
+Full prior draws include all population coordinates, so no
 omitted-coordinate covariance correction was added to the prior predictive
 variances.  Posterior predictive intervals reused the archived reduced-fit
 moments, including their omitted-coordinate covariance correction.  The three
@@ -1429,7 +1426,7 @@ clinical evidence updates predictions.  Across these examples, splitting the
 prior population draws into two halves changed the prior interval endpoints
 by at most \ResultPDACPriorEndpointShiftPct\% of the full prior interval
 width.  The baseline uses the existing emulator and requires no additional
-model fitting.}
+model fitting.
 
 \subsection{Diagnosis eligibility emulator}
 \label{supp:eligibility}
